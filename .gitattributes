@@ -1,0 +1,26 @@
+# Normalise text files to LF, both in the repository and in the working tree.
+# The team works on Windows and on the Linux machines of the IUT, and the
+# application runs in Linux containers. Without this, Git for Windows checks
+# files out with CRLF, shell scripts break inside the containers, and merge
+# requests show whole files as modified instead of the actual change.
+* text=auto eol=lf
+
+# Executed inside the containers: CRLF would make them unusable.
+*.sh    text eol=lf
+*.bash  text eol=lf
+
+# Never normalise binary files.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.eot   binary
