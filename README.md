@@ -13,7 +13,7 @@ powers the participants' interface. This interface is located in the
 | First Name LAST NAME      | Login    |
 | ------------------------- | -------- |
 | Ethan SERVILLE            | - |
-| Yannyck DJO-DJOLO-AYESSA  | -  |
+| Yannyck DJO-DJOLO AYESSA  | -  |
 | Bastien DEHETRE-CORDIER   | - |
 | Nathan GROSS              | -  |
 | Timoti GOMES DOS SANTOS   | -  |
