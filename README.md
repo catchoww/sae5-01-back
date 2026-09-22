@@ -1,101 +1,121 @@
-# Chasse au trésor : back-office et API
+# Treasure Hunt: Back Office and API
 
-Projet de SAÉ 5.01, BUT Informatique, IUT de Reims.
+SAÉ 5.01 project, BUT Informatique, IUT de Reims.
 
-Ce dépôt contient l'application des concepteurs de chasses au trésor, ainsi que l'API Web qui
-alimente l'interface des participants. Cette interface vit dans le dépôt
-[`sae5-01-front`](https://github.com/catchoww/sae5-01-front).
+This repository contains the treasure hunt designers' application, as well as the Web API that
 
-## Équipe
+powers the participants' interface. This interface is located in the
 
-| Prénom NOM               | Login    |
-| ------------------------ | -------- |
-| Ethan SERVILLE           | - |
-| Yannyck DJO-DJOLO-AYESSA | - |
-| Bastien DEHETRE-CORDIER  | - |
-| Nathan GROSS             | - |
-| Timoti GOMES DOS SANTOS  | - |
+[`sae5-01-front`](https://github.com/catchoww/sae5-01-front) repository.
 
-## Ce que fait l'application
+## Team
 
-Une chasse au trésor, c'est une suite d'énigmes à résoudre dans l'ordre. Chaque énigme renvoie
-à un endroit précis, un bâtiment, une salle ou un monument, décrit par un texte ou montré en
-photo, parfois géolocalisé. La question change de forme selon l'énigme : réponse libre à
-saisir, QCM, QR code à scanner, ou simplement passer à proximité d'un point GPS.
+| First Name LAST NAME      | Login    |
+| ------------------------- | -------- |
+| Ethan SERVILLE            | - |
+| Yannyck DJO-DJOLO-AYESSA  | -  |
+| Bastien DEHETRE-CORDIER   | - |
+| Nathan GROSS              | -  |
+| Timoti GOMES DOS SANTOS   | -  |
 
-Côté participant, on s'inscrit à une chasse et on la fait seul. On ne voit jamais que l'énigme
-en cours. Bonne réponse, le temps de résolution est enregistré et l'énigme suivante se
-débloque. Mauvaise réponse, on prend un malus de temps.
+## What the Application Does
 
-Côté concepteur, on crée et on gère les chasses, les énigmes et les comptes, et on consulte les
-résultats des participants. Les concepteurs travaillent par équipes. Une équipe n'a pas accès
-aux chasses des autres, et ses membres ne peuvent pas s'inscrire à celles qu'ils ont conçues
-eux-mêmes.
+A treasure hunt is a sequence of riddles to be solved in order. Each riddle leads
 
-## Pile technique
+to a specific location, building, room, or monument, described by text or shown in
 
-|                  |                          |
-| ---------------- | ------------------------ |
-| Langage          | PHP 8.4                  |
-| Framework        | Symfony                  |
-| API              | API Platform             |
-| Authentification | JWT                      |
-| Base de données  | PostgreSQL               |
-| Conteneurs       | Docker et Docker Compose |
+a photo, sometimes geolocated. The question format changes depending on the riddle: a free-form answer
 
-## Prérequis
+to enter, a multiple-choice question, a QR code to scan, or simply moving close to a GPS point.
 
-Docker, Docker Compose et Git suffisent à faire tourner l'application.
+On the participant side, users register for a treasure hunt and complete it alone. They never see more than the current riddle.
 
-Travailler hors conteneur reste possible. Il faut alors PHP 8.4 avec l'extension `pdo_pgsql`
-activée, plus Composer.
+When the answer is correct, the solving time is recorded and the next riddle
+
+is unlocked. An incorrect answer results in a time penalty.
+
+On the designer side, users create and manage treasure hunts, riddles, and accounts, and view
+
+participant results. Designers work in teams. A team has no access
+
+to other teams' treasure hunts, and its members cannot register for the ones they have
+
+designed themselves.
+
+## Technical Stack
+
+|                   |                          |
+| ----------------- | ------------------------ |
+| Language           | PHP 8.4                  |
+| Framework          | Symfony                  |
+| API                | API Platform             |
+| Authentication     | JWT                      |
+| Database            | PostgreSQL               |
+| Containers          | Docker and Docker Compose |
+
+## Prerequisites
+
+Docker, Docker Compose, and Git are sufficient to run the application.
+
+Working outside containers remains possible. In that case, PHP 8.4 with the `pdo_pgsql`
+
+extension enabled is required, along with Composer.
 
 ## Installation
 
-> Il n'y a encore rien à installer. Le socle Symfony et la pile de conteneurs arrivent au
-> premier sprint. Cette section décrira alors tout le parcours : clonage, dépendances, création
-> de la base, chargement du jeu d'essai, lancement des tests et démarrage du serveur.
+> There is nothing to install yet. The Symfony foundation and container stack will arrive in the
+> first sprint. This section will then describe the complete process: cloning, dependencies, database
+> creation, loading the test dataset, running the tests, and starting the server.
 
 ```bash
 git clone https://github.com/catchoww/sae5-01-back.git
 cd sae5-01-back
 ```
 
-## Jeu d'essai et comptes de démonstration
+## Test Dataset and Demo Accounts
 
-> Les _fixtures_ n'existent pas encore. Cette section listera les comptes qu'elles créent,
-> concepteurs comme participants, avec leur équipe et leur mot de passe, puis les chasses de
-> démonstration disponibles et les types d'énigmes qu'elles couvrent.
+> The fixtures do not exist yet. This section will list the accounts they create,
+> both designers and participants, along with their team and password, followed by the available
+> demo treasure hunts and the types of riddles they cover.
 
 ## Tests
 
-> Rien à lancer pour le moment. La suite vérifiera le fonctionnement de l'application des
-> concepteurs et le comportement de l'API, ainsi que trois règles de sécurité : une solution
-> d'énigme ne sort jamais de l'API, un participant ne peut pas lire l'énigme suivante avant
-> d'avoir validé la précédente, et une équipe de conception n'accède pas aux chasses d'une
-> autre.
+> Nothing to run for now. The test suite will verify the functionality of the designers'
+> application and the behavior of the API, as well as three security rules: a riddle's solution
+> is never exposed by the API, a participant cannot read the next riddle before
+> validating the previous one, and a design team cannot access another team's
+> treasure hunts.
 
-## Fonctionnalités
+## Features
 
-> À remplir au fil des livraisons, pour décrire ce que l'application permet vraiment de faire.
+> To be completed as deliveries progress, describing what the application actually allows users to do.
 
-## Contribuer
+## Contributing
 
-La branche `main` est protégée, personne n'y commite directement. On travaille sur une branche,
-on ouvre une merge request, un partenaire relit, et on fusionne.
+The `main` branch is protected; nobody commits directly to it. We work on a branch,
 
-Les branches portent en préfixe le type du commit : `feat/riddle-entity`, `fix/login-redirect`,
-`docs/readme`, `chore/docker-compose`. Les messages suivent les
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) et s'écrivent en
-anglais.
+open a merge request, a teammate reviews it, and then it is merged.
 
-Un commit apporte une seule chose. Un bundle installé, une configuration modifiée, une entité,
-un jeu de _fixtures_, un jeu de tests, un contrôleur avec sa vue, ou une fonctionnalité. Pas
-deux.
+Branch names use the commit type as a prefix: `feat/riddle-entity`, `fix/login-redirect`,
 
-Pour la relecture, comptez une approbation minimum, pas d'auto-approbation, et changez de
-relecteur d'une fois sur l'autre. Rebasez votre branche sur `main` avant de demander la fusion,
-ça évite les conflits au moment du merge.
+`docs/readme`, `chore/docker-compose`. Commit messages follow the
 
-Tout le code s'écrit en anglais : classes, méthodes, propriétés, variables, routes, entités,
-tests, images et volumes Docker. Seules les interfaces utilisateur sont en français.
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification and are written in
+
+English.
+
+A commit should contain only one change. One installed bundle, one configuration modified, one entity,
+
+one set of fixtures, one set of tests, one controller with its view, or one feature. Not
+
+two.
+
+For reviews, require at least one approval, no self-approval, and change
+
+reviewers from one merge request to the next. Rebase your branch onto `main` before requesting a merge;
+
+this avoids conflicts at merge time.
+
+All code must be written in English: classes, methods, properties, variables, routes, entities,
+
+tests, Docker images, and volumes. Only user interfaces are written in French.
