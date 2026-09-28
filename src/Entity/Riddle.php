@@ -9,12 +9,12 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'riddle')]
 #[ORM\InheritanceType('SINGLE_TABLE')]
 #[ORM\DiscriminatorColumn(name: 'type', type: 'string', length: 50)]
-/*#[ORM\DiscriminatorMap([
+#[ORM\DiscriminatorMap([
     'free_text' => FreeTextRiddle::class,
     'choice'    => ChoiceRiddle::class,
     'qr_code'   => QrCodeRiddle::class,
     'geo'       => GeoRiddle::class,
-])]*/
+])]
 #[ORM\UniqueConstraint(name: 'uniq_riddle_order_per_hunt', columns: ['treasure_hunt_id', 'order_in_hunt'])]
 #[ORM\Entity(repositoryClass: RiddleRepository::class)]
 abstract class Riddle
