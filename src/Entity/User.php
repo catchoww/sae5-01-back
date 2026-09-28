@@ -46,10 +46,17 @@ class User
     #[ORM\OneToMany(targetEntity: Participation::class, mappedBy: 'participant', orphanRemoval: true)]
     private Collection $participations;
 
+    /**
+     * @var Collection<int, TreasureHunt>
+     */
+    #[ORM\OneToMany(targetEntity: TreasureHunt::class, mappedBy: 'creator')]
+    private Collection $conceive;
+
     public function __construct()
     {
         $this->teams = new ArrayCollection();
         $this->participations = new ArrayCollection();
+        $this->conceive = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -177,6 +184,36 @@ class User
             // set the owning side to null (unless already changed)
             if ($participation->getParticipant() === $this) {
                 $participation->setParticipant(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, TreasureHunt>
+     */
+    public function getConceive(): Collection
+    {
+        return $this->conceive;
+    }
+
+    public function addConceive(TreasureHunt $conceive): static
+    {
+        if (!$this->conceive->contains($conceive)) {
+            $this->conceive->add($conceive);
+            $conceive->setCreator($this);
+        }
+
+        return $this;
+    }
+
+    public function removeConceive(TreasureHunt $conceive): static
+    {
+        if ($this->conceive->removeElement($conceive)) {
+            // set the owning side to null (unless already changed)
+            if ($conceive->getCreator() === $this) {
+                $conceive->setCreator(null);
             }
         }
 
