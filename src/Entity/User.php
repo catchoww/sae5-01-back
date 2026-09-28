@@ -41,6 +41,12 @@ class User
     private Collection $teams;
 
     /**
+     * @var Collection<int, Participation>
+     */
+    #[ORM\OneToMany(targetEntity: Participation::class, mappedBy: 'participant', orphanRemoval: true)]
+    private Collection $participations;
+
+    /**
      * @var Collection<int, TreasureHunt>
      */
     #[ORM\OneToMany(targetEntity: TreasureHunt::class, mappedBy: 'creator')]
@@ -49,6 +55,7 @@ class User
     public function __construct()
     {
         $this->teams = new ArrayCollection();
+        $this->participations = new ArrayCollection();
         $this->conceive = new ArrayCollection();
     }
 
@@ -147,6 +154,36 @@ class User
             // set the owning side to null (unless already changed)
             if ($team->getLeader() === $this) {
                 $team->setLeader(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Participation>
+     */
+    public function getParticipations(): Collection
+    {
+        return $this->participations;
+    }
+
+    public function addParticipation(Participation $participation): static
+    {
+        if (!$this->participations->contains($participation)) {
+            $this->participations->add($participation);
+            $participation->setParticipant($this);
+        }
+
+        return $this;
+    }
+
+    public function removeParticipation(Participation $participation): static
+    {
+        if ($this->participations->removeElement($participation)) {
+            // set the owning side to null (unless already changed)
+            if ($participation->getParticipant() === $this) {
+                $participation->setParticipant(null);
             }
         }
 
