@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\RiddleProgressRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: RiddleProgressRepository::class)]
@@ -32,6 +34,17 @@ class RiddleProgress
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private Riddle $riddle;
+
+    /**
+     * @var Collection<int, Attempt>
+     */
+    #[ORM\OneToMany(targetEntity: Attempt::class, mappedBy: 'riddleProgress')]
+    private Collection $validate;
+
+    public function __construct()
+    {
+        $this->validate = new ArrayCollection();
+    }
 
     public function getId(): int
     {
@@ -106,6 +119,36 @@ class RiddleProgress
     public function setRiddle(?Riddle $riddle): static
     {
         $this->riddle = $riddle;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Attempt>
+     */
+    public function getValidate(): Collection
+    {
+        return $this->validate;
+    }
+
+    public function addValidate(Attempt $validate): static
+    {
+        if (!$this->validate->contains($validate)) {
+            $this->validate->add($validate);
+            $validate->setRiddleProgress($this);
+        }
+
+        return $this;
+    }
+
+    public function removeValidate(Attempt $validate): static
+    {
+        if ($this->validate->removeElement($validate)) {
+            // set the owning side to null (unless already changed)
+            if ($validate->getRiddleProgress() === $this) {
+                $validate->setRiddleProgress(null);
+            }
+        }
 
         return $this;
     }
