@@ -29,6 +29,10 @@ class Participation
     #[ORM\JoinColumn(nullable: false)]
     private ?User $participant = null;
 
+    #[ORM\ManyToOne(inversedBy: 'participations')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?TreasureHunt $treasureHunt = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -90,6 +94,18 @@ class Participation
     public function setParticipant(?User $participant): static
     {
         $this->participant = $participant;
+
+        return $this;
+    }
+
+    public function getTreasureHunt(): ?TreasureHunt
+    {
+        return $this->treasureHunt;
+    }
+
+    public function setTreasureHunt(?TreasureHunt $treasureHunt): static
+    {
+        $this->treasureHunt = $treasureHunt;
 
         return $this;
     }

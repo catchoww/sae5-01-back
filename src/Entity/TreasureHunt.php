@@ -42,9 +42,16 @@ class TreasureHunt
     #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'treasureHunt')]
     private Collection $riddles;
 
+    /**
+     * @var Collection<int, Participation>
+     */
+    #[ORM\OneToMany(targetEntity: Participation::class, mappedBy: 'treasureHunt', orphanRemoval: true)]
+    private Collection $participations;
+
     public function __construct()
     {
         $this->riddles = new ArrayCollection();
+        $this->participations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -148,6 +155,36 @@ class TreasureHunt
             // set the owning side to null (unless already changed)
             if ($riddle->getTreasureHunt() === $this) {
                 $riddle->setTreasureHunt(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Participation>
+     */
+    public function getParticipations(): Collection
+    {
+        return $this->participations;
+    }
+
+    public function addParticipation(Participation $participation): static
+    {
+        if (!$this->participations->contains($participation)) {
+            $this->participations->add($participation);
+            $participation->setTreasureHunt($this);
+        }
+
+        return $this;
+    }
+
+    public function removeParticipation(Participation $participation): static
+    {
+        if ($this->participations->removeElement($participation)) {
+            // set the owning side to null (unless already changed)
+            if ($participation->getTreasureHunt() === $this) {
+                $participation->setTreasureHunt(null);
             }
         }
 
