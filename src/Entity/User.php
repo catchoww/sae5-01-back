@@ -41,6 +41,12 @@ class User
     private Collection $teams;
 
     /**
+     * @var Collection<int, Team>
+     */
+    #[ORM\ManyToMany(targetEntity: Team::class, mappedBy: 'membership')]
+    private Collection $memberships;
+
+    /**
      * @var Collection<int, Participation>
      */
     #[ORM\OneToMany(targetEntity: Participation::class, mappedBy: 'participant', orphanRemoval: true)]
@@ -55,6 +61,7 @@ class User
     public function __construct()
     {
         $this->teams = new ArrayCollection();
+        $this->memberships = new ArrayCollection();
         $this->participations = new ArrayCollection();
         $this->conceive = new ArrayCollection();
     }
