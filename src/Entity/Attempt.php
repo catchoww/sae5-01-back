@@ -11,20 +11,20 @@ class Attempt
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    private int $id;
 
     #[ORM\Column(length: 255)]
-    private ?string $submittedAnswer = null;
+    private string $submittedAnswer = "";
 
     #[ORM\Column]
-    private ?bool $correct = null;
+    private bool $correct = false;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $submittedAt = null;
+    private \DateTimeImmutable $submittedAt;
 
     #[ORM\ManyToOne(inversedBy: 'validate')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?RiddleProgress $riddleProgress = null;
+    private RiddleProgress $riddleProgress;
 
     public function getId(): ?int
     {
