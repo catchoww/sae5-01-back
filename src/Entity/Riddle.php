@@ -22,16 +22,16 @@ abstract class Riddle
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    private int $id;
 
     #[ORM\Column]
-    private ?int $orderInHunt = null;
+    private int $orderInHunt;
 
     #[ORM\Column(type: Types::TEXT)]
-    private ?string $question = null;
+    private string $question;
 
     #[ORM\Column]
-    private ?int $penaltySeconds = null;
+    private int $penaltySeconds;
 
     #[ORM\Column(nullable: true)]
     private ?int $timeLimitSeconds = null;
@@ -50,7 +50,7 @@ abstract class Riddle
 
     #[ORM\ManyToOne(inversedBy: 'riddles')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?TreasureHunt $treasureHunt = null;
+    private TreasureHunt $treasureHunt;
 
     public function getId(): ?int
     {

@@ -16,11 +16,11 @@ class Team
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\ManyToOne(inversedBy: 'teams')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $leader = null;
+    private User $leader;
 
     /**
      * @var Collection<int, TreasureHunt>
