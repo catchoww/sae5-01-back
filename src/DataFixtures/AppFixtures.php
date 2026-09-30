@@ -19,7 +19,7 @@ class AppFixtures extends Fixture
     {
         $participant = UserFactory::createOne([
             'email' => 'joueur@test.com',
-            'password' => 'azerty'
+            'password' => 'azerty',
         ]);
 
         $designer1 = UserFactory::createOne(['email' => 'createur1@test.com']);
@@ -31,13 +31,13 @@ class AppFixtures extends Fixture
         $publishedHunt1 = TreasureHuntFactory::createOne([
             'creator' => $designer1,
             'team' => $team1,
-            'status' => 'published'
+            'status' => 'published',
         ]);
 
         $publishedHunt2 = TreasureHuntFactory::createOne([
             'creator' => $designer2,
             'team' => $team2,
-            'status' => 'published'
+            'status' => 'published',
         ]);
 
         $hunts = [$publishedHunt1, $publishedHunt2];
@@ -51,21 +51,21 @@ class AppFixtures extends Fixture
         TreasureHuntFactory::createOne([
             'creator' => $designer1,
             'team' => $team1,
-            'status' => 'draft'
+            'status' => 'draft',
         ]);
 
         ParticipationFactory::createOne([
             'participant' => $participant,
             'treasureHunt' => $publishedHunt1,
             'status' => 'in_progress',
-            'finishedAt' => null
+            'finishedAt' => null,
         ]);
 
         ParticipationFactory::createOne([
             'participant' => $participant,
             'treasureHunt' => $publishedHunt2,
             'status' => 'completed',
-            'finishedAt' => new \DateTime()
+            'finishedAt' => new \DateTime(),
         ]);
     }
 }

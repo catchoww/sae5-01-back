@@ -11,9 +11,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\DiscriminatorColumn(name: 'type', type: 'string', length: 50)]
 #[ORM\DiscriminatorMap([
     'free_text' => FreeTextRiddle::class,
-    'choice'    => ChoiceRiddle::class,
-    'qr_code'   => QrCodeRiddle::class,
-    'geo'       => GeoRiddle::class,
+    'choice' => ChoiceRiddle::class,
+    'qr_code' => QrCodeRiddle::class,
+    'geo' => GeoRiddle::class,
 ])]
 #[ORM\UniqueConstraint(name: 'uniq_riddle_order_per_hunt', columns: ['treasure_hunt_id', 'order_in_hunt'])]
 #[ORM\Entity(repositoryClass: RiddleRepository::class)]

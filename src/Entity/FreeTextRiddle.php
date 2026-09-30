@@ -10,62 +10,62 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: FreeTextRiddleRepository::class)]
 class FreeTextRiddle extends Riddle
 {
-	/**
-	 * @var string[]
-	 */
-	#[ORM\Column(type: Types::JSON, nullable: false)]
-	#[Assert\Count(min: 1)]
-	#[Assert\All([
-		new Assert\Type('string'),
-		new Assert\NotBlank(),
-	])]
-	private array $acceptedAnswers = [];
+    /**
+     * @var string[]
+     */
+    #[ORM\Column(type: Types::JSON, nullable: false)]
+    #[Assert\Count(min: 1)]
+    #[Assert\All([
+        new Assert\Type('string'),
+        new Assert\NotBlank(),
+    ])]
+    private array $acceptedAnswers = [];
 
-	#[ORM\Column(type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
-	private bool $caseSensitive = false;
+    #[ORM\Column(type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
+    private bool $caseSensitive = false;
 
-	#[ORM\Column(type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
-	private bool $accentSensitive = false;
+    #[ORM\Column(type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
+    private bool $accentSensitive = false;
 
-	/**
-	 * @return string[]
-	 */
-	public function getAcceptedAnswers(): array
-	{
-		return $this->acceptedAnswers;
-	}
+    /**
+     * @return string[]
+     */
+    public function getAcceptedAnswers(): array
+    {
+        return $this->acceptedAnswers;
+    }
 
-	/**
-	 * @param string[] $acceptedAnswers
-	 */
-	public function setAcceptedAnswers(array $acceptedAnswers): static
-	{
-		$this->acceptedAnswers = $acceptedAnswers;
+    /**
+     * @param string[] $acceptedAnswers
+     */
+    public function setAcceptedAnswers(array $acceptedAnswers): static
+    {
+        $this->acceptedAnswers = $acceptedAnswers;
 
-		return $this;
-	}
+        return $this;
+    }
 
-	public function isCaseSensitive(): bool
-	{
-		return $this->caseSensitive;
-	}
+    public function isCaseSensitive(): bool
+    {
+        return $this->caseSensitive;
+    }
 
-	public function setCaseSensitive(bool $caseSensitive): static
-	{
-		$this->caseSensitive = $caseSensitive;
+    public function setCaseSensitive(bool $caseSensitive): static
+    {
+        $this->caseSensitive = $caseSensitive;
 
-		return $this;
-	}
+        return $this;
+    }
 
-	public function isAccentSensitive(): bool
-	{
-		return $this->accentSensitive;
-	}
+    public function isAccentSensitive(): bool
+    {
+        return $this->accentSensitive;
+    }
 
-	public function setAccentSensitive(bool $accentSensitive): static
-	{
-		$this->accentSensitive = $accentSensitive;
+    public function setAccentSensitive(bool $accentSensitive): static
+    {
+        $this->accentSensitive = $accentSensitive;
 
-		return $this;
-	}
+        return $this;
+    }
 }
