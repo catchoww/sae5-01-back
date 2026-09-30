@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\ParticipationRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ParticipationRepository::class)]
@@ -32,6 +34,17 @@ class Participation
     #[ORM\ManyToOne(inversedBy: 'participations')]
     #[ORM\JoinColumn(nullable: false)]
     private ?TreasureHunt $treasureHunt = null;
+
+    /**
+     * @var Collection<int, RiddleProgress>
+     */
+    #[ORM\OneToMany(targetEntity: RiddleProgress::class, mappedBy: 'participation', orphanRemoval: true)]
+    private Collection $progress;
+
+    public function __construct()
+    {
+        $this->progress = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -106,6 +119,36 @@ class Participation
     public function setTreasureHunt(?TreasureHunt $treasureHunt): static
     {
         $this->treasureHunt = $treasureHunt;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, RiddleProgress>
+     */
+    public function getProgress(): Collection
+    {
+        return $this->progress;
+    }
+
+    public function addProgress(RiddleProgress $progress): static
+    {
+        if (!$this->progress->contains($progress)) {
+            $this->progress->add($progress);
+            $progress->setParticipation($this);
+        }
+
+        return $this;
+    }
+
+    public function removeProgress(RiddleProgress $progress): static
+    {
+        if ($this->progress->removeElement($progress)) {
+            // set the owning side to null (unless already changed)
+            if ($progress->getParticipation() === $this) {
+                $progress->setParticipation(null);
+            }
+        }
 
         return $this;
     }
