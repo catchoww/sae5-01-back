@@ -40,6 +40,7 @@ class TreasureHunt
      * @var Collection<int, Riddle>
      */
     #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'treasureHunt')]
+    #[ORM\OrderBy(['orderInHunt' => 'ASC'])]
     private Collection $riddles;
 
     /**
