@@ -77,9 +77,9 @@
             "@auto-scripts"
         ],
         "test:phpcs": "vendor/bin/php-cs-fixer fix --dry-run --diff",
-        "test:phpstan": "vendor/bin/phpstan analyse -c phpstan.neon --no-progress",
+        "test:phpstan": "vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
         "test:yaml": "php bin/console lint:yaml config",
-        "test:twigcs": "vendor/bin/twig-cs-fixer lint --diff",
+        "test:twigcs": "vendor/bin/twig-cs-fixer lint",
         "test": [
             "@test:phpcs",
             "@test:phpstan",
@@ -87,11 +87,9 @@
             "@test:twigcs"
         ],
         "fix:phpcs": "vendor/bin/php-cs-fixer fix",
-        "fix:phpstan": "phpstan analyse -c phpstan.neon --no-progress --fix",
         "fix:twigcs": "vendor/bin/twig-cs-fixer fix",
         "fix": [
             "@fix:phpcs",
-            "@fix:phpstan",
             "@fix:twigcs"
         ]
     },

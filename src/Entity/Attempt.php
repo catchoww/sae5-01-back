@@ -14,7 +14,7 @@ class Attempt
     private int $id;
 
     #[ORM\Column(length: 255)]
-    private string $submittedAnswer = "";
+    private string $submittedAnswer = '';
 
     #[ORM\Column]
     private bool $correct = false;
