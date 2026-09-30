@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\User;
 use App\Factory\ChoiceRiddleFactory;
 use App\Factory\FreeTextRiddleFactory;
 use App\Factory\GeoRiddleFactory;
@@ -12,15 +13,23 @@ use App\Factory\TreasureHuntFactory;
 use App\Factory\UserFactory;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
 {
+    public function __construct(
+        private UserPasswordHasherInterface $passwordHasher,
+    ) {
+    }
+
     public function load(ObjectManager $manager): void
     {
-        $participant = UserFactory::createOne([
-            'email' => 'joueur@test.com',
-            'password' => 'azerty',
-        ]);
+        $participant = new User();
+        $participant->setEmail('joueur@test.com');
+        $participant->setFirstName('test');
+        $participant->setLastName('Test');
+        $participant->setPassword($this->passwordHasher->hashPassword($participant, 'azerty'));
+        $manager->persist($participant);
 
         $designer1 = UserFactory::createOne(['email' => 'createur1@test.com']);
         $team1 = TeamFactory::createOne(['leader' => $designer1]);
@@ -67,5 +76,6 @@ class AppFixtures extends Fixture
             'status' => 'completed',
             'finishedAt' => new \DateTime(),
         ]);
+        $manager->flush();
     }
 }

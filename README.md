@@ -13,10 +13,10 @@ powers the participants' interface. This interface is located in the
 | First Name LAST NAME      | Login    |
 | ------------------------- | -------- |
 | Ethan SERVILLE            | - |
-| Yannyck DJO-DJOLO AYESSA  | -  |
+| Yannyck DJO-DJOLO AYESSA  | - |
 | Bastien DEHETRE-CORDIER   | - |
-| Nathan GROSS              | -  |
-| Timoti GOMES DOS SANTOS   | -  |
+| Nathan GROSS              | - |
+| Timoti GOMES DOS SANTOS   | - |
 
 ## What the Application Does
 
@@ -68,9 +68,32 @@ extension enabled is required, along with Composer.
 > creation, loading the test dataset, running the tests, and starting the server.
 
 ```bash
-git clone https://github.com/catchoww/sae5-01-back.git
+git clone [https://github.com/catchoww/sae5-01-back.git](https://github.com/catchoww/sae5-01-back.git)
 cd sae5-01-back
+
+# Generate the cryptographic keys for JWT authentication
+php bin/console lexik:jwt:generate-keypair
+
 ```
+
+> **Note:** Set a placeholder for `JWT_PASSPHRASE` in your `.env` file, and put the real passphrase you just typed in your local `.env.local` file.
+
+## API Authentication
+
+The API is secured using JSON Web Tokens (JWT). To access protected endpoints, you must authenticate first:
+
+1. Send a `POST` request to `/api/login` with your credentials in the JSON body:
+```json
+{
+  "email": "user@example.com",
+  "password": "your_password"
+}
+
+```
+
+
+2. The server will return a JSON response containing your `token`.
+3. Include this token in the `Authorization` header of all your subsequent requests using the Bearer schema: `Bearer <your_token>`.
 
 ## Test Dataset and Demo Accounts
 
