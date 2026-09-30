@@ -1,0 +1,13 @@
+parameters:
+    level: 6
+    paths:
+        - bin/
+        - config/
+        - public/
+        - src/
+    symfony:
+            containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    excludePaths:
+            - config/bundles.php
+            - config/reference.php
+            - src/Kernel.php

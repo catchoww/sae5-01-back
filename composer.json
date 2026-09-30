@@ -33,6 +33,7 @@
     "config": {
         "allow-plugins": {
             "php-http/discovery": true,
+            "phpstan/extension-installer": true,
             "symfony/flex": true,
             "symfony/runtime": true
         },
@@ -71,6 +72,24 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "test:phpcs": "vendor/bin/php-cs-fixer fix --dry-run --diff",
+        "test:phpstan": "vendor/bin/phpstan analyse -c phpstan.neon --no-progress",
+        "test:yaml": "php bin/console lint:yaml config",
+        "test:twigcs": "vendor/bin/twig-cs-fixer lint --diff",
+        "test": [
+            "@test:phpcs",
+            "@test:phpstan",
+            "@test:yaml",
+            "@test:twigcs"
+        ],
+        "fix:phpcs": "vendor/bin/php-cs-fixer fix",
+        "fix:phpstan": "phpstan analyse -c phpstan.neon --no-progress --fix",
+        "fix:twigcs": "vendor/bin/twig-cs-fixer fix",
+        "fix": [
+            "@fix:phpcs",
+            "@fix:phpstan",
+            "@fix:twigcs"
         ]
     },
     "conflict": {
@@ -86,7 +105,12 @@
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.2",
+        "phpstan/phpstan-doctrine": "^2.0",
+        "phpstan/phpstan-symfony": "^2.0",
         "symfony/maker-bundle": "^1.68",
+        "vincentlanglet/twig-cs-fixer": "^4.1",
         "zenstruck/foundry": "^2.13"
     }
 }
