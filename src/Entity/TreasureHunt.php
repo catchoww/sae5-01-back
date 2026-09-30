@@ -28,11 +28,11 @@ class TreasureHunt
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $publishedAt = null;
 
-    #[ORM\ManyToOne(inversedBy: 'owns')]
+    #[ORM\ManyToOne(inversedBy: 'treasureHunts')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Team $team = null;
 
-    #[ORM\ManyToOne(inversedBy: 'conceive')]
+    #[ORM\ManyToOne(inversedBy: 'createdHunts')]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $creator = null;
 
