@@ -19,10 +19,10 @@ class Participation
     private string $status;
 
     #[ORM\Column]
-    private \DateTime $startedAt;
+    private \DateTimeImmutable $startedAt;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTime $finishedAt = null;
+    private ?\DateTimeImmutable $finishedAt = null;
 
     #[ORM\Column(nullable: true)]
     private ?int $totalTimeSeconds = null;
@@ -63,24 +63,24 @@ class Participation
         return $this;
     }
 
-    public function getStartedAt(): ?\DateTime
+    public function getStartedAt(): ?\DateTimeImmutable
     {
         return $this->startedAt;
     }
 
-    public function setStartedAt(\DateTime $startedAt): static
+    public function setStartedAt(\DateTimeImmutable $startedAt): static
     {
         $this->startedAt = $startedAt;
 
         return $this;
     }
 
-    public function getFinishedAt(): ?\DateTime
+    public function getFinishedAt(): ?\DateTimeImmutable
     {
         return $this->finishedAt;
     }
 
-    public function setFinishedAt(?\DateTime $finishedAt): static
+    public function setFinishedAt(?\DateTimeImmutable $finishedAt): static
     {
         $this->finishedAt = $finishedAt;
 

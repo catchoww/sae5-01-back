@@ -35,7 +35,7 @@ final class ParticipationFactory extends PersistentObjectFactory
     {
         return [
             'participant' => UserFactory::new(),
-            'startedAt' => self::faker()->dateTime(),
+            'startedAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTime()),
             'status' => self::faker()->text(50),
         ];
     }
