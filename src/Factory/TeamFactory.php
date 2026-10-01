@@ -10,14 +10,16 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  */
 final class TeamFactory extends PersistentObjectFactory
 {
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#factories-as-services
-     *
-     * @todo inject services if required
-     */
-    public function __construct()
-    {
-    }
+    private const NAMES = [
+        'Les Boucaniers',
+        'Les Cartographes',
+        'Les Corsaires',
+        'Les Flibustiers',
+        'Les Gabiers',
+        'Les Moussaillons',
+        'Les Timoniers',
+        'Les Vigies',
+    ];
 
     #[\Override]
     public static function class(): string
@@ -25,28 +27,12 @@ final class TeamFactory extends PersistentObjectFactory
         return Team::class;
     }
 
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#model-factories
-     *
-     * @todo add your default values here
-     */
     #[\Override]
     protected function defaults(): array|callable
     {
         return [
             'leader' => UserFactory::new(),
-            'name' => self::faker()->text(120),
+            'name' => self::faker()->randomElement(self::NAMES),
         ];
-    }
-
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#initialization
-     */
-    #[\Override]
-    protected function initialize(): static
-    {
-        return $this
-            // ->afterInstantiate(function(Team $team): void {})
-        ;
     }
 }

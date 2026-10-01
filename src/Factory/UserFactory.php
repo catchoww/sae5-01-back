@@ -3,20 +3,22 @@
 namespace App\Factory;
 
 use App\Entity\User;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Zenstruck\Foundry\Object\Instantiator;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
+ * Pass the clear password as "plainPassword": it is hashed with the configured hasher.
+ *
  * @extends PersistentObjectFactory<User>
  */
 final class UserFactory extends PersistentObjectFactory
 {
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#factories-as-services
-     *
-     * @todo inject services if required
-     */
-    public function __construct()
-    {
+    public const DEFAULT_PASSWORD = 'password';
+
+    public function __construct(
+        private readonly UserPasswordHasherInterface $passwordHasher,
+    ) {
     }
 
     #[\Override]
@@ -25,31 +27,25 @@ final class UserFactory extends PersistentObjectFactory
         return User::class;
     }
 
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#model-factories
-     *
-     * @todo add your default values here
-     */
     #[\Override]
     protected function defaults(): array|callable
     {
         return [
-            'email' => self::faker()->text(180),
-            'firstName' => self::faker()->text(80),
-            'lastName' => self::faker()->text(80),
-            'password' => self::faker()->text(255),
+            'email' => self::faker()->unique()->safeEmail(),
+            'firstName' => self::faker()->firstName(),
+            'lastName' => self::faker()->lastName(),
+            'plainPassword' => self::DEFAULT_PASSWORD,
             'roles' => [],
         ];
     }
 
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#initialization
-     */
     #[\Override]
     protected function initialize(): static
     {
         return $this
-            // ->afterInstantiate(function(User $user): void {})
-        ;
+            ->instantiateWith(Instantiator::withConstructor()->allowExtra('plainPassword'))
+            ->afterInstantiate(function (User $user, array $attributes): void {
+                $user->setPassword($this->passwordHasher->hashPassword($user, $attributes['plainPassword']));
+            });
     }
 }

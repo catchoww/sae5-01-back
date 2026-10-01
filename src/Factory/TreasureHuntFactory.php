@@ -6,18 +6,22 @@ use App\Entity\TreasureHunt;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
+ * Hunts are drafts unless published(); their creator always belongs to their team.
+ *
  * @extends PersistentObjectFactory<TreasureHunt>
  */
 final class TreasureHuntFactory extends PersistentObjectFactory
 {
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#factories-as-services
-     *
-     * @todo inject services if required
-     */
-    public function __construct()
-    {
-    }
+    private const TREASURES = ['Le trésor', 'La carte', 'Le secret', 'Le coffre', 'La boussole', 'Le butin'];
+
+    private const OWNERS = [
+        'de Barbe-Noire',
+        'des corsaires',
+        'du vieux phare',
+        'de la crique aux mouettes',
+        'du galion englouti',
+        'de l’île sans nom',
+    ];
 
     #[\Override]
     public static function class(): string
@@ -25,31 +29,31 @@ final class TreasureHuntFactory extends PersistentObjectFactory
         return TreasureHunt::class;
     }
 
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#model-factories
-     *
-     * @todo add your default values here
-     */
+    public function published(): static
+    {
+        return $this->with(static fn (): array => [
+            'status' => 'published',
+            'publishedAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTimeBetween('-2 months', '-1 day')),
+        ]);
+    }
+
     #[\Override]
     protected function defaults(): array|callable
     {
         return [
             'creator' => UserFactory::new(),
-            'description' => self::faker()->text(),
-            'name' => self::faker()->text(150),
-            'status' => self::faker()->text(50),
+            'description' => self::faker()->realText(200),
+            'name' => self::faker()->randomElement(self::TREASURES).' '.self::faker()->randomElement(self::OWNERS),
+            'status' => 'draft',
             'team' => TeamFactory::new(),
         ];
     }
 
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#initialization
-     */
     #[\Override]
     protected function initialize(): static
     {
-        return $this
-            // ->afterInstantiate(function(TreasureHunt $treasureHunt): void {})
-        ;
+        return $this->afterInstantiate(static function (TreasureHunt $treasureHunt): void {
+            $treasureHunt->getTeam()?->addMember($treasureHunt->getCreator());
+        });
     }
 }
