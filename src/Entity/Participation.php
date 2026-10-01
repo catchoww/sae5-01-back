@@ -13,13 +13,13 @@ class Participation
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    private int $id;
 
     #[ORM\Column(length: 50)]
-    private ?string $status = null;
+    private string $status;
 
     #[ORM\Column]
-    private ?\DateTime $startedAt = null;
+    private \DateTime $startedAt;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTime $finishedAt = null;
@@ -29,11 +29,11 @@ class Participation
 
     #[ORM\ManyToOne(inversedBy: 'participations')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $participant = null;
+    private User $participant;
 
     #[ORM\ManyToOne(inversedBy: 'participations')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?TreasureHunt $treasureHunt = null;
+    private TreasureHunt $treasureHunt;
 
     /**
      * @var Collection<int, RiddleProgress>
