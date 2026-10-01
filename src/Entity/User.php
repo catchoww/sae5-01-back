@@ -6,18 +6,20 @@ use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
-class User
+class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    private int $id;
 
     #[ORM\Column(length: 180, unique: true)]
-    private ?string $email = null;
+    private string $email;
 
     /**
      * @var list<string>
@@ -26,19 +28,25 @@ class User
     private array $roles = [];
 
     #[ORM\Column(length: 255)]
-    private ?string $password = null;
+    private string $password;
 
     #[ORM\Column(length: 80)]
-    private ?string $firstName = null;
+    private string $firstName;
 
     #[ORM\Column(length: 80)]
-    private ?string $lastName = null;
+    private string $lastName;
 
     /**
      * @var Collection<int, Team>
      */
     #[ORM\OneToMany(targetEntity: Team::class, mappedBy: 'leader')]
     private Collection $ledTeams;
+
+    /**
+     * @var Collection<int, Team>
+     */
+    #[ORM\ManyToMany(targetEntity: Team::class, mappedBy: 'membership')]
+    private Collection $memberships;
 
     /**
      * @var Collection<int, Participation>
@@ -55,6 +63,7 @@ class User
     public function __construct()
     {
         $this->ledTeams = new ArrayCollection();
+        $this->memberships = new ArrayCollection();
         $this->participations = new ArrayCollection();
         $this->createdHunts = new ArrayCollection();
     }
@@ -77,11 +86,27 @@ class User
     }
 
     /**
+     * A visual identifier that represents this user.
+     *
+     * @see UserInterface
+     */
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @see UserInterface
+     *
      * @return list<string>
      */
     public function getRoles(): array
     {
-        return $this->roles;
+        $roles = $this->roles;
+        // garantit que chaque utilisateur a au moins ROLE_USER
+        $roles[] = 'ROLE_USER';
+
+        return array_unique($roles);
     }
 
     /**
@@ -104,6 +129,14 @@ class User
         $this->password = $password;
 
         return $this;
+    }
+
+    /**
+     * @see UserInterface
+     */
+    public function eraseCredentials(): void
+    {
+        // Si tu stockes des données sensibles temporaires, nettoie-les ici
     }
 
     public function getFirstName(): ?string
@@ -151,7 +184,6 @@ class User
     public function removeLedTeam(Team $team): static
     {
         if ($this->ledTeams->removeElement($team)) {
-            // set the owning side to null (unless already changed)
             if ($team->getLeader() === $this) {
                 $team->setLeader(null);
             }
@@ -178,10 +210,9 @@ class User
         return $this;
     }
 
-    public function removeParticipation(Participation $participation): static
+    public function removeParticipation(Participation $participation): string|static
     {
         if ($this->participations->removeElement($participation)) {
-            // set the owning side to null (unless already changed)
             if ($participation->getParticipant() === $this) {
                 $participation->setParticipant(null);
             }
@@ -211,7 +242,6 @@ class User
     public function removeCreatedHunt(TreasureHunt $treasureHunt): static
     {
         if ($this->createdHunts->removeElement($treasureHunt)) {
-            // set the owning side to null (unless already changed)
             if ($treasureHunt->getCreator() === $this) {
                 $treasureHunt->setCreator(null);
             }

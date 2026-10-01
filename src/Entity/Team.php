@@ -16,11 +16,11 @@ class Team
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\ManyToOne(inversedBy: 'ledTeams')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $leader = null;
+    private User $leader;
 
     /**
      * @var Collection<int, TreasureHunt>
@@ -28,9 +28,17 @@ class Team
     #[ORM\OneToMany(targetEntity: TreasureHunt::class, mappedBy: 'team')]
     private Collection $treasureHunts;
 
+    /**
+     * @var Collection<int, User>
+     */
+    #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'memberships')]
+    #[ORM\JoinTable(name: 'team_membership')]
+    private Collection $membership;
+
     public function __construct()
     {
         $this->treasureHunts = new ArrayCollection();
+        $this->memberships = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -78,6 +86,41 @@ class Team
         }
 
         return $this;
+    }
+
+    // Getters / helpers
+    /**
+     * @return Collection<int, User>
+     */
+    public function getMembership(): Collection
+    {
+        return $this->membership;
+    }
+
+    public function addMembership(User $user): static
+    {
+        if (!$this->membership->contains($user)) {
+            $this->membership->add($user);
+        }
+
+        return $this;
+    }
+
+    public function removeMembership(User $user): static
+    {
+        $this->membership->removeElement($user);
+
+        return $this;
+    }
+
+    public function isLeader(User $user): bool
+    {
+        return $this->leader === $user;
+    }
+
+    public function isMember(User $user): bool
+    {
+        return $this->isLeader($user) || $this->membership->contains($user);
     }
 
     public function removeTreasureHunt(TreasureHunt $treasureHunt): static

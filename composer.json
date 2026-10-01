@@ -1,4 +1,6 @@
 {
+    "name": "g7/chasse-au-tresor",
+    "description": "Back-end of the SAE 5.01",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",
@@ -12,6 +14,7 @@
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.7",
+        "lexik/jwt-authentication-bundle": "^3.2",
         "nelmio/cors-bundle": "^2.6",
         "phpdocumentor/reflection-docblock": "^6.0",
         "phpstan/phpdoc-parser": "^2.3",
@@ -33,6 +36,8 @@
     "config": {
         "allow-plugins": {
             "php-http/discovery": true,
+            "phpro/grumphp": true,
+            "phpstan/extension-installer": true,
             "symfony/flex": true,
             "symfony/runtime": true
         },
@@ -71,6 +76,22 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "test:phpcs": "vendor/bin/php-cs-fixer fix --dry-run --diff",
+        "test:phpstan": "vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
+        "test:yaml": "php bin/console lint:yaml config",
+        "test:twigcs": "vendor/bin/twig-cs-fixer lint",
+        "test": [
+            "@test:phpcs",
+            "@test:phpstan",
+            "@test:yaml",
+            "@test:twigcs"
+        ],
+        "fix:phpcs": "vendor/bin/php-cs-fixer fix",
+        "fix:twigcs": "vendor/bin/twig-cs-fixer fix",
+        "fix": [
+            "@fix:phpcs",
+            "@fix:twigcs"
         ]
     },
     "conflict": {
@@ -85,7 +106,14 @@
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.3",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpro/grumphp": "^2.24",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.2",
+        "phpstan/phpstan-doctrine": "^2.0",
+        "phpstan/phpstan-symfony": "^2.0",
         "symfony/maker-bundle": "^1.68",
+        "vincentlanglet/twig-cs-fixer": "^4.1",
         "zenstruck/foundry": "^2.13"
     }
 }

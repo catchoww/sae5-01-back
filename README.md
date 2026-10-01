@@ -13,10 +13,10 @@ powers the participants' interface. This interface is located in the
 | First Name LAST NAME      | Login    |
 | ------------------------- | -------- |
 | Ethan SERVILLE            | - |
-| Yannyck DJO-DJOLO AYESSA  | -  |
+| Yannyck DJO-DJOLO AYESSA  | - |
 | Bastien DEHETRE-CORDIER   | - |
-| Nathan GROSS              | -  |
-| Timoti GOMES DOS SANTOS   | -  |
+| Nathan GROSS              | - |
+| Timoti GOMES DOS SANTOS   | - |
 
 ## What the Application Does
 
@@ -68,9 +68,32 @@ extension enabled is required, along with Composer.
 > creation, loading the test dataset, running the tests, and starting the server.
 
 ```bash
-git clone https://github.com/catchoww/sae5-01-back.git
+git clone [https://github.com/catchoww/sae5-01-back.git](https://github.com/catchoww/sae5-01-back.git)
 cd sae5-01-back
+
+# Generate the cryptographic keys for JWT authentication
+php bin/console lexik:jwt:generate-keypair
+
 ```
+
+> **Note:** Set a placeholder for `JWT_PASSPHRASE` in your `.env` file, and put the real passphrase you just typed in your local `.env.local` file.
+
+## API Authentication
+
+The API is secured using JSON Web Tokens (JWT). To access protected endpoints, you must authenticate first:
+
+1. Send a `POST` request to `/api/login` with your credentials in the JSON body:
+```json
+{
+  "email": "user@example.com",
+  "password": "your_password"
+}
+
+```
+
+
+2. The server will return a JSON response containing your `token`.
+3. Include this token in the `Authorization` header of all your subsequent requests using the Bearer schema: `Bearer <your_token>`.
 
 ## Test Dataset and Demo Accounts
 
@@ -93,29 +116,47 @@ cd sae5-01-back
 ## Contributing
 
 The `main` branch is protected; nobody commits directly to it. We work on a branch,
-
 open a merge request, a teammate reviews it, and then it is merged.
 
 Branch names use the commit type as a prefix: `feat/riddle-entity`, `fix/login-redirect`,
-
 `docs/readme`, `chore/docker-compose`. Commit messages follow the
-
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification and are written in
-
 English.
 
 A commit should contain only one change. One installed bundle, one configuration modified, one entity,
-
 one set of fixtures, one set of tests, one controller with its view, or one feature. Not
-
 two.
 
 For reviews, require at least one approval, no self-approval, and change
-
 reviewers from one merge request to the next. Rebase your branch onto `main` before requesting a merge;
-
 this avoids conflicts at merge time.
 
 All code must be written in English: classes, methods, properties, variables, routes, entities,
-
 tests, Docker images, and volumes. Only user interfaces are written in French.
+
+### Checking and fixing your code
+
+Two Composer scripts cover the quality tools. Run them before opening a merge request.
+
+```bash
+composer test
+```
+
+Checks the code without modifying any file. It runs, in order:
+
+- `test:phpcs`: PHP CS Fixer in dry-run mode (`@Symfony` rules)
+- `test:phpstan`: PHPStan static analysis (level 6)
+- `test:yaml`: YAML lint of the `config/` directory
+- `test:twigcs`: Twig CS Fixer lint of the templates
+
+```bash
+composer fix
+```
+
+Automatically fixes what can be fixed: PHP code style (`fix:phpcs`) and Twig templates
+(`fix:twigcs`). PHPStan errors cannot be fixed automatically and must be corrected by hand.
+Review the changes with `git diff` before committing.
+
+GrumPHP runs the same checks on the staged files at every commit and rejects commit
+messages that do not follow Conventional Commits. If a commit is refused, run
+`composer fix`, then `composer test`, and commit again.

@@ -14,27 +14,27 @@ class TreasureHunt
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    private ?int $id = null;
+    private int $id;
 
     #[ORM\Column(length: 150)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\Column(type: Types::TEXT)]
-    private ?string $description = null;
+    private string $description;
 
     #[ORM\Column(length: 50)]
-    private ?string $status = null;
+    private string $status;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $publishedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'treasureHunts')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Team $team = null;
+    private Team $team;
 
     #[ORM\ManyToOne(inversedBy: 'createdHunts')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $creator = null;
+    private User $creator;
 
     /**
      * @var Collection<int, Riddle>

@@ -14,7 +14,7 @@ class QrCodeRiddle extends Riddle
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
-    private ?string $expectedToken = null;
+    private string $expectedToken;
 
     public function getExpectedToken(): ?string
     {

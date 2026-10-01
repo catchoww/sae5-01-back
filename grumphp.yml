@@ -1,0 +1,39 @@
+grumphp:
+    fixer:
+        enabled: false
+    tasks:
+        composer: null
+        git_blacklist:
+            keywords:
+                - 'dump('
+                - 'var_dump('
+                - 'print_r('
+                - 'die('
+                - 'exit('
+                - 'exit;'
+        git_commit_message:
+            enforce_capitalized_subject: false
+            type_scope_conventions:
+                types:
+                    - build
+                    - ci
+                    - chore
+                    - docs
+                    - feat
+                    - fix
+                    - perf
+                    - refactor
+                    - revert
+                    - style
+                    - test
+                scopes: []
+        composer_script:
+            script: test:yaml
+            triggered_by: [yaml, yml]
+        twigcsfixer:
+            triggered_by: [twig]
+        phpcsfixer:
+            config: .php-cs-fixer.dist.php
+            triggered_by: [php]
+        phpstan:
+            triggered_by: [php]

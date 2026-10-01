@@ -13,17 +13,17 @@ class GeoRiddle extends Riddle
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 8, nullable: false)]
     #[Assert\NotNull]
     #[Assert\Range(min: -90, max: 90)]
-    private ?string $latitude = null;
+    private string $latitude;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 11, scale: 8, nullable: false)]
     #[Assert\NotNull]
     #[Assert\Range(min: -180, max: 180)]
-    private ?string $longitude = null;
+    private string $longitude;
 
     #[ORM\Column(type: Types::INTEGER, nullable: false)]
     #[Assert\NotNull]
     #[Assert\Positive]
-    private ?int $radiusMeter = null;
+    private int $radiusMeter;
 
     public function getLatitude(): ?string
     {
