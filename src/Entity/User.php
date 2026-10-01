@@ -45,8 +45,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, Team>
      */
-    #[ORM\ManyToMany(targetEntity: Team::class, mappedBy: 'membership')]
-    private Collection $memberships;
+    #[ORM\ManyToMany(targetEntity: Team::class, mappedBy: 'members')]
+    private Collection $teams;
 
     /**
      * @var Collection<int, Participation>
@@ -63,7 +63,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __construct()
     {
         $this->ledTeams = new ArrayCollection();
-        $this->memberships = new ArrayCollection();
+        $this->teams = new ArrayCollection();
         $this->participations = new ArrayCollection();
         $this->createdHunts = new ArrayCollection();
     }
@@ -187,6 +187,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             if ($team->getLeader() === $this) {
                 $team->setLeader(null);
             }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Team>
+     */
+    public function getTeams(): Collection
+    {
+        return $this->teams;
+    }
+
+    public function addTeam(Team $team): static
+    {
+        if (!$this->teams->contains($team)) {
+            $this->teams->add($team);
+            $team->addMember($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTeam(Team $team): static
+    {
+        if ($this->teams->removeElement($team)) {
+            $team->removeMember($this);
         }
 
         return $this;
