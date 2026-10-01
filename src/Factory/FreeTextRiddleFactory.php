@@ -11,13 +11,18 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 final class FreeTextRiddleFactory extends PersistentObjectFactory
 {
     /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#factories-as-services
-     *
-     * @todo inject services if required
+     * Classic riddles and the answers they accept.
      */
-    public function __construct()
-    {
-    }
+    private const RIDDLES = [
+        ['Je suis plein de trous et pourtant je retiens l’eau. Qui suis-je ?', ['éponge', 'une éponge']],
+        ['Qu’est-ce qui a des dents mais ne mord jamais ?', ['peigne', 'un peigne']],
+        ['Plus j’ai de gardiens, moins je suis gardé. Qui suis-je ?', ['secret', 'un secret']],
+        ['Qu’est-ce qui monte et descend sans jamais bouger ?', ['escalier', 'un escalier']],
+        ['J’ai des aiguilles mais je ne pique pas. Qui suis-je ?', ['montre', 'une montre', 'horloge', 'une horloge']],
+        ['Qu’est-ce qui a un cou mais pas de tête ?', ['bouteille', 'une bouteille']],
+        ['Je fais le tour du monde sans quitter mon coin. Qui suis-je ?', ['timbre', 'un timbre']],
+        ['Plus on m’enlève de terre, plus je deviens grand. Qui suis-je ?', ['trou', 'un trou']],
+    ];
 
     #[\Override]
     public static function class(): string
@@ -25,33 +30,20 @@ final class FreeTextRiddleFactory extends PersistentObjectFactory
         return FreeTextRiddle::class;
     }
 
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#model-factories
-     *
-     * @todo add your default values here
-     */
     #[\Override]
     protected function defaults(): array|callable
     {
+        [$question, $acceptedAnswers] = self::faker()->randomElement(self::RIDDLES);
+
         return [
-            'accentSensitive' => self::faker()->boolean(),
-            'acceptedAnswers' => [],
-            'caseSensitive' => self::faker()->boolean(),
-            'orderInHunt' => self::faker()->randomNumber(),
-            'penaltySeconds' => self::faker()->randomNumber(),
-            'question' => self::faker()->text(),
+            'acceptedAnswers' => $acceptedAnswers,
+            'accentSensitive' => false,
+            'caseSensitive' => false,
+            'orderInHunt' => self::faker()->unique()->numberBetween(1, 1_000_000),
+            'penaltySeconds' => self::faker()->randomElement([30, 60, 90, 120]),
+            'question' => $question,
+            'timeLimitSeconds' => self::faker()->optional(0.3)->randomElement([300, 600, 900]),
             'treasureHunt' => TreasureHuntFactory::new(),
         ];
-    }
-
-    /**
-     * @see https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#initialization
-     */
-    #[\Override]
-    protected function initialize(): static
-    {
-        return $this
-            // ->afterInstantiate(function(FreeTextRiddle $freeTextRiddle): void {})
-        ;
     }
 }
