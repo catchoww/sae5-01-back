@@ -28,11 +28,11 @@ class TreasureHunt
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $publishedAt = null;
 
-    #[ORM\ManyToOne(inversedBy: 'owns')]
+    #[ORM\ManyToOne(inversedBy: 'treasureHunts')]
     #[ORM\JoinColumn(nullable: false)]
     private Team $team;
 
-    #[ORM\ManyToOne(inversedBy: 'conceive')]
+    #[ORM\ManyToOne(inversedBy: 'createdHunts')]
     #[ORM\JoinColumn(nullable: false)]
     private User $creator;
 
@@ -40,6 +40,7 @@ class TreasureHunt
      * @var Collection<int, Riddle>
      */
     #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'treasureHunt')]
+    #[ORM\OrderBy(['orderInHunt' => 'ASC'])]
     private Collection $riddles;
 
     /**

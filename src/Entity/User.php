@@ -40,7 +40,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var Collection<int, Team>
      */
     #[ORM\OneToMany(targetEntity: Team::class, mappedBy: 'leader')]
-    private Collection $teams;
+    private Collection $ledTeams;
 
     /**
      * @var Collection<int, Team>
@@ -58,14 +58,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var Collection<int, TreasureHunt>
      */
     #[ORM\OneToMany(targetEntity: TreasureHunt::class, mappedBy: 'creator')]
-    private Collection $conceive;
+    private Collection $createdHunts;
 
     public function __construct()
     {
-        $this->teams = new ArrayCollection();
+        $this->ledTeams = new ArrayCollection();
         $this->memberships = new ArrayCollection();
         $this->participations = new ArrayCollection();
-        $this->conceive = new ArrayCollection();
+        $this->createdHunts = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -166,24 +166,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @return Collection<int, Team>
      */
-    public function getTeams(): Collection
+    public function getLedTeams(): Collection
     {
-        return $this->teams;
+        return $this->ledTeams;
     }
 
-    public function addTeam(Team $team): static
+    public function addLedTeam(Team $team): static
     {
-        if (!$this->teams->contains($team)) {
-            $this->teams->add($team);
+        if (!$this->ledTeams->contains($team)) {
+            $this->ledTeams->add($team);
             $team->setLeader($this);
         }
 
         return $this;
     }
 
-    public function removeTeam(Team $team): static
+    public function removeLedTeam(Team $team): static
     {
-        if ($this->teams->removeElement($team)) {
+        if ($this->ledTeams->removeElement($team)) {
             if ($team->getLeader() === $this) {
                 $team->setLeader(null);
             }
@@ -224,26 +224,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @return Collection<int, TreasureHunt>
      */
-    public function getConceive(): Collection
+    public function getCreatedHunts(): Collection
     {
-        return $this->conceive;
+        return $this->createdHunts;
     }
 
-    public function addConceive(TreasureHunt $conceive): static
+    public function addCreatedHunt(TreasureHunt $treasureHunt): static
     {
-        if (!$this->conceive->contains($conceive)) {
-            $this->conceive->add($conceive);
-            $conceive->setCreator($this);
+        if (!$this->createdHunts->contains($treasureHunt)) {
+            $this->createdHunts->add($treasureHunt);
+            $treasureHunt->setCreator($this);
         }
 
         return $this;
     }
 
-    public function removeConceive(TreasureHunt $conceive): static
+    public function removeCreatedHunt(TreasureHunt $treasureHunt): static
     {
-        if ($this->conceive->removeElement($conceive)) {
-            if ($conceive->getCreator() === $this) {
-                $conceive->setCreator(null);
+        if ($this->createdHunts->removeElement($treasureHunt)) {
+            if ($treasureHunt->getCreator() === $this) {
+                $treasureHunt->setCreator(null);
             }
         }
 

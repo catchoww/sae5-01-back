@@ -18,7 +18,7 @@ class Team
     #[ORM\Column(length: 120)]
     private string $name;
 
-    #[ORM\ManyToOne(inversedBy: 'teams')]
+    #[ORM\ManyToOne(inversedBy: 'ledTeams')]
     #[ORM\JoinColumn(nullable: false)]
     private User $leader;
 
@@ -26,7 +26,7 @@ class Team
      * @var Collection<int, TreasureHunt>
      */
     #[ORM\OneToMany(targetEntity: TreasureHunt::class, mappedBy: 'team')]
-    private Collection $owns;
+    private Collection $treasureHunts;
 
     /**
      * @var Collection<int, User>
@@ -37,20 +37,13 @@ class Team
 
     public function __construct()
     {
-        $this->owns = new ArrayCollection();
+        $this->treasureHunts = new ArrayCollection();
         $this->memberships = new ArrayCollection();
     }
 
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function setId(int $id): static
-    {
-        $this->id = $id;
-
-        return $this;
     }
 
     public function getName(): ?string
@@ -80,16 +73,16 @@ class Team
     /**
      * @return Collection<int, TreasureHunt>
      */
-    public function getOwns(): Collection
+    public function getTreasureHunts(): Collection
     {
-        return $this->owns;
+        return $this->treasureHunts;
     }
 
-    public function addOwn(TreasureHunt $own): static
+    public function addTreasureHunt(TreasureHunt $treasureHunt): static
     {
-        if (!$this->owns->contains($own)) {
-            $this->owns->add($own);
-            $own->setTeam($this);
+        if (!$this->treasureHunts->contains($treasureHunt)) {
+            $this->treasureHunts->add($treasureHunt);
+            $treasureHunt->setTeam($this);
         }
 
         return $this;
@@ -130,12 +123,12 @@ class Team
         return $this->isLeader($user) || $this->membership->contains($user);
     }
 
-    public function removeOwn(TreasureHunt $own): static
+    public function removeTreasureHunt(TreasureHunt $treasureHunt): static
     {
-        if ($this->owns->removeElement($own)) {
+        if ($this->treasureHunts->removeElement($treasureHunt)) {
             // set the owning side to null (unless already changed)
-            if ($own->getTeam() === $this) {
-                $own->setTeam(null);
+            if ($treasureHunt->getTeam() === $this) {
+                $treasureHunt->setTeam(null);
             }
         }
 
