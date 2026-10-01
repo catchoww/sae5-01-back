@@ -18,8 +18,8 @@ class Participation
     #[ORM\Column(length: 50)]
     private string $status;
 
-    #[ORM\Column]
-    private \DateTimeImmutable $startedAt;
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $startedAt = null;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $finishedAt = null;
@@ -68,7 +68,7 @@ class Participation
         return $this->startedAt;
     }
 
-    public function setStartedAt(\DateTimeImmutable $startedAt): static
+    public function setStartedAt(?\DateTimeImmutable $startedAt): static
     {
         $this->startedAt = $startedAt;
 
