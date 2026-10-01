@@ -6,8 +6,15 @@ use App\Repository\ParticipationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: ParticipationRepository::class)]
+#[ORM\UniqueConstraint(columns: ['participant_id', 'treasure_hunt_id'])]
+#[UniqueEntity(
+    fields: ['participant', 'treasureHunt'],
+    message: 'Tu participes déjà à cette chasse.',
+    errorPath: 'treasureHunt',
+)]
 class Participation
 {
     #[ORM\Id]
@@ -18,8 +25,8 @@ class Participation
     #[ORM\Column(length: 50)]
     private string $status;
 
-    #[ORM\Column]
-    private \DateTimeImmutable $startedAt;
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $startedAt = null;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $finishedAt = null;
@@ -68,7 +75,7 @@ class Participation
         return $this->startedAt;
     }
 
-    public function setStartedAt(\DateTimeImmutable $startedAt): static
+    public function setStartedAt(?\DateTimeImmutable $startedAt): static
     {
         $this->startedAt = $startedAt;
 
