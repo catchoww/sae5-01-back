@@ -74,7 +74,7 @@ class AppFixtures extends Fixture
             'participant' => $participant,
             'treasureHunt' => $publishedHunt2,
             'status' => 'completed',
-            'finishedAt' => new \DateTime(),
+            'finishedAt' => new \DateTimeImmutable(),
         ]);
         $manager->flush();
     }
