@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\TreasureHuntStatus;
 use App\Repository\TreasureHuntRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -22,8 +23,8 @@ class TreasureHunt
     #[ORM\Column(type: Types::TEXT)]
     private string $description;
 
-    #[ORM\Column(length: 50)]
-    private string $status;
+    #[ORM\Column(length: 50, enumType: TreasureHuntStatus::class)]
+    private TreasureHuntStatus $status;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $publishedAt = null;
@@ -84,12 +85,12 @@ class TreasureHunt
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): ?TreasureHuntStatus
     {
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function setStatus(TreasureHuntStatus $status): static
     {
         $this->status = $status;
 
@@ -183,7 +184,6 @@ class TreasureHunt
     public function removeParticipation(Participation $participation): static
     {
         if ($this->participations->removeElement($participation)) {
-            // set the owning side to null (unless already changed)
             if ($participation->getTreasureHunt() === $this) {
                 $participation->setTreasureHunt(null);
             }
