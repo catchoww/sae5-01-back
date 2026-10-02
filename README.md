@@ -151,6 +151,20 @@ this avoids conflicts at merge time.
 All code must be written in English: classes, methods, properties, variables, routes, entities,
 tests, Docker images, and volumes. Only user interfaces are written in French.
 
+## Designers' Back Office
+
+The designers' application lives under `/creator` and uses a session sign-in at `/creator/login`.
+After signing in, a designer lands on their treasure hunts, or on team creation if they do not
+belong to a team yet. `/creator/logout` signs them out.
+
+| Email                | Password   | Team          | Lands on             |
+| -------------------- | ---------- | ------------- | -------------------- |
+| `createur1@test.com` | `password` | leader of one | `/creator/hunts`     |
+| `createur2@test.com` | `password` | leader of one | `/creator/hunts`     |
+| `joueur@test.com`    | `azerty`   | none          | `/creator/teams/new` |
+
+The API is not affected: it stays stateless and only accepts the JWT.
+
 ### Checking and fixing your code
 
 Two Composer scripts cover the quality tools. Run them before opening a merge request.
