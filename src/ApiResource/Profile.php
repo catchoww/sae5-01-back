@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Patch;
 use App\State\ProfileProcessor;
 use App\State\ProfileProvider;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Profile of the signed-in player. It is always built from the user of the JWT,
@@ -35,9 +36,13 @@ final class Profile
     public int $id;
 
     #[Groups(['profile:write'])]
+    #[Assert\NotBlank(message: 'Indique ton prénom.', normalizer: 'trim')]
+    #[Assert\Length(max: 80)]
     public string $firstName;
 
     #[Groups(['profile:write'])]
+    #[Assert\NotBlank(message: 'Indique ton nom.', normalizer: 'trim')]
+    #[Assert\Length(max: 80)]
     public string $lastName;
 
     public string $email;
