@@ -3,10 +3,12 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Enum\ParticipationStatus;
 use App\Repository\ParticipationRepository;
 use App\State\JoinHuntProcessor;
+use App\State\MeParticipationsProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -21,6 +23,10 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 )]
 #[ApiResource(
     operations: [
+        new GetCollection(
+            uriTemplate: '/me/participations',
+            provider: MeParticipationsProvider::class
+        ),
         new Post(
             uriTemplate: '/treasure_hunts/{id}/participations',
             read: false,
