@@ -3,6 +3,8 @@
 namespace App\Repository;
 
 use App\Entity\Participation;
+use App\Entity\User;
+use App\Enum\ParticipationStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -40,4 +42,15 @@ class ParticipationRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+
+    /**
+     * Number of hunts the player has finished, which the front shows as seals.
+     */
+    public function countFinishedBy(User $participant): int
+    {
+        return $this->count([
+            'participant' => $participant,
+            'status' => ParticipationStatus::Finished,
+        ]);
+    }
 }
