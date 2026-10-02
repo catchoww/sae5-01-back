@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\ParticipationStatus;
 use App\Repository\ParticipationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -22,8 +23,8 @@ class Participation
     #[ORM\Column]
     private int $id;
 
-    #[ORM\Column(length: 50)]
-    private string $status;
+    #[ORM\Column(length: 50, enumType: ParticipationStatus::class)]
+    private ParticipationStatus $status;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $startedAt = null;
@@ -58,12 +59,12 @@ class Participation
         return $this->id;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): ?ParticipationStatus
     {
         return $this->status;
     }
 
-    public function setStatus(string $status): static
+    public function setStatus(ParticipationStatus $status): static
     {
         $this->status = $status;
 
