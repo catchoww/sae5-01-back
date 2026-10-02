@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: TreasureHuntRepository::class)]
 class TreasureHunt
@@ -15,18 +16,23 @@ class TreasureHunt
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['participation:read'])]
     private int $id;
 
     #[ORM\Column(length: 150)]
+    #[Groups(['participation:read'])]
     private string $name;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['participation:read'])]
     private string $description;
 
     #[ORM\Column(length: 50, enumType: TreasureHuntStatus::class)]
+    #[Groups(['participation:read'])]
     private TreasureHuntStatus $status;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['participation:read'])]
     private ?\DateTimeImmutable $publishedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'treasureHunts')]
@@ -154,7 +160,6 @@ class TreasureHunt
     public function removeRiddle(Riddle $riddle): static
     {
         if ($this->riddles->removeElement($riddle)) {
-            // set the owning side to null (unless already changed)
             if ($riddle->getTreasureHunt() === $this) {
                 $riddle->setTreasureHunt(null);
             }
