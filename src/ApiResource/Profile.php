@@ -4,7 +4,10 @@ namespace App\ApiResource;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Patch;
+use App\State\ProfileProcessor;
 use App\State\ProfileProvider;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 /**
  * Profile of the signed-in player. It is always built from the user of the JWT,
@@ -18,14 +21,23 @@ use App\State\ProfileProvider;
             description: 'Returns the profile of the signed-in player.',
             provider: ProfileProvider::class,
         ),
+        new Patch(
+            uriTemplate: '/me',
+            description: 'Renames the signed-in player.',
+            denormalizationContext: ['groups' => ['profile:write']],
+            provider: ProfileProvider::class,
+            processor: ProfileProcessor::class,
+        ),
     ],
 )]
 final class Profile
 {
     public int $id;
 
+    #[Groups(['profile:write'])]
     public string $firstName;
 
+    #[Groups(['profile:write'])]
     public string $lastName;
 
     public string $email;
