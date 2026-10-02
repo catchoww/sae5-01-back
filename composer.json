@@ -72,20 +72,25 @@
             "assets:install %PUBLIC_DIR%": "symfony-cmd"
         },
         "post-install-cmd": [
-            "@auto-scripts"
+            "@auto-scripts",
+            "vendor/bin/codecept build"
         ],
         "post-update-cmd": [
-            "@auto-scripts"
+            "@auto-scripts",
+            "vendor/bin/codecept build"
         ],
         "test:phpcs": "vendor/bin/php-cs-fixer fix --dry-run --diff",
         "test:phpstan": "vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
         "test:yaml": "php bin/console lint:yaml config",
         "test:twigcs": "vendor/bin/twig-cs-fixer lint",
+        "test:codeception": "vendor/bin/codecept run",
         "test": [
             "@test:phpcs",
             "@test:phpstan",
             "@test:yaml",
-            "@test:twigcs"
+            "@test:twigcs",
+            "@db-test",
+            "@test:codeception"
         ],
         "fix:phpcs": "vendor/bin/php-cs-fixer fix",
         "fix:twigcs": "vendor/bin/twig-cs-fixer fix",
@@ -99,6 +104,12 @@
             "@php bin/console doctrine:migrations:migrate --no-interaction",
             "@php bin/console doctrine:fixtures:load --no-interaction",
             "@php bin/console lexik:jwt:generate-keypair --skip-if-exists"
+        ],
+        "db-test": [
+            "@php bin/console --env=test doctrine:database:drop --force --if-exists",
+            "@php bin/console --env=test doctrine:database:create",
+            "@php bin/console --env=test doctrine:migrations:migrate --no-interaction",
+            "@php bin/console --env=test doctrine:fixtures:load --no-interaction"
         ]
     },
     "conflict": {
@@ -112,6 +123,12 @@
         }
     },
     "require-dev": {
+        "codeception/codeception": "*",
+        "codeception/module-asserts": "*",
+        "codeception/module-doctrine": "*",
+        "codeception/module-phpbrowser": "*",
+        "codeception/module-rest": "*",
+        "codeception/module-symfony": "*",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpro/grumphp": "^2.24",
@@ -119,6 +136,7 @@
         "phpstan/phpstan": "^2.2",
         "phpstan/phpstan-doctrine": "^2.0",
         "phpstan/phpstan-symfony": "^2.0",
+        "phpunit/phpunit": "12.5.*",
         "symfony/maker-bundle": "^1.68",
         "vincentlanglet/twig-cs-fixer": "^4.1",
         "zenstruck/foundry": "^2.13"
