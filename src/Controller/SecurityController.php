@@ -13,6 +13,10 @@ class SecurityController extends AbstractController
     #[Route(path: '/creator/login', name: 'creator_login')]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
+        if (null !== $this->getUser()) {
+            return $this->redirectToRoute('creator_home');
+        }
+
         $error = $authenticationUtils->getLastAuthenticationError();
 
         return $this->render('security/login.html.twig', [
