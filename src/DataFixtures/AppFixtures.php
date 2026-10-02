@@ -3,6 +3,8 @@
 namespace App\DataFixtures;
 
 use App\Entity\User;
+use App\Enum\ParticipationStatus;
+use App\Enum\TreasureHuntStatus;
 use App\Factory\ChoiceRiddleFactory;
 use App\Factory\FreeTextRiddleFactory;
 use App\Factory\GeoRiddleFactory;
@@ -40,13 +42,13 @@ class AppFixtures extends Fixture
         $publishedHunt1 = TreasureHuntFactory::createOne([
             'creator' => $designer1,
             'team' => $team1,
-            'status' => 'published',
+            'status' => TreasureHuntStatus::Published,
         ]);
 
         $publishedHunt2 = TreasureHuntFactory::createOne([
             'creator' => $designer2,
             'team' => $team2,
-            'status' => 'published',
+            'status' => TreasureHuntStatus::Published,
         ]);
 
         $hunts = [$publishedHunt1, $publishedHunt2];
@@ -60,20 +62,20 @@ class AppFixtures extends Fixture
         TreasureHuntFactory::createOne([
             'creator' => $designer1,
             'team' => $team1,
-            'status' => 'draft',
+            'status' => TreasureHuntStatus::Draft,
         ]);
 
         ParticipationFactory::createOne([
             'participant' => $participant,
             'treasureHunt' => $publishedHunt1,
-            'status' => 'in_progress',
+            'status' => ParticipationStatus::InProgress,
             'finishedAt' => null,
         ]);
 
         ParticipationFactory::createOne([
             'participant' => $participant,
             'treasureHunt' => $publishedHunt2,
-            'status' => 'completed',
+            'status' => ParticipationStatus::Finished,
             'finishedAt' => new \DateTimeImmutable(),
         ]);
         $manager->flush();
