@@ -38,17 +38,18 @@ security:
                 login_path: creator_login
                 check_path: creator_login
                 enable_csrf: true
+                default_target_path: creator_home
             logout:
                 path: creator_logout
                 target: creator_login
 
-        access_control:
-            - { path: ^/api/login, roles: PUBLIC_ACCESS }
-            - { path: ^/api/register$, roles: PUBLIC_ACCESS, methods: [ POST ] }
-            - { path: ^/api/docs, roles: PUBLIC_ACCESS }
-            - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
-            - { path: ^/creator/login$, roles: PUBLIC_ACCESS }
-            - { path: ^/creator(/|$), roles: IS_AUTHENTICATED_FULLY }
+    access_control:
+        - { path: ^/api/login, roles: PUBLIC_ACCESS }
+        - { path: ^/api/register$, roles: PUBLIC_ACCESS, methods: [ POST ] }
+        - { path: ^/api/docs, roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/Creator/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/Creator(/|$), roles: IS_AUTHENTICATED_FULLY }
 
 when@test:
     security:
