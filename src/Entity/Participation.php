@@ -13,6 +13,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: ParticipationRepository::class)]
 #[ORM\UniqueConstraint(columns: ['participant_id', 'treasure_hunt_id'])]
@@ -25,7 +26,8 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
     operations: [
         new GetCollection(
             uriTemplate: '/me/participations',
-            provider: MeParticipationsProvider::class
+            provider: MeParticipationsProvider::class,
+            normalizationContext: ['groups' => ['participation:read']]
         ),
         new Post(
             uriTemplate: '/treasure_hunts/{id}/participations',
@@ -40,18 +42,23 @@ class Participation
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['participation:read'])]
     private int $id;
 
     #[ORM\Column(length: 50, enumType: ParticipationStatus::class)]
+    #[Groups(['participation:read'])]
     private ParticipationStatus $status;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['participation:read'])]
     private ?\DateTimeImmutable $startedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['participation:read'])]
     private ?\DateTimeImmutable $finishedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['participation:read'])]
     private ?int $totalTimeSeconds = null;
 
     #[ORM\ManyToOne(inversedBy: 'participations')]
@@ -60,6 +67,7 @@ class Participation
 
     #[ORM\ManyToOne(inversedBy: 'participations')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['participation:read'])]
     private TreasureHunt $treasureHunt;
 
     /**
