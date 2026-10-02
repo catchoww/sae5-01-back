@@ -2,8 +2,11 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Post;
 use App\Enum\ParticipationStatus;
 use App\Repository\ParticipationRepository;
+use App\State\JoinHuntProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -15,6 +18,16 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
     fields: ['participant', 'treasureHunt'],
     message: 'Tu participes déjà à cette chasse.',
     errorPath: 'treasureHunt',
+)]
+#[ApiResource(
+    operations: [
+        new Post(
+            uriTemplate: '/treasure_hunts/{id}/participations',
+            read: false,
+            deserialize: false,
+            processor: JoinHuntProcessor::class
+        ),
+    ]
 )]
 class Participation
 {
@@ -152,7 +165,6 @@ class Participation
     public function removeProgress(RiddleProgress $progress): static
     {
         if ($this->progress->removeElement($progress)) {
-            // set the owning side to null (unless already changed)
             if ($progress->getParticipation() === $this) {
                 $progress->setParticipation(null);
             }
