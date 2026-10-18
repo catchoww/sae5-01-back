@@ -103,11 +103,28 @@ The API is secured using JSON Web Tokens (JWT). To access protected endpoints, y
 
 ## Tests
 
-> Nothing to run for now. The test suite will verify the functionality of the designers'
-> application and the behavior of the API, as well as three security rules: a riddle's solution
-> is never exposed by the API, a participant cannot read the next riddle before
-> validating the previous one, and a design team cannot access another team's
-> treasure hunts.
+Tests use [Codeception](https://codeception.com/), with three suites:
+- `Unit`: pure unit tests
+- `Functional`: back office (through the Symfony kernel)
+- `Api`: API Platform endpoints
+
+A dedicated database (`app_test`, see `.env.test`) is used so that development data
+is never touched.
+
+### Running the tests
+
+```bash
+composer db        # sets up the dev database + generates the JWT keys
+composer test      # lint, static analysis, then rebuilds the test database and runs Codeception
+```
+
+To run a single suite:
+
+```bash
+vendor/bin/codecept run Api
+vendor/bin/codecept run Functional
+vendor/bin/codecept run Unit
+```
 
 ## Features
 
