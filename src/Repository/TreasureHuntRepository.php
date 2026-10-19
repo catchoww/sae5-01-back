@@ -5,6 +5,11 @@ namespace App\Repository;
 use App\Entity\TreasureHunt;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\User;
+use App\Enum\ParticipationStatus;
+use App\Enum\TreasureHuntStatus;
+use Doctrine\ORM\AbstractQuery;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  * @extends ServiceEntityRepository<TreasureHunt>
@@ -16,28 +21,46 @@ class TreasureHuntRepository extends ServiceEntityRepository
         parent::__construct($registry, TreasureHunt::class);
     }
 
-    //    /**
-    //     * @return TreasureHunt[] Returns an array of TreasureHunt objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('t')
-    //            ->andWhere('t.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('t.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
 
-    //    public function findOneBySomeField($value): ?TreasureHunt
-    //    {
-    //        return $this->createQueryBuilder('t')
-    //            ->andWhere('t.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    /**
+     * Published hunts the player can join, newest first, each with its stats and the player's
+     * participation status. Every count is a subquery: the whole list costs one SQL query.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findJoinableBy(User $player): array
+    {
+        return $this->joinableBy($player)->getQuery()->getArrayResult();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findOneJoinableBy(User $player, int $id): ?array
+    {
+        return $this->joinableBy($player)
+            ->andWhere('h.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY);
+    }
+
+    private function joinableBy(User $player): QueryBuilder
+    {
+        return $this->createQueryBuilder('h')
+            ->select('h.id', 'h.name', 'h.description', 'h.publishedAt')
+            ->addSelect('(SELECT COUNT(r.id) FROM App\Entity\Riddle r WHERE r.treasureHunt = h) AS riddlesCount')
+            ->addSelect('(SELECT COUNT(p.id) FROM App\Entity\Participation p WHERE p.treasureHunt = h) AS players')
+            ->addSelect('(SELECT COUNT(f.id) FROM App\Entity\Participation f WHERE f.treasureHunt = h AND f.status = :finished) AS finishers')
+            ->addSelect('(SELECT MIN(b.totalTimeSeconds) FROM App\Entity\Participation b WHERE b.treasureHunt = h AND b.status = :finished) AS record')
+            ->addSelect('(SELECT mine.status FROM App\Entity\Participation mine WHERE mine.treasureHunt = h AND mine.participant = :player) AS participationStatus')
+            ->where('h.status = :published')
+
+            ->andWhere('NOT EXISTS (SELECT t.id FROM App\Entity\Team t JOIN t.members m WHERE t.id = IDENTITY(h.team) AND m = :player)')
+            ->setParameter('published', TreasureHuntStatus::Published)
+            ->setParameter('finished', ParticipationStatus::Finished)
+            ->setParameter('player', $player)
+            ->orderBy('h.publishedAt', 'DESC')
+            ->addOrderBy('h.id', 'DESC');
+    }
 }
