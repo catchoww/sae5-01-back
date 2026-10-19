@@ -127,12 +127,12 @@
         }
     },
     "require-dev": {
-        "codeception/codeception": "*",
-        "codeception/module-asserts": "*",
-        "codeception/module-doctrine": "*",
-        "codeception/module-phpbrowser": "*",
-        "codeception/module-rest": "*",
-        "codeception/module-symfony": "*",
+        "codeception/codeception": "^5.3.7",
+        "codeception/module-asserts": "^3.3",
+        "codeception/module-doctrine": "^3.3",
+        "codeception/module-phpbrowser": "^4.1",
+        "codeception/module-rest": "^3.4.4",
+        "codeception/module-symfony": "^3.11",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpro/grumphp": "^2.24",
