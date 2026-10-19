@@ -1,0 +1,288 @@
+@font-face {
+    font-family: 'Fredoka Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 700;
+    src: url('../fonts/fredoka-latin-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Rye';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url('../fonts/rye-latin-400-normal.woff2') format('woff2');
+}
+
+/* Same names and values as the player app's theme (sae5-01-front, src/styles/app.css). */
+:root {
+    --color-ink: #2c1a16;
+    --color-ink-soft: rgb(44 26 22 / 0.68);
+    --color-ink-faint: rgb(44 26 22 / 0.45);
+    --color-vermilion: #c0392b;
+    --color-gold: #d4af37;
+    --color-paper: #fffaf0;
+    --color-cream: #fdf4e3;
+    --color-sea: #1c5563;
+    --color-verdigris: #2f7d6e;
+
+    --font-display: 'Rye', Georgia, serif;
+    --font-ui: 'Fredoka Variable', system-ui, sans-serif;
+
+    --radius-button: 16px;
+    --radius-field: 14px;
+    --radius-tab: 12px;
+
+    --shadow-sticker: 4px 4px 0 var(--color-ink);
+    --shadow-sticker-sm: 3px 3px 0 var(--color-ink);
+    --shadow-sticker-xs: 2px 2px 0 var(--color-ink);
+}
+
+*,
+::before,
+::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    background-color: var(--color-cream);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--color-sea);
+    font-weight: 600;
+}
+
+/* Dark surfaces set --focus-ring to gold: an ink ring would not show on them. */
+:focus-visible {
+    outline: 3px solid var(--focus-ring, var(--color-ink));
+    outline-offset: 3px;
+}
+
+.skip-link {
+    --focus-ring: var(--color-paper);
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1;
+    padding: 0.625rem 1rem;
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-tab);
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+    text-decoration: none;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+.site-header {
+    --focus-ring: var(--color-gold);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem;
+    border-bottom: 3px solid var(--color-ink);
+    background-color: var(--color-sea);
+    color: var(--color-paper);
+}
+
+.brand {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--color-paper);
+    text-decoration: none;
+}
+
+.site-nav {
+    flex: 1 1 100%;
+}
+
+.site-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-nav li:last-child {
+    margin-left: auto;
+}
+
+.site-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 3px solid transparent;
+    border-radius: var(--radius-tab);
+    color: var(--color-paper);
+    text-decoration: none;
+}
+
+.site-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.site-nav a[aria-current='page'] {
+    border-color: var(--color-ink);
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-sticker-xs);
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+#content:focus {
+    outline: none;
+}
+
+.flash {
+    padding: 0.75rem 0.875rem;
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-sticker-sm);
+    font-weight: 600;
+}
+
+.flash-success {
+    border-color: var(--color-verdigris);
+    box-shadow: 3px 3px 0 var(--color-verdigris);
+}
+
+.flash-error {
+    border-color: var(--color-vermilion);
+    box-shadow: 3px 3px 0 var(--color-vermilion);
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 32rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+label {
+    font-weight: 600;
+}
+
+input:not([type='checkbox'], [type='radio'], [type='hidden']),
+select,
+textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.75rem 0.875rem;
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 500;
+}
+
+::placeholder {
+    color: var(--color-ink-faint);
+}
+
+:is(input, select, textarea)[aria-invalid='true'] {
+    border-color: var(--color-vermilion);
+}
+
+.help-text {
+    color: var(--color-ink-soft);
+    font-size: 0.9375rem;
+}
+
+.field-errors {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-vermilion);
+    font-weight: 600;
+}
+
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 50px;
+    padding: 0 1.125rem;
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-button);
+    background-color: var(--color-vermilion);
+    color: var(--color-paper);
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-sticker);
+    cursor: pointer;
+}
+
+button:active {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-sticker-xs);
+}
+
+@media (min-width: 48rem) {
+    h1 {
+        font-size: 2.25rem;
+    }
+
+    .site-header {
+        padding: 1rem max(2rem, calc((100% - 72rem) / 2 + 2rem));
+    }
+
+    .site-nav {
+        flex: 1 1 auto;
+    }
+
+    main {
+        padding: 2.5rem 2rem 4rem;
+    }
+
+    form button {
+        align-self: flex-start;
+    }
+}
