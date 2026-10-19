@@ -17,6 +17,9 @@
                     <a href="{{ path('creator_team_index') }}"{% if route starts with 'creator_team' %} aria-current="page"{% endif %}>Équipes</a>
                 </li>
                 <li>
+                    <a href="{{ path('creator_profile') }}"{% if route starts with 'creator_profile' %} aria-current="page"{% endif %}>Profil</a>
+                </li>
+                <li>
                     <a href="{{ logout_path() }}">Se déconnecter</a>
                 </li>
             </ul>
