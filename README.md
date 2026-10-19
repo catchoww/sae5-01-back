@@ -103,11 +103,28 @@ The API is secured using JSON Web Tokens (JWT). To access protected endpoints, y
 
 ## Tests
 
-> Nothing to run for now. The test suite will verify the functionality of the designers'
-> application and the behavior of the API, as well as three security rules: a riddle's solution
-> is never exposed by the API, a participant cannot read the next riddle before
-> validating the previous one, and a design team cannot access another team's
-> treasure hunts.
+Tests use [Codeception](https://codeception.com/), with three suites:
+- `Unit`: pure unit tests
+- `Functional`: back office (through the Symfony kernel)
+- `Api`: API Platform endpoints
+
+A dedicated database (`app_test`, see `.env.test`) is used so that development data
+is never touched.
+
+### Running the tests
+
+```bash
+composer db        # sets up the dev database + generates the JWT keys
+composer test      # lint, static analysis, then rebuilds the test database and runs Codeception
+```
+
+To run a single suite:
+
+```bash
+vendor/bin/codecept run Api
+vendor/bin/codecept run Functional
+vendor/bin/codecept run Unit
+```
 
 ## Features
 
@@ -133,6 +150,20 @@ this avoids conflicts at merge time.
 
 All code must be written in English: classes, methods, properties, variables, routes, entities,
 tests, Docker images, and volumes. Only user interfaces are written in French.
+
+## Designers' Back Office
+
+The designers' application lives under `/creator` and uses a session sign-in at `/creator/login`.
+After signing in, a designer lands on their treasure hunts, or on team creation if they do not
+belong to a team yet. `/creator/logout` signs them out.
+
+| Email                | Password   | Team          | Lands on             |
+| -------------------- | ---------- | ------------- | -------------------- |
+| `createur1@test.com` | `password` | leader of one | `/creator/hunts`     |
+| `createur2@test.com` | `password` | leader of one | `/creator/hunts`     |
+| `joueur@test.com`    | `azerty`   | none          | `/creator/teams/new` |
+
+The API is not affected: it stays stateless and only accepts the JWT.
 
 ### Checking and fixing your code
 
