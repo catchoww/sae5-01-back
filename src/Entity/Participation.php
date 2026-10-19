@@ -2,12 +2,18 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
 use App\Enum\ParticipationStatus;
 use App\Repository\ParticipationRepository;
+use App\State\JoinHuntProcessor;
+use App\State\MeParticipationsProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: ParticipationRepository::class)]
 #[ORM\UniqueConstraint(columns: ['participant_id', 'treasure_hunt_id'])]
@@ -16,23 +22,43 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
     message: 'Tu participes déjà à cette chasse.',
     errorPath: 'treasureHunt',
 )]
+#[ApiResource(
+    normalizationContext: ['groups' => ['participation:read']],
+    operations: [
+        new GetCollection(
+            uriTemplate: '/me/participations',
+            provider: MeParticipationsProvider::class,
+        ),
+        new Post(
+            uriTemplate: '/treasure_hunts/{id}/participations',
+            read: false,
+            deserialize: false,
+            processor: JoinHuntProcessor::class,
+        ),
+    ]
+)]
 class Participation
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['participation:read'])]
     private int $id;
 
     #[ORM\Column(length: 50, enumType: ParticipationStatus::class)]
+    #[Groups(['participation:read'])]
     private ParticipationStatus $status;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['participation:read'])]
     private ?\DateTimeImmutable $startedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['participation:read'])]
     private ?\DateTimeImmutable $finishedAt = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['participation:read'])]
     private ?int $totalTimeSeconds = null;
 
     #[ORM\ManyToOne(inversedBy: 'participations')]
@@ -41,6 +67,7 @@ class Participation
 
     #[ORM\ManyToOne(inversedBy: 'participations')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['participation:read'])]
     private TreasureHunt $treasureHunt;
 
     /**
@@ -152,12 +179,69 @@ class Participation
     public function removeProgress(RiddleProgress $progress): static
     {
         if ($this->progress->removeElement($progress)) {
-            // set the owning side to null (unless already changed)
             if ($progress->getParticipation() === $this) {
                 $progress->setParticipation(null);
             }
         }
 
         return $this;
+    }
+
+    #[Groups(['participation:read'])]
+    public function getCurrentRiddleNumber(): int
+    {
+        $maxOrder = 0;
+        foreach ($this->progress as $riddleProgress) {
+            $order = $riddleProgress->getRiddle()?->getOrderInHunt() ?? 0;
+            if ($order > $maxOrder) {
+                $maxOrder = $order;
+            }
+        }
+
+        return $maxOrder;
+    }
+
+    #[Groups(['participation:read'])]
+    public function getTotalRiddles(): int
+    {
+        return $this->treasureHunt->getRiddles()->count();
+    }
+
+    #[Groups(['participation:read'])]
+    public function getPenalties(): int
+    {
+        $penalties = 0;
+        foreach ($this->progress as $riddleProgress) {
+            $penalties += $riddleProgress->getPenaltySeconds() ?? 0;
+        }
+
+        return $penalties;
+    }
+
+    public function elapsedSeconds(?\DateTimeImmutable $now = null): int
+    {
+        if (null !== $this->totalTimeSeconds) {
+            return $this->totalTimeSeconds;
+        }
+
+        $now ??= new \DateTimeImmutable();
+        $elapsed = 0;
+
+        foreach ($this->progress as $riddleProgress) {
+            $unlockedAt = $riddleProgress->getUnlockedAt();
+            if (null === $unlockedAt) {
+                continue;
+            }
+            $end = $riddleProgress->getSolvedAt() ?? $now;
+            $elapsed += max(0, $end->getTimestamp() - $unlockedAt->getTimestamp());
+        }
+
+        return $elapsed;
+    }
+
+    #[Groups(['participation:read'])]
+    public function getElapsedSeconds(): int
+    {
+        return $this->elapsedSeconds();
     }
 }

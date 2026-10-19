@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\RiddleRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\MaxDepth;
 
 #[ORM\Table(name: 'riddle')]
 #[ORM\InheritanceType('SINGLE_TABLE')]
@@ -48,6 +49,7 @@ abstract class Riddle
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7, nullable: true)]
     private ?string $placeLongitude = null;
 
+    #[MaxDepth(1)]
     #[ORM\ManyToOne(inversedBy: 'riddles')]
     #[ORM\JoinColumn(nullable: false)]
     private TreasureHunt $treasureHunt;
