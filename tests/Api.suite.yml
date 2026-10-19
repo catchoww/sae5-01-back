@@ -1,0 +1,12 @@
+actor: ApiTester
+modules:
+    enabled:
+        - Symfony:
+            environment: 'test'
+        - REST:
+            depends: Symfony
+            part: Json
+        - Doctrine:
+            depends: Symfony
+            cleanup: true
+        - Asserts
