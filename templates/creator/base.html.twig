@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    {% set route = app.current_route|default('') %}
+
+    <a class="skip-link" href="#content">Aller au contenu</a>
+
+    <header class="site-header">
+        <a class="brand" href="{{ path('creator_home') }}">Espace concepteurs</a>
+
+        <nav class="site-nav" aria-label="Navigation principale">
+            <ul>
+                <li>
+                    <a href="{{ path('creator_hunt_index') }}"{% if route starts with 'creator_hunt' %} aria-current="page"{% endif %}>Chasses</a>
+                </li>
+                <li>
+                    <a href="{{ path('creator_team_index') }}"{% if route starts with 'creator_team' %} aria-current="page"{% endif %}>Équipes</a>
+                </li>
+                <li>
+                    <a href="{{ path('creator_profile') }}"{% if route starts with 'creator_profile' %} aria-current="page"{% endif %}>Profil</a>
+                </li>
+                <li>
+                    <a href="{{ logout_path() }}">Se déconnecter</a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="content" tabindex="-1">
+        {{ include('creator/_flashes.html.twig') }}
+
+        {% block content %}{% endblock %}
+    </main>
+{% endblock %}

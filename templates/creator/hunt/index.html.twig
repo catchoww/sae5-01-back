@@ -1,10 +1,7 @@
-{% extends 'base.html.twig' %}
+{% extends 'creator/base.html.twig' %}
 
 {% block title %}Mes chasses · Espace concepteurs{% endblock %}
 
-{% block body %}
-    <main>
-        <h1>Mes chasses</h1>
-        <a href="{{ logout_path() }}">Se déconnecter</a>
-    </main>
+{% block content %}
+    <h1>Mes chasses</h1>
 {% endblock %}
