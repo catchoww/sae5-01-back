@@ -3,13 +3,13 @@
 namespace App\Repository;
 
 use App\Entity\TreasureHunt;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\User;
 use App\Enum\ParticipationStatus;
 use App\Enum\TreasureHuntStatus;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<TreasureHunt>
@@ -20,7 +20,6 @@ class TreasureHuntRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, TreasureHunt::class);
     }
-
 
     /**
      * Published hunts the player can join, newest first, each with its stats and the player's
