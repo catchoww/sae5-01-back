@@ -23,17 +23,17 @@ use Symfony\Component\Serializer\Attribute\Groups;
     errorPath: 'treasureHunt',
 )]
 #[ApiResource(
+    normalizationContext: ['groups' => ['participation:read']],
     operations: [
         new GetCollection(
             uriTemplate: '/me/participations',
             provider: MeParticipationsProvider::class,
-            normalizationContext: ['groups' => ['participation:read']]
         ),
         new Post(
             uriTemplate: '/treasure_hunts/{id}/participations',
             read: false,
             deserialize: false,
-            processor: JoinHuntProcessor::class
+            processor: JoinHuntProcessor::class,
         ),
     ]
 )]
@@ -185,5 +185,63 @@ class Participation
         }
 
         return $this;
+    }
+
+    #[Groups(['participation:read'])]
+    public function getCurrentRiddleNumber(): int
+    {
+        $maxOrder = 0;
+        foreach ($this->progress as $riddleProgress) {
+            $order = $riddleProgress->getRiddle()?->getOrderInHunt() ?? 0;
+            if ($order > $maxOrder) {
+                $maxOrder = $order;
+            }
+        }
+
+        return $maxOrder;
+    }
+
+    #[Groups(['participation:read'])]
+    public function getTotalRiddles(): int
+    {
+        return $this->treasureHunt->getRiddles()->count();
+    }
+
+    #[Groups(['participation:read'])]
+    public function getPenalties(): int
+    {
+        $penalties = 0;
+        foreach ($this->progress as $riddleProgress) {
+            $penalties += $riddleProgress->getPenaltySeconds() ?? 0;
+        }
+
+        return $penalties;
+    }
+
+    public function elapsedSeconds(?\DateTimeImmutable $now = null): int
+    {
+        if (null !== $this->totalTimeSeconds) {
+            return $this->totalTimeSeconds;
+        }
+
+        $now ??= new \DateTimeImmutable();
+        $elapsed = 0;
+
+        foreach ($this->progress as $riddleProgress) {
+            $unlockedAt = $riddleProgress->getUnlockedAt();
+            if (null === $unlockedAt) {
+                continue;
+            }
+            $end = $riddleProgress->getSolvedAt() ?? $now;
+            $elapsed += max(0, $end->getTimestamp() - $unlockedAt->getTimestamp());
+        }
+
+        return $elapsed;
+    }
+
+    #[Groups(['participation:read'])]
+    public function getElapsedSeconds(): int
+    {
+        return $this->elapsedSeconds();
     }
 }
