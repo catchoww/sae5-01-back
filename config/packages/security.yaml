@@ -44,12 +44,15 @@ security:
                 target: creator_login
 
     access_control:
+        - { path: ^/creator/(login|register)$, roles: PUBLIC_ACCESS }
+        - { path: ^/creator/(teams|hunts)/new$, roles: ROLE_USER }
+        # landing page after sign-in, it sends a user without a team to team creation
+        - { path: ^/creator$, roles: ROLE_USER }
+        - { path: ^/creator, roles: ROLE_CREATOR }
         - { path: ^/api/login, roles: PUBLIC_ACCESS }
         - { path: ^/api/register$, roles: PUBLIC_ACCESS, methods: [ POST ] }
         - { path: ^/api/docs, roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
-        - { path: ^/creator/login$, roles: PUBLIC_ACCESS }
-        - { path: ^/creator(/|$), roles: IS_AUTHENTICATED_FULLY }
 
 when@test:
     security:
