@@ -5,5 +5,19 @@
 {% block content %}
     <h1>Mes équipes</h1>
 
+    <ul>
+        {% for team in app.user.teams %}
+            <li>
+                {{ team.name }}
+                {% if not team.isLeader(app.user) %}
+                    <form method="post" action="{{ path('creator_team_leave', {id: team.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('leave-team') }}">
+                        <button type="submit">Quitter</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
     <p><a href="{{ path('creator_team_new') }}">Créer une équipe</a></p>
 {% endblock %}
