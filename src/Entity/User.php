@@ -103,10 +103,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRoles(): array
     {
         $roles = $this->roles;
-        // garantit que chaque utilisateur a au moins ROLE_USER
+        // guarantee every user at least has ROLE_USER
         $roles[] = 'ROLE_USER';
 
-        return array_unique($roles);
+        if (!$this->teams->isEmpty()) {
+            $roles[] = 'ROLE_CREATOR';
+        }
+
+        return array_values(array_unique($roles));
     }
 
     /**
@@ -114,7 +118,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function setRoles(array $roles): static
     {
-        $this->roles = $roles;
+        // ROLE_CREATOR comes from team membership and is never stored
+        $this->roles = array_values(array_diff($roles, ['ROLE_CREATOR']));
 
         return $this;
     }
@@ -136,7 +141,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function eraseCredentials(): void
     {
-        // Si tu stockes des données sensibles temporaires, nettoie-les ici
+        // If you store any temporary, sensitive data on the user, clear it here
     }
 
     public function getFirstName(): ?string
