@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\Post;
 use App\ApiResource\HuntJoin;
 use App\Enum\ParticipationStatus;
 use App\Repository\ParticipationRepository;
+use App\State\AbandonParticipationProcessor;
 use App\State\JoinHuntProcessor;
 use App\State\MeParticipationsProvider;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -39,6 +40,15 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
             input: HuntJoin::class,
             read: false,
             processor: JoinHuntProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/participations/{id}/abandon',
+            requirements: ['id' => '\d+'],
+            status: 200,
+            description: 'Abandons the participation of the signed-in player, for good.',
+            input: false,
+            read: false,
+            processor: AbandonParticipationProcessor::class,
         ),
     ]
 )]
