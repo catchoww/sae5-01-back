@@ -7,9 +7,11 @@ namespace App\ApiResource;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
 use App\State\CrewProvider;
+use App\State\PlayerCrewsProvider;
 
 /**
  * Never build one for a non-member: anyone holding the join code can join the crew.
@@ -17,6 +19,12 @@ use App\State\CrewProvider;
 #[ApiResource(
     shortName: 'Crew',
     operations: [
+        new GetCollection(
+            uriTemplate: '/me/crews',
+            paginationEnabled: false,
+            description: 'Lists the crews of the signed-in player.',
+            provider: PlayerCrewsProvider::class,
+        ),
         new Get(
             uriTemplate: '/crews/{id}',
             requirements: ['id' => '\d+'],
