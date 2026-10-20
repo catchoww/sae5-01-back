@@ -63,20 +63,60 @@ extension enabled is required, along with Composer.
 
 ## Installation
 
-> There is nothing to install yet. The Symfony foundation and container stack will arrive in the
-> first sprint. This section will then describe the complete process: cloning, dependencies, database
-> creation, loading the test dataset, running the tests, and starting the server.
-
 ```bash
-git clone [https://github.com/catchoww/sae5-01-back.git](https://github.com/catchoww/sae5-01-back.git)
+git clone https://github.com/catchoww/sae5-01-back.git
 cd sae5-01-back
-
-# Generate the cryptographic keys for JWT authentication
-php bin/console lexik:jwt:generate-keypair
-
+docker compose up -d --build
 ```
 
-> **Note:** Set a placeholder for `JWT_PASSPHRASE` in your `.env` file, and put the real passphrase you just typed in your local `.env.local` file.
+The stack has two services: `php` (PHP 8.4 and Apache, image built from `docker/php/Dockerfile`)
+and `database` (PostgreSQL 16). On every start, the `php` container:
+
+1. runs `composer install` if `vendor/` is missing or older than `composer.lock`;
+2. runs the migrations, and loads the test dataset when the database was empty;
+3. generates the JWT keys if `config/jwt/` does not contain them yet.
+
+The first start takes a few minutes (dependencies download). Follow it with
+`docker compose logs -f php`: the application is ready when Apache logs `resuming normal operations`.
+
+| URL                                  | Page                          |
+| ------------------------------------ | ----------------------------- |
+| http://localhost:8000/api/docs       | API documentation             |
+| http://localhost:8000/creator/login  | Designers' back office        |
+
+PostgreSQL is also published on the host for a database client. When a port is already taken
+(a local PostgreSQL, another project), change it with these variables:
+
+| Variable        | Default | Port                    |
+| --------------- | ------- | ----------------------- |
+| `HTTP_PORT`     | `8000`  | application             |
+| `POSTGRES_PORT` | `5432`  | PostgreSQL on the host  |
+
+```bash
+POSTGRES_PORT=5433 docker compose up -d             # Bash
+$env:POSTGRES_PORT=5433; docker compose up -d       # PowerShell
+```
+
+Inside the stack, the `php` service always reaches the database on `database:5432`.
+
+Console and Composer commands run inside the container:
+
+```bash
+docker compose exec php php bin/console debug:router
+docker compose exec php composer db      # rebuilds the dev database from scratch
+docker compose exec php composer test
+```
+
+`vendor/` and `var/` live in Docker volumes rather than in the project folder: through a Windows
+bind mount, Symfony takes several seconds per request. `docker compose down -v` deletes these
+volumes and the database; the next start reinstalls everything.
+
+Without PHP on the host, the GrumPHP Git hooks cannot run. Make them call the container
+(to redo after each `composer install` that rewrites them):
+
+```bash
+sed -i "s#exec 'vendor/bin/grumphp'#exec docker compose exec -T php 'vendor/bin/grumphp'#" .git/hooks/pre-commit .git/hooks/commit-msg
+```
 
 ## API Authentication
 
@@ -97,9 +137,15 @@ The API is secured using JSON Web Tokens (JWT). To access protected endpoints, y
 
 ## Test Dataset and Demo Accounts
 
-> The fixtures do not exist yet. This section will list the accounts they create,
-> both designers and participants, along with their team and password, followed by the available
-> demo treasure hunts and the types of riddles they cover.
+Loaded by `composer db`, and on the first start of the containers.
+
+| Email                | Password   | Role                                                          |
+| -------------------- | ---------- | ------------------------------------------------------------- |
+| `createur1@test.com` | `password` | leader of a team, one published hunt and one draft            |
+| `createur2@test.com` | `password` | leader of a team, one published hunt                          |
+| `joueur@test.com`    | `azerty`   | player without a team, one hunt in progress and one finished  |
+
+Each published hunt has one riddle of each type: free text, multiple choice, QR code and position.
 
 ## Tests
 
@@ -112,6 +158,8 @@ A dedicated database (`app_test`, see `.env.test`) is used so that development d
 is never touched.
 
 ### Running the tests
+
+With Docker, prefix each command with `docker compose exec php`.
 
 ```bash
 composer db        # sets up the dev database + generates the JWT keys

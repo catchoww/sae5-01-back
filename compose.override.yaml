@@ -1,7 +1,21 @@
 
 services:
+  php:
+    ports:
+      - "${HTTP_PORT:-8000}:80"
+    volumes:
+      # The sources are mounted, so code changes are visible without rebuilding the image.
+      - ./:/var/www/html
+      # vendor/ and var/ stay in volumes: read through a Windows bind mount, every request takes seconds.
+      - vendor:/var/www/html/vendor
+      - var:/var/www/html/var
+
 ###> doctrine/doctrine-bundle ###
   database:
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
 ###< doctrine/doctrine-bundle ###
+
+volumes:
+  vendor:
+  var:
