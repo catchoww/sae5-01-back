@@ -157,6 +157,11 @@ The designers' application lives under `/creator` and uses a session sign-in at 
 After signing in, a designer lands on their treasure hunts, or on team creation if they do not
 belong to a team yet. `/creator/logout` signs them out.
 
+The creator area requires `ROLE_CREATOR`, which a user gets as soon as they belong to a team. The
+role is computed from team membership and never stored in the `roles` column. Creating a team opens
+the area at once and leaving the last team closes it. Without a team, a user can only reach team
+and hunt creation.
+
 | Email                | Password   | Team          | Lands on             |
 | -------------------- | ---------- | ------------- | -------------------- |
 | `createur1@test.com` | `password` | leader of one | `/creator/hunts`     |
@@ -164,6 +169,9 @@ belong to a team yet. `/creator/logout` signs them out.
 | `joueur@test.com`    | `azerty`   | none          | `/creator/teams/new` |
 
 The API is not affected: it stays stateless and only accepts the JWT.
+
+JWT limitation: a JWT keeps the roles it had when it was issued, so `ROLE_CREATOR` only reaches
+a token at the next sign-in (`POST /api/login`).
 
 ### Checking and fixing your code
 
