@@ -1,0 +1,9 @@
+.git/
+var/
+vendor/
+public/bundles/
+public/assets/
+assets/vendor/
+config/jwt/*.pem
+.env.local
+.env.*.local
