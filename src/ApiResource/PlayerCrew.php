@@ -6,11 +6,13 @@ namespace App\ApiResource;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
 use App\State\CrewProvider;
+use App\State\LeaveCrewProcessor;
 use App\State\PlayerCrewsProvider;
 
 /**
@@ -30,6 +32,13 @@ use App\State\PlayerCrewsProvider;
             requirements: ['id' => '\d+'],
             description: 'Returns a crew of the signed-in player.',
             provider: CrewProvider::class,
+        ),
+        new Delete(
+            uriTemplate: '/crews/{id}/members/me',
+            requirements: ['id' => '\d+'],
+            description: 'Makes the signed-in player leave the crew. The crew stays, even empty.',
+            read: false,
+            processor: LeaveCrewProcessor::class,
         ),
     ],
 )]
