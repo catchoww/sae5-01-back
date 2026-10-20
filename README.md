@@ -84,8 +84,20 @@ The first start takes a few minutes (dependencies download). Follow it with
 | http://localhost:8000/api/docs       | API documentation             |
 | http://localhost:8000/creator/login  | Designers' back office        |
 
-The port can be changed with the `HTTP_PORT` variable (`HTTP_PORT=8080 docker compose up -d`).
-PostgreSQL is also published on `localhost:5432` for a database client.
+PostgreSQL is also published on the host for a database client. When a port is already taken
+(a local PostgreSQL, another project), change it with these variables:
+
+| Variable        | Default | Port                    |
+| --------------- | ------- | ----------------------- |
+| `HTTP_PORT`     | `8000`  | application             |
+| `POSTGRES_PORT` | `5432`  | PostgreSQL on the host  |
+
+```bash
+POSTGRES_PORT=5433 docker compose up -d             # Bash
+$env:POSTGRES_PORT=5433; docker compose up -d       # PowerShell
+```
+
+Inside the stack, the `php` service always reaches the database on `database:5432`.
 
 Console and Composer commands run inside the container:
 
