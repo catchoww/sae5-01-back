@@ -70,6 +70,9 @@ class Participation
     #[Groups(['participation:read'])]
     private TreasureHunt $treasureHunt;
 
+    #[ORM\ManyToOne]
+    private ?Crew $crew = null;
+
     /**
      * @var Collection<int, RiddleProgress>
      */
@@ -154,6 +157,18 @@ class Participation
     public function setTreasureHunt(?TreasureHunt $treasureHunt): static
     {
         $this->treasureHunt = $treasureHunt;
+
+        return $this;
+    }
+
+    public function getCrew(): ?Crew
+    {
+        return $this->crew;
+    }
+
+    public function setCrew(?Crew $crew): static
+    {
+        $this->crew = $crew;
 
         return $this;
     }
