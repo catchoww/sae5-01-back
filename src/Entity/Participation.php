@@ -233,30 +233,31 @@ class Participation
         return $penalties;
     }
 
-    public function elapsedSeconds(?\DateTimeImmutable $now = null): int
+    /**
+     * Counted time of the participation, in seconds: the time of each riddle (capped at its
+     * limit) plus their penalties. The time between two riddles is never counted, since it
+     * falls between a solve and the next unlock. Once the hunt is finished, the stored total wins.
+     */
+    public function elapsedSeconds(\DateTimeImmutable $now): int
     {
         if (null !== $this->totalTimeSeconds) {
             return $this->totalTimeSeconds;
         }
 
-        $now ??= new \DateTimeImmutable();
         $elapsed = 0;
-
         foreach ($this->progress as $riddleProgress) {
-            $unlockedAt = $riddleProgress->getUnlockedAt();
-            if (null === $unlockedAt) {
-                continue;
-            }
-            $end = $riddleProgress->getSolvedAt() ?? $now;
-            $elapsed += max(0, $end->getTimestamp() - $unlockedAt->getTimestamp());
+            $elapsed += $riddleProgress->elapsedSeconds($now);
         }
 
-        return $elapsed;
+        return $elapsed + $this->getPenalties();
     }
 
+    /**
+     * The API's clock: the only place that reads the current time.
+     */
     #[Groups(['participation:read'])]
     public function getElapsedSeconds(): int
     {
-        return $this->elapsedSeconds();
+        return $this->elapsedSeconds(new \DateTimeImmutable());
     }
 }

@@ -152,4 +152,17 @@ class RiddleProgress
 
         return $this;
     }
+
+    /**
+     * Counted time of this riddle, in seconds: from its unlock to its solve, or to $now while
+     * it runs, capped at the riddle's time limit when it has one. Penalties are not included.
+     */
+    public function elapsedSeconds(\DateTimeImmutable $now): int
+    {
+        $end = $this->solvedAt ?? $now;
+        $seconds = max(0, $end->getTimestamp() - $this->unlockedAt->getTimestamp());
+        $limit = $this->riddle->getTimeLimitSeconds();
+
+        return null === $limit ? $seconds : min($seconds, $limit);
+    }
 }
