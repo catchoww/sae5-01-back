@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ApiResource;
 
 use ApiPlatform\Metadata\ApiProperty;
+use App\Entity\ChoiceRiddle;
 use App\Entity\FreeTextRiddle;
 use App\Entity\RiddleProgress;
 
@@ -48,6 +49,7 @@ abstract class CurrentRiddle
 
         $currentRiddle = match (true) {
             $riddle instanceof FreeTextRiddle => CurrentFreeTextRiddle::from($riddle),
+            $riddle instanceof ChoiceRiddle => CurrentChoiceRiddle::from($riddle),
             default => throw new \LogicException(\sprintf('No read model for the riddle %s.', get_debug_type($riddle))),
         };
 
