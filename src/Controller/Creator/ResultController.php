@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Creator;
 
+use App\Entity\Participation;
 use App\Entity\TreasureHunt;
 use App\Repository\ParticipationRepository;
 use App\Security\Voter\TreasureHuntVoter;
@@ -24,6 +25,28 @@ final class ResultController extends AbstractController
             'hunt' => $hunt,
             'results' => $participationRepository->findResultsForHunt($hunt),
             'riddleCount' => $hunt->getRiddles()->count(),
+        ]);
+    }
+
+    #[Route('/{participationId}', name: 'creator_result_show', requirements: ['participationId' => '\d+'], methods: ['GET'])]
+    public function show(
+        #[MapEntity(id: 'id')] TreasureHunt $hunt,
+        #[MapEntity(id: 'participationId')] Participation $participation,
+    ): Response {
+        if ($participation->getTreasureHunt()?->getId() !== $hunt->getId()) {
+            throw $this->createNotFoundException();
+        }
+
+        $progressByRiddle = [];
+        foreach ($participation->getProgress() as $progress) {
+            $progressByRiddle[$progress->getRiddle()?->getId()] = $progress;
+        }
+
+        return $this->render('creator/result/show.html.twig', [
+            'hunt' => $hunt,
+            'participation' => $participation,
+            'progressByRiddle' => $progressByRiddle,
+            'now' => new \DateTimeImmutable(),
         ]);
     }
 }
