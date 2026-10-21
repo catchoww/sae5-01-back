@@ -38,6 +38,19 @@ class CrewRepository extends ServiceEntityRepository
     }
 
     /**
+     * Every hunt played with the crew, by name, even when no member has finished yet.
+     *
+     * @return list<CrewScore>
+     */
+    public function scoresOf(Crew $crew): array
+    {
+        return $this->scores($this->scoreQuery()
+            ->andWhere('p.crew = :crew')
+            ->orderBy('h.name')
+            ->setParameter('crew', $crew));
+    }
+
+    /**
      * The scores of the crews the player played with, keyed by "crewId-huntId".
      *
      * @return array<string, CrewScore>

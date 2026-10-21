@@ -6,6 +6,7 @@ namespace App\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
+use App\ApiResource\CrewResult;
 use App\ApiResource\PlayerCrew;
 use App\Entity\CrewMembership;
 use App\Entity\User;
@@ -46,6 +47,9 @@ final readonly class CrewProvider implements ProviderInterface
             throw new AccessDeniedHttpException('Tu ne fais pas partie de cet équipage.');
         }
 
-        return PlayerCrew::of($crew, $memberships);
+        $playerCrew = PlayerCrew::of($crew, $memberships);
+        $playerCrew->results = array_map(CrewResult::of(...), $this->crewRepository->scoresOf($crew));
+
+        return $playerCrew;
     }
 }

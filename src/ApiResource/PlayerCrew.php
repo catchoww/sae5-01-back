@@ -55,6 +55,10 @@ final class PlayerCrew
     #[ApiProperty(genId: false)]
     public array $members = [];
 
+    /** @var list<CrewResult>|null the hunts played with the crew, only in GET /crews/{id} */
+    #[ApiProperty(genId: false)]
+    public ?array $results = null;
+
     /**
      * @param list<CrewMembership> $memberships all the memberships of the crew, oldest first
      */
