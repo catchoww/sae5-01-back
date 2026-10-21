@@ -247,3 +247,12 @@ Review the changes with `git diff` before committing.
 GrumPHP runs the same checks on the staged files at every commit and rejects commit
 messages that do not follow Conventional Commits. If a commit is refused, run
 `composer fix`, then `composer test`, and commit again.
+
+### Participations
+
+`GET /api/participations/{id}` returns one of the signed-in player's participations: `status`,
+`startedAt`, `currentRiddleNumber`, `totalRiddles`, `elapsedSeconds`, `penaltySeconds` and
+`currentRiddle`, the running riddle or `null`. Its `progress` holds `unlockedAt`, `attemptCount`
+and the penalties already added on it. The answers (`acceptedAnswers`, `correctChoiceIds`,
+`expectedToken`, the arrival point of a geo riddle) and the riddles not unlocked yet never leave
+the server. Another player gets a 403.
