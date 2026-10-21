@@ -27,7 +27,7 @@ final class HuntLeaderboard
     #[ApiProperty(identifier: true)]
     public int $id;
 
-    /** @var list<LeaderboardPlayerLine> the top of the ranking, then the signed-in player's line when further down */
+    /** @var list<LeaderboardPlayerLine|LeaderboardCrewLine> the top of the ranking, then the signed-in player's lines when further down */
     #[ApiProperty(genId: false)]
     public array $lines = [];
 }
