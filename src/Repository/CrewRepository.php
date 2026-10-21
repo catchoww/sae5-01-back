@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Crew;
 use App\Entity\Participation;
 use App\Entity\TreasureHunt;
+use App\Entity\User;
 use App\Enum\ParticipationStatus;
 use App\Ranking\CrewScore;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -34,6 +35,25 @@ class CrewRepository extends ServiceEntityRepository
             ->orderBy('totalTimeSeconds')
             ->addOrderBy('arrivedAt')
             ->setParameter('hunt', $hunt));
+    }
+
+    /**
+     * The scores of the crews the player played with, keyed by "crewId-huntId".
+     *
+     * @return array<string, CrewScore>
+     */
+    public function scoresOfTheCrewsPlayedBy(User $player): array
+    {
+        $scores = $this->scores($this->scoreQuery()
+            ->andWhere('EXISTS (SELECT own.id FROM '.Participation::class.' own WHERE own.participant = :player AND own.crew = p.crew AND own.treasureHunt = p.treasureHunt)')
+            ->setParameter('player', $player));
+
+        $keyed = [];
+        foreach ($scores as $score) {
+            $keyed[$score->crewId.'-'.$score->huntId] = $score;
+        }
+
+        return $keyed;
     }
 
     /**

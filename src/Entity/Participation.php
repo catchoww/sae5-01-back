@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\ApiResource\HuntJoin;
 use App\Enum\ParticipationStatus;
+use App\Ranking\CrewScore;
 use App\Repository\ParticipationRepository;
 use App\State\AbandonParticipationProcessor;
 use App\State\JoinHuntProcessor;
@@ -90,6 +91,11 @@ class Participation
     #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => false])]
     #[ApiProperty(genId: false)]
     private ?Crew $crew = null;
+
+    /** Not stored: GET /me/participations sets it for a participation played with a crew. */
+    #[Groups(['participation:read'])]
+    #[ApiProperty(genId: false)]
+    private ?CrewScore $crewScore = null;
 
     /**
      * @var Collection<int, RiddleProgress>
@@ -191,6 +197,18 @@ class Participation
         return $this;
     }
 
+    public function getCrewScore(): ?CrewScore
+    {
+        return $this->crewScore;
+    }
+
+    public function setCrewScore(?CrewScore $crewScore): static
+    {
+        $this->crewScore = $crewScore;
+
+        return $this;
+    }
+
     /**
      * @return Collection<int, RiddleProgress>
      */
@@ -249,6 +267,20 @@ class Participation
         }
 
         return $penalties;
+    }
+
+    /**
+     * The riddle being played: unlocked and not solved yet. There is at most one at a time.
+     */
+    public function getRunningProgress(): ?RiddleProgress
+    {
+        foreach ($this->progress as $riddleProgress) {
+            if (null === $riddleProgress->getSolvedAt()) {
+                return $riddleProgress;
+            }
+        }
+
+        return null;
     }
 
     /**
