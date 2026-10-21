@@ -2,18 +2,23 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use App\ApiResource\HuntJoin;
 use App\Enum\ParticipationStatus;
 use App\Repository\ParticipationRepository;
+use App\State\AbandonParticipationProcessor;
 use App\State\JoinHuntProcessor;
 use App\State\MeParticipationsProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
 #[ORM\Entity(repositoryClass: ParticipationRepository::class)]
 #[ORM\UniqueConstraint(columns: ['participant_id', 'treasure_hunt_id'])]
@@ -31,9 +36,19 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Post(
             uriTemplate: '/treasure_hunts/{id}/participations',
+            description: 'Registers the signed-in player to the hunt, alone or with one of their crews.',
+            input: HuntJoin::class,
             read: false,
-            deserialize: false,
             processor: JoinHuntProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/participations/{id}/abandon',
+            requirements: ['id' => '\d+'],
+            status: 200,
+            description: 'Abandons the participation of the signed-in player, for good.',
+            input: false,
+            read: false,
+            processor: AbandonParticipationProcessor::class,
         ),
     ]
 )]
@@ -71,6 +86,9 @@ class Participation
     private TreasureHunt $treasureHunt;
 
     #[ORM\ManyToOne]
+    #[Groups(['participation:read'])]
+    #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => false])]
+    #[ApiProperty(genId: false)]
     private ?Crew $crew = null;
 
     /**

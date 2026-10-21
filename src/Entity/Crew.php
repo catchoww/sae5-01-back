@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\CrewRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: CrewRepository::class)]
 #[UniqueEntity(fields: ['name'], message: "Ce nom d'équipage est déjà pris.")]
@@ -13,9 +14,11 @@ class Crew
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['participation:read'])]
     private int $id;
 
     #[ORM\Column(length: 50, unique: true)]
+    #[Groups(['participation:read'])]
     private string $name;
 
     #[ORM\Column(length: 8, unique: true)]
