@@ -19,6 +19,9 @@ use Codeception\Util\HttpCode;
 
 final class CurrentRiddleCest
 {
+    /** Keys that would give the answer away, whatever the riddle type. */
+    private const FORBIDDEN_KEYS = ['acceptedAnswers', 'correctChoiceIds', 'expectedToken', 'latitude', 'longitude'];
+
     private function registerAndLogin(ApiTester $I): string
     {
         $email = sprintf('player-%s@example.com', uniqid());
@@ -107,6 +110,13 @@ final class CurrentRiddleCest
         return $riddle;
     }
 
+    private function seeNoAnswerInResponse(ApiTester $I): void
+    {
+        foreach (self::FORBIDDEN_KEYS as $key) {
+            $I->dontSeeResponseJsonMatchesJsonPath('$..'.$key);
+        }
+    }
+
     public function anonymousGets401(ApiTester $I): void
     {
         $I->sendGet('/api/participations/1');
@@ -169,5 +179,80 @@ final class CurrentRiddleCest
                 $I->assertStringNotContainsString((string) $riddle->getQuestion(), $body);
             }
         }
+    }
+
+    public function aFreeTextRiddleHidesItsAcceptedAnswers(ApiTester $I): void
+    {
+        $token = $this->registerAndLogin($I);
+        $participationId = $this->joinHunt($I, $token, $this->huntWithEveryRiddleType($I));
+        /** @var FreeTextRiddle $riddle */
+        $riddle = $this->unlockRiddle($I, $participationId, FreeTextRiddle::class);
+
+        $I->amBearerAuthenticated($token);
+        $I->sendGet(sprintf('/api/participations/%d', $participationId));
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $I->seeResponseContainsJson(['currentRiddle' => [
+            'id' => $riddle->getId(),
+            'type' => 'free_text',
+            'question' => $riddle->getQuestion(),
+            'caseSensitive' => $riddle->isCaseSensitive(),
+            'accentSensitive' => $riddle->isAccentSensitive(),
+            'progress' => ['attemptCount' => 0, 'penaltySeconds' => 0],
+        ]]);
+        $this->seeNoAnswerInResponse($I);
+    }
+
+    public function aChoiceRiddleHidesItsRightChoices(ApiTester $I): void
+    {
+        $token = $this->registerAndLogin($I);
+        $participationId = $this->joinHunt($I, $token, $this->huntWithEveryRiddleType($I));
+        /** @var ChoiceRiddle $riddle */
+        $riddle = $this->unlockRiddle($I, $participationId, ChoiceRiddle::class);
+
+        $I->amBearerAuthenticated($token);
+        $I->sendGet(sprintf('/api/participations/%d', $participationId));
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $I->seeResponseContainsJson(['currentRiddle' => ['id' => $riddle->getId(), 'type' => 'choice']]);
+        $this->seeNoAnswerInResponse($I);
+
+        /** @var list<list<array<string, mixed>>> $choices */
+        $choices = $I->grabDataFromResponseByJsonPath('$.currentRiddle.choices');
+        $I->assertCount(\count($riddle->getChoices()), $choices[0]);
+        foreach ($choices[0] as $choice) {
+            $I->assertSame(['id', 'label'], array_keys($choice));
+        }
+    }
+
+    public function aQrCodeRiddleHidesItsToken(ApiTester $I): void
+    {
+        $token = $this->registerAndLogin($I);
+        $participationId = $this->joinHunt($I, $token, $this->huntWithEveryRiddleType($I));
+        /** @var QrCodeRiddle $riddle */
+        $riddle = $this->unlockRiddle($I, $participationId, QrCodeRiddle::class);
+
+        $I->amBearerAuthenticated($token);
+        $I->sendGet(sprintf('/api/participations/%d', $participationId));
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $I->seeResponseContainsJson(['currentRiddle' => ['id' => $riddle->getId(), 'type' => 'qr_code']]);
+        $this->seeNoAnswerInResponse($I);
+        $I->dontSeeResponseContains((string) $riddle->getExpectedToken());
+    }
+
+    public function aGeoRiddleHidesItsArrivalPoint(ApiTester $I): void
+    {
+        $token = $this->registerAndLogin($I);
+        $participationId = $this->joinHunt($I, $token, $this->huntWithEveryRiddleType($I));
+        /** @var GeoRiddle $riddle */
+        $riddle = $this->unlockRiddle($I, $participationId, GeoRiddle::class);
+
+        $I->amBearerAuthenticated($token);
+        $I->sendGet(sprintf('/api/participations/%d', $participationId));
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $I->seeResponseContainsJson(['currentRiddle' => [
+            'id' => $riddle->getId(),
+            'type' => 'geo',
+            'radiusMeter' => $riddle->getRadiusMeter(),
+        ]]);
+        $this->seeNoAnswerInResponse($I);
     }
 }
