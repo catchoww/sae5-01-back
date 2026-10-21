@@ -1,0 +1,18 @@
+{% macro duration(seconds) %}
+    {%- if seconds is null -%}
+        —
+    {%- elseif seconds >= 3600 -%}
+        {{ '%d h %02d min %02d s'|format(seconds // 3600, seconds // 60 % 60, seconds % 60) }}
+    {%- else -%}
+        {{ '%d min %02d s'|format(seconds // 60, seconds % 60) }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro status(status) %}
+    {{- {
+        registered: 'Inscrit',
+        in_progress: 'En cours',
+        finished: 'Terminée',
+        abandoned: 'Abandonnée',
+    }[status.value] -}}
+{% endmacro %}

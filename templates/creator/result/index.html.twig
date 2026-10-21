@@ -1,0 +1,42 @@
+{% extends 'creator/base.html.twig' %}
+
+{% import 'creator/_macros.html.twig' as ui %}
+
+{% block title %}Résultats de {{ hunt.name }} · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <h1>Résultats de {{ hunt.name }}</h1>
+
+    {% if results is empty %}
+        <p>Personne n'a encore rejoint cette chasse.</p>
+    {% else %}
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Participant</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Début</th>
+                        <th scope="col">Temps total</th>
+                        <th scope="col">Pénalités</th>
+                        <th scope="col">Énigmes résolues</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                        <tr>
+                            <th scope="row">
+                                <a href="{{ path('creator_result_show', {id: hunt.id, participationId: result.participationId}) }}">{{ result.firstName }} {{ result.lastName }}</a>
+                            </th>
+                            <td>{{ ui.status(result.status) }}</td>
+                            <td>{{ result.startedAt ? result.startedAt|date('d/m/Y H:i') : 'Pas commencée' }}</td>
+                            <td>{{ ui.duration(result.totalTimeSeconds) }}</td>
+                            <td>{{ ui.duration(result.penaltySeconds) }}</td>
+                            <td>{{ result.solvedRiddles }} / {{ riddleCount }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}
