@@ -6,6 +6,7 @@ namespace App\Controller\Creator;
 
 use App\Entity\Participation;
 use App\Entity\TreasureHunt;
+use App\Repository\CrewRepository;
 use App\Repository\ParticipationRepository;
 use App\Security\Voter\TreasureHuntVoter;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -19,11 +20,15 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class ResultController extends AbstractController
 {
     #[Route('', name: 'creator_result_index', methods: ['GET'])]
-    public function index(#[MapEntity(id: 'id')] TreasureHunt $hunt, ParticipationRepository $participationRepository): Response
-    {
+    public function index(
+        #[MapEntity(id: 'id')] TreasureHunt $hunt,
+        ParticipationRepository $participationRepository,
+        CrewRepository $crewRepository,
+    ): Response {
         return $this->render('creator/result/index.html.twig', [
             'hunt' => $hunt,
             'results' => $participationRepository->findResultsForHunt($hunt),
+            'crewScores' => $crewRepository->scoresForHunt($hunt),
             'riddleCount' => $hunt->getRiddles()->count(),
         ]);
     }
