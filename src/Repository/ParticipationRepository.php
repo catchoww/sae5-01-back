@@ -3,8 +3,10 @@
 namespace App\Repository;
 
 use App\Entity\Participation;
+use App\Entity\TreasureHunt;
 use App\Entity\User;
 use App\Enum\ParticipationStatus;
+use App\Ranking\ParticipationResult;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -52,5 +54,48 @@ class ParticipationRepository extends ServiceEntityRepository
             'participant' => $participant,
             'status' => ParticipationStatus::Finished,
         ]);
+    }
+
+    /**
+     * Every participation of the hunt, in the order shared by the players' leaderboard and the
+     * creators' results: the finished ones by time, ties to the first arrived, then the others by
+     * riddles solved, then start date, the never-started ones last.
+     *
+     * @return list<ParticipationResult>
+     */
+    public function findResultsForHunt(TreasureHunt $hunt): array
+    {
+        $rows = $this->createQueryBuilder('p')
+            ->select('p.id', 'p.status', 'p.startedAt', 'p.finishedAt', 'p.totalTimeSeconds')
+            ->addSelect('u.id AS playerId', 'u.firstName', 'u.lastName')
+            ->addSelect('COUNT(rp.solvedAt) AS solvedRiddles', 'COALESCE(SUM(rp.penaltySeconds), 0) AS penaltySeconds')
+            ->addSelect('CASE WHEN p.status = :finished THEN 0 WHEN p.startedAt IS NULL THEN 2 ELSE 1 END AS HIDDEN progressGroup')
+            ->join('p.participant', 'u')
+            ->leftJoin('p.progress', 'rp')
+            ->where('p.treasureHunt = :hunt')
+            ->groupBy('p.id', 'u.id')
+            ->orderBy('progressGroup')
+            ->addOrderBy('p.totalTimeSeconds')
+            ->addOrderBy('p.finishedAt')
+            ->addOrderBy('solvedRiddles', 'DESC')
+            ->addOrderBy('p.startedAt')
+            ->addOrderBy('p.id')
+            ->setParameter('hunt', $hunt)
+            ->setParameter('finished', ParticipationStatus::Finished)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): ParticipationResult => new ParticipationResult(
+            (int) $row['id'],
+            $row['status'],
+            $row['startedAt'],
+            $row['finishedAt'],
+            null === $row['totalTimeSeconds'] ? null : (int) $row['totalTimeSeconds'],
+            (int) $row['playerId'],
+            $row['firstName'],
+            $row['lastName'],
+            (int) $row['solvedRiddles'],
+            (int) $row['penaltySeconds'],
+        ), $rows);
     }
 }
