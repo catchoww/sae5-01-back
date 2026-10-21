@@ -4,17 +4,14 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\ApiResource\HuntJoin;
-use App\ApiResource\PlayerParticipation;
 use App\Enum\ParticipationStatus;
 use App\Repository\ParticipationRepository;
 use App\State\AbandonParticipationProcessor;
 use App\State\JoinHuntProcessor;
 use App\State\MeParticipationsProvider;
-use App\State\PlayerParticipationProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -36,14 +33,6 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
         new GetCollection(
             uriTemplate: '/me/participations',
             provider: MeParticipationsProvider::class,
-        ),
-        new Get(
-            requirements: ['id' => '\d+'],
-            description: 'Returns a participation of the signed-in player, with the riddle that runs and without its answer.',
-            // The front expects the null values, and the read model has no serializer groups.
-            normalizationContext: ['skip_null_values' => false],
-            output: PlayerParticipation::class,
-            provider: PlayerParticipationProvider::class,
         ),
         new Post(
             uriTemplate: '/treasure_hunts/{id}/participations',
