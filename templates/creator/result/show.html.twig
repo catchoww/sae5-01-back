@@ -1,0 +1,62 @@
+{% extends 'creator/base.html.twig' %}
+
+{% import 'creator/_macros.html.twig' as ui %}
+
+{% set participant = participation.participant %}
+
+{% block title %}{{ participant.firstName }} {{ participant.lastName }} · {{ hunt.name }} · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <p><a href="{{ path('creator_result_index', {id: hunt.id}) }}">Résultats de {{ hunt.name }}</a></p>
+
+    <h1>{{ participant.firstName }} {{ participant.lastName }}</h1>
+
+    <dl class="summary">
+        <div>
+            <dt>Statut</dt>
+            <dd>{{ ui.status(participation.status) }}</dd>
+        </div>
+        <div>
+            <dt>Début</dt>
+            <dd>{{ participation.startedAt ? participation.startedAt|date('d/m/Y H:i') : 'Pas commencée' }}</dd>
+        </div>
+        <div>
+            <dt>Temps compté</dt>
+            <dd>{{ ui.duration(participation.elapsedSeconds(now)) }}</dd>
+        </div>
+        <div>
+            <dt>Pénalités</dt>
+            <dd>{{ ui.duration(participation.penalties) }}</dd>
+        </div>
+    </dl>
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">N°</th>
+                    <th scope="col">Énigme</th>
+                    <th scope="col">Temps</th>
+                    <th scope="col">Essais</th>
+                    <th scope="col">Pénalité</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for riddle in hunt.riddles %}
+                    {% set progress = progressByRiddle[riddle.id] ?? null %}
+                    <tr>
+                        <th scope="row">{{ loop.index }}</th>
+                        <td>{{ riddle.question }}</td>
+                        {% if progress is null %}
+                            <td colspan="3">Pas encore commencée</td>
+                        {% else %}
+                            <td>{{ ui.duration(progress.elapsedSeconds(now)) }}{{ progress.solvedAt ? '' : ' (en cours)' }}</td>
+                            <td>{{ progress.attemptCount }}</td>
+                            <td>{{ ui.duration(progress.penaltySeconds) }}</td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
