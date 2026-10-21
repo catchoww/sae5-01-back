@@ -7,6 +7,7 @@ namespace App\ApiResource;
 use ApiPlatform\Metadata\ApiProperty;
 use App\Entity\ChoiceRiddle;
 use App\Entity\FreeTextRiddle;
+use App\Entity\GeoRiddle;
 use App\Entity\QrCodeRiddle;
 use App\Entity\RiddleProgress;
 
@@ -52,6 +53,7 @@ abstract class CurrentRiddle
             $riddle instanceof FreeTextRiddle => CurrentFreeTextRiddle::from($riddle),
             $riddle instanceof ChoiceRiddle => CurrentChoiceRiddle::from($riddle),
             $riddle instanceof QrCodeRiddle => CurrentQrCodeRiddle::from($riddle),
+            $riddle instanceof GeoRiddle => CurrentGeoRiddle::from($riddle),
             default => throw new \LogicException(\sprintf('No read model for the riddle %s.', get_debug_type($riddle))),
         };
 
