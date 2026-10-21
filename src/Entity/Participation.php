@@ -252,6 +252,20 @@ class Participation
     }
 
     /**
+     * The riddle being played: unlocked and not solved yet. There is at most one at a time.
+     */
+    public function getRunningProgress(): ?RiddleProgress
+    {
+        foreach ($this->progress as $riddleProgress) {
+            if (null === $riddleProgress->getSolvedAt()) {
+                return $riddleProgress;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Counted time of the participation, in seconds: the time of each riddle (capped at its
      * limit) plus their penalties. The time between two riddles is never counted, since it
      * falls between a solve and the next unlock. Once the hunt is finished, the stored total wins.
