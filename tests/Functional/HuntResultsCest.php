@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\Crew;
 use App\Entity\FreeTextRiddle;
 use App\Entity\Participation;
 use App\Entity\Riddle;
@@ -155,6 +156,36 @@ final class HuntResultsCest
         $I->assertSame(['Rapide Matelot', 'Lent Matelot', 'Avancé Matelot', 'Matinal Matelot', 'Inscrit Matelot'], $ranked);
         $I->see('5 min 00 s');
         $I->see('1 / 4');
+    }
+
+    public function theResultsShowEachCrewAndItsScore(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $hunt = $this->publishedHuntOf($I, $creator);
+        $crew = new Crew();
+        $crew->setName('Les Gabiers du port');
+        $crew->setJoinCode('GABIERS2');
+        $crew->setCreatedAt(new \DateTimeImmutable('-1 week'));
+        $I->haveInRepository($crew);
+
+        foreach ([300, 420] as $totalTimeSeconds) {
+            $member = $this->participation($I, $hunt, $this->player($I, 'Gabier'), ParticipationStatus::Finished, '2026-10-21 09:00');
+            $member->setCrew($crew);
+            $member->setTotalTimeSeconds($totalTimeSeconds);
+            $member->setFinishedAt(new \DateTimeImmutable('2026-10-21 10:00'));
+        }
+        $playing = $this->participation($I, $hunt, $this->player($I, 'Mousse'), ParticipationStatus::InProgress, '2026-10-21 09:00');
+        $playing->setCrew($crew);
+        $I->flushToDatabase();
+
+        $I->amLoggedInAs($creator);
+        $I->amOnPage(sprintf('/creator/hunts/%d/results', $hunt->getId()));
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $I->see('Les Gabiers du port', 'tbody td');
+        $I->see('Seul', 'tbody td');
+        $I->see('Les Gabiers du port', 'tbody th');
+        $I->see('6 min 00 s (provisoire)');
+        $I->dontSee('GABIERS2');
     }
 
     public function aHuntNobodyJoinedShowsAnEmptyState(FunctionalTester $I): void

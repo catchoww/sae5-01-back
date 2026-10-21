@@ -20,6 +20,8 @@ final readonly class ParticipationResult
         public int $playerId,
         public string $firstName,
         public string $lastName,
+        public ?int $crewId,
+        public ?string $crewName,
         public int $solvedRiddles,
         public int $penaltySeconds,
     ) {

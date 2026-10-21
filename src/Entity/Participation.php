@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\ApiResource\HuntJoin;
 use App\Enum\ParticipationStatus;
+use App\Ranking\CrewScore;
 use App\Repository\ParticipationRepository;
 use App\State\AbandonParticipationProcessor;
 use App\State\JoinHuntProcessor;
@@ -90,6 +91,11 @@ class Participation
     #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => false])]
     #[ApiProperty(genId: false)]
     private ?Crew $crew = null;
+
+    /** Not stored: GET /me/participations sets it for a participation played with a crew. */
+    #[Groups(['participation:read'])]
+    #[ApiProperty(genId: false)]
+    private ?CrewScore $crewScore = null;
 
     /**
      * @var Collection<int, RiddleProgress>
@@ -187,6 +193,18 @@ class Participation
     public function setCrew(?Crew $crew): static
     {
         $this->crew = $crew;
+
+        return $this;
+    }
+
+    public function getCrewScore(): ?CrewScore
+    {
+        return $this->crewScore;
+    }
+
+    public function setCrewScore(?CrewScore $crewScore): static
+    {
+        $this->crewScore = $crewScore;
 
         return $this;
     }

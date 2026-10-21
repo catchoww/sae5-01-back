@@ -15,6 +15,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Participant</th>
+                        <th scope="col">Équipage</th>
                         <th scope="col">Statut</th>
                         <th scope="col">Début</th>
                         <th scope="col">Temps total</th>
@@ -28,6 +29,7 @@
                             <th scope="row">
                                 <a href="{{ path('creator_result_show', {id: hunt.id, participationId: result.participationId}) }}">{{ result.firstName }} {{ result.lastName }}</a>
                             </th>
+                            <td>{{ result.crewName ?? 'Seul' }}</td>
                             <td>{{ ui.status(result.status) }}</td>
                             <td>{{ result.startedAt ? result.startedAt|date('d/m/Y H:i') : 'Pas commencée' }}</td>
                             <td>{{ ui.duration(result.totalTimeSeconds) }}</td>
@@ -38,5 +40,34 @@
                 </tbody>
             </table>
         </div>
+
+        {% if crewScores is not empty %}
+            <h2>Équipages</h2>
+
+            <p class="help-text">Le temps d'un équipage est la moyenne des temps de ses membres qui ont terminé. Il reste provisoire tant qu'un membre joue encore.</p>
+
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Équipage</th>
+                            <th scope="col">Temps moyen</th>
+                            <th scope="col">Membres comptés</th>
+                            <th scope="col">Encore en jeu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for score in crewScores %}
+                            <tr>
+                                <th scope="row">{{ score.crewName }}</th>
+                                <td>{{ ui.duration(score.totalTimeSeconds) }}{{ score.provisional ? ' (provisoire)' : '' }}</td>
+                                <td>{{ score.membersCounted }}</td>
+                                <td>{{ score.membersPlaying }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
     {% endif %}
 {% endblock %}

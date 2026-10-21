@@ -67,13 +67,14 @@ class ParticipationRepository extends ServiceEntityRepository
     {
         $rows = $this->createQueryBuilder('p')
             ->select('p.id', 'p.status', 'p.startedAt', 'p.finishedAt', 'p.totalTimeSeconds')
-            ->addSelect('u.id AS playerId', 'u.firstName', 'u.lastName')
+            ->addSelect('u.id AS playerId', 'u.firstName', 'u.lastName', 'c.id AS crewId', 'c.name AS crewName')
             ->addSelect('COUNT(rp.solvedAt) AS solvedRiddles', 'COALESCE(SUM(rp.penaltySeconds), 0) AS penaltySeconds')
             ->addSelect('CASE WHEN p.status = :finished THEN 0 WHEN p.startedAt IS NULL THEN 2 ELSE 1 END AS HIDDEN progressGroup')
             ->join('p.participant', 'u')
+            ->leftJoin('p.crew', 'c')
             ->leftJoin('p.progress', 'rp')
             ->where('p.treasureHunt = :hunt')
-            ->groupBy('p.id', 'u.id')
+            ->groupBy('p.id', 'u.id', 'c.id')
             ->orderBy('progressGroup')
             ->addOrderBy('p.totalTimeSeconds')
             ->addOrderBy('p.finishedAt')
@@ -94,6 +95,8 @@ class ParticipationRepository extends ServiceEntityRepository
             (int) $row['playerId'],
             $row['firstName'],
             $row['lastName'],
+            null === $row['crewId'] ? null : (int) $row['crewId'],
+            $row['crewName'],
             (int) $row['solvedRiddles'],
             (int) $row['penaltySeconds'],
         ), $rows);
