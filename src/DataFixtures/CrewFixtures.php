@@ -56,10 +56,16 @@ class CrewFixtures extends Fixture implements DependentFixtureInterface
         $this->join($manager, $ecumeurs, $demoPlayer, '-3 days');
 
         $quartDeNuit = $this->crew($manager, 'Quart de Nuit', $this->joinCodeGenerator->generate());
-        $this->member($manager, $quartDeNuit, 'Inès', 'Roux');
-        $this->member($manager, $quartDeNuit, 'Malo', 'Petit');
-        $this->member($manager, $quartDeNuit, 'Noé', 'Lambert');
-        $this->member($manager, $quartDeNuit, 'Sacha', 'Girard');
+        $ines = $this->member($manager, $quartDeNuit, 'Inès', 'Roux');
+        $malo = $this->member($manager, $quartDeNuit, 'Malo', 'Petit');
+        $noe = $this->member($manager, $quartDeNuit, 'Noé', 'Lambert');
+        $sacha = $this->member($manager, $quartDeNuit, 'Sacha', 'Girard');
+        $jade = UserFactory::createOne(['firstName' => 'Jade', 'lastName' => 'Fontaine']);
+        $this->play($manager, $ines, $quartDeNuit, '-6 days 20:00', [280, 350, 230, 400], ParticipationStatus::Finished);
+        $this->play($manager, $malo, $quartDeNuit, '-6 days 20:10', [350, 500, 310, 520], ParticipationStatus::Finished, [0 => 1, 2 => 1]);
+        $this->play($manager, $jade, $quartDeNuit, '-6 days 21:00', [260, 330, 250, 390], ParticipationStatus::Finished);
+        $this->play($manager, $noe, $quartDeNuit, '-40 minutes', [600, 540], ParticipationStatus::InProgress);
+        $this->play($manager, $sacha, $quartDeNuit, '-5 days 19:00', [700], ParticipationStatus::Abandoned);
 
         $vigies = $this->crew($manager, 'Les Vigies', $this->joinCodeGenerator->generate());
         $this->join($manager, $vigies, $demoPlayer, '-2 days');
