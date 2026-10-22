@@ -2,66 +2,54 @@
 
 SAÉ 5.01 project, BUT Informatique, IUT de Reims.
 
-This repository contains the treasure hunt designers' application, as well as the Web API that
-
-powers the participants' interface. This interface is located in the
-
+This repository holds the designers' back office and the Web API used by the players' interface.
+The players' interface lives in the
 [`sae5-01-front`](https://github.com/catchoww/sae5-01-front) repository.
 
 ## Team
 
-| First Name LAST NAME      | Login    |
-| ------------------------- | -------- |
-| Ethan SERVILLE            | - |
-| Yannyck DJO-DJOLO AYESSA  | - |
-| Bastien DEHETRE-CORDIER   | - |
-| Nathan GROSS              | - |
-| Timoti GOMES DOS SANTOS   | - |
+| First Name LAST NAME     | Login    |
+| ------------------------ | -------- |
+| Ethan SERVILLE           | - |
+| Yannyck DJO-DJOLO AYESSA | - |
+| Bastien DEHETRE-CORDIER  | - |
+| Nathan GROSS             | - |
+| Timoti GOMES DOS SANTOS  | - |
 
 ## What the Application Does
 
-A treasure hunt is a sequence of riddles to be solved in order. Each riddle leads
+A treasure hunt is a sequence of riddles solved in order. Each riddle leads to a place (a building,
+a room, a monument) described by a text or a photo, sometimes geolocated. The answer depends on the
+riddle: a free text, a multiple choice, a QR code to scan, or getting close to a GPS point.
 
-to a specific location, building, room, or monument, described by text or shown in
+Players join a hunt alone or with one of their crews. Each player keeps their own clock: a crew
+member never waits for the others. A player only ever sees the riddle they are on. A right answer
+records the time spent on the riddle, a wrong one adds a time penalty. A hunt is played once, and
+abandoning it is final.
 
-a photo, sometimes geolocated. The question format changes depending on the riddle: a free-form answer
+Each hunt has a leaderboard with the players and the crews together. A crew's time is the average
+total time of its members who finished.
 
-to enter, a multiple-choice question, a QR code to scan, or simply moving close to a GPS point.
-
-On the participant side, users register for a treasure hunt and complete it alone. They never see more than the current riddle.
-
-When the answer is correct, the solving time is recorded and the next riddle
-
-is unlocked. An incorrect answer results in a time penalty.
-
-On the designer side, users create and manage treasure hunts, riddles, and accounts, and view
-
-participant results. Designers work in teams. A team has no access
-
-to other teams' treasure hunts, and its members cannot register for the ones they have
-
-designed themselves.
+Designers work in teams. They manage their team's hunts and follow the results of the players.
+A team never sees another team's hunts, and its members cannot play the hunts they designed.
 
 ## Technical Stack
 
-|                   |                          |
-| ----------------- | ------------------------ |
-| Language           | PHP 8.4                  |
-| Framework          | Symfony                  |
-| API                | API Platform             |
-| Authentication     | JWT                      |
-| Database            | PostgreSQL               |
-| Containers          | Docker and Docker Compose |
+|                |                                               |
+| -------------- | --------------------------------------------- |
+| Language       | PHP 8.4                                       |
+| Framework      | Symfony 8.1                                   |
+| API            | API Platform, JSON-LD                         |
+| Authentication | JWT for the API, session for the back office  |
+| Database       | PostgreSQL 16                                 |
+| Back office    | Twig and AssetMapper                          |
+| Tests          | Codeception                                   |
+| Quality        | PHP CS Fixer, PHPStan, Twig CS Fixer, GrumPHP |
+| Containers     | Docker and Docker Compose                     |
 
-## Prerequisites
+## Installation with Docker
 
-Docker, Docker Compose, and Git are sufficient to run the application.
-
-Working outside containers remains possible. In that case, PHP 8.4 with the `pdo_pgsql`
-
-extension enabled is required, along with Composer.
-
-## Installation
+Docker, Docker Compose and Git are enough.
 
 ```bash
 git clone https://github.com/catchoww/sae5-01-back.git
@@ -69,28 +57,27 @@ cd sae5-01-back
 docker compose up -d --build
 ```
 
-The stack has two services: `php` (PHP 8.4 and Apache, image built from `docker/php/Dockerfile`)
-and `database` (PostgreSQL 16). On every start, the `php` container:
+The stack has two services: `php` (PHP 8.4 and Apache, built from `docker/php/Dockerfile`) and
+`database` (PostgreSQL 16). On every start, the `php` container:
 
 1. runs `composer install` if `vendor/` is missing or older than `composer.lock`;
-2. runs the migrations, and loads the test dataset when the database was empty;
-3. generates the JWT keys if `config/jwt/` does not contain them yet.
+2. runs the migrations, and loads the demo dataset when the database is empty;
+3. generates the JWT keys if `config/jwt/` does not hold them yet.
 
-The first start takes a few minutes (dependencies download). Follow it with
-`docker compose logs -f php`: the application is ready when Apache logs `resuming normal operations`.
+The first start takes a few minutes. Follow it with `docker compose logs -f php`: the application
+is ready when Apache logs `resuming normal operations`.
 
-| URL                                  | Page                          |
-| ------------------------------------ | ----------------------------- |
-| http://localhost:8000/api/docs       | API documentation             |
-| http://localhost:8000/creator/login  | Designers' back office        |
+| URL                                 | Page                   |
+| ----------------------------------- | ---------------------- |
+| http://localhost:8000/api/docs      | API documentation      |
+| http://localhost:8000/creator/login | Designers' back office |
 
-PostgreSQL is also published on the host for a database client. When a port is already taken
-(a local PostgreSQL, another project), change it with these variables:
+When a port is already taken (a local PostgreSQL, another project), change it with these variables:
 
-| Variable        | Default | Port                    |
-| --------------- | ------- | ----------------------- |
-| `HTTP_PORT`     | `8000`  | application             |
-| `POSTGRES_PORT` | `5432`  | PostgreSQL on the host  |
+| Variable        | Default | Port                   |
+| --------------- | ------- | ---------------------- |
+| `HTTP_PORT`     | `8000`  | application            |
+| `POSTGRES_PORT` | `5432`  | PostgreSQL on the host |
 
 ```bash
 POSTGRES_PORT=5433 docker compose up -d             # Bash
@@ -111,39 +98,103 @@ docker compose exec php composer test
 bind mount, Symfony takes several seconds per request. `docker compose down -v` deletes these
 volumes and the database; the next start reinstalls everything.
 
-Without PHP on the host, the GrumPHP Git hooks cannot run. Make them call the container
-(to redo after each `composer install` that rewrites them):
+Without PHP on the host, the GrumPHP Git hooks cannot run. Make them call the container (to redo
+after each `composer install` that rewrites them):
 
 ```bash
 sed -i "s#exec 'vendor/bin/grumphp'#exec docker compose exec -T php 'vendor/bin/grumphp'#" .git/hooks/pre-commit .git/hooks/commit-msg
 ```
 
-## API Authentication
+## Installation without Docker
 
-The API is secured using JSON Web Tokens (JWT). To access protected endpoints, you must authenticate first:
+PHP 8.4 with `pdo_pgsql`, Composer and a PostgreSQL 16 server are needed. Point `DATABASE_URL` to
+your server in a `.env.local` file, then:
 
-1. Send a `POST` request to `/api/login` with your credentials in the JSON body:
-```json
-{
-  "email": "user@example.com",
-  "password": "your_password"
-}
-
+```bash
+composer install
+composer db                      # database, migrations, demo dataset and JWT keys
+symfony serve                    # or: php -S localhost:8000 -t public
 ```
 
+The API accepts requests from `localhost` and `127.0.0.1` on any port (`CORS_ALLOW_ORIGIN` in
+`.env`), which covers the Vite server of the front.
 
-2. The server will return a JSON response containing your `token`.
-3. Include this token in the `Authorization` header of all your subsequent requests using the Bearer schema: `Bearer <your_token>`.
+## API
 
-## Test Dataset and Demo Accounts
+Every route needs a JWT, except sign-up, sign-in and the documentation. Get a token from
+`POST /api/login`:
+
+```json
+{
+    "email": "joueur@test.com",
+    "password": "azerty"
+}
+```
+
+The answer holds a `token`. Send it in the `Authorization: Bearer <token>` header of the next
+requests. The full description of each route is on `/api/docs`.
+
+| Method   | Route                                     | What it does                                                              |
+| -------- | ----------------------------------------- | ------------------------------------------------------------------------- |
+| `POST`   | `/api/register`                           | creates a player account (`firstName`, `lastName`, `email`, `password`)   |
+| `POST`   | `/api/login`                              | returns a JWT                                                             |
+| `GET`    | `/api/me`                                 | the signed-in player's profile and number of finished hunts (`sealCount`) |
+| `PATCH`  | `/api/me`                                 | renames the player, with `Content-Type: application/merge-patch+json`     |
+| `GET`    | `/api/treasure_hunts`                     | the published hunts the player can join, with their stats                 |
+| `GET`    | `/api/treasure_hunts/{id}`                | one of these hunts                                                        |
+| `POST`   | `/api/treasure_hunts/{id}/participations` | joins a hunt, alone or with a crew (`{"crewId": 12}`)                     |
+| `GET`    | `/api/me/participations`                  | the player's participations, with their crew and the crew's score         |
+| `GET`    | `/api/participations/{id}`                | a participation and its running riddle, without the answers               |
+| `POST`   | `/api/participations/{id}/abandon`        | abandons a participation, for good                                        |
+| `GET`    | `/api/treasure_hunts/{id}/leaderboard`    | the leaderboard of a hunt the player joined                               |
+| `POST`   | `/api/crews`                              | creates a crew, whose first member is the player                          |
+| `POST`   | `/api/crews/join`                         | joins a crew with its 8-character code                                    |
+| `GET`    | `/api/me/crews`                           | the player's crews                                                        |
+| `GET`    | `/api/crews/{id}`                         | a crew of the player, with its members and the hunts played with it       |
+| `DELETE` | `/api/crews/{id}/members/me`              | leaves a crew; the crew stays, even empty                                 |
+
+Rules worth knowing before calling the API:
+
+- Drafts, archived hunts and the hunts of the player's own design teams are not listed and answer 404.
+  Joining a hunt of one's own team answers 403, joining twice 409.
+- A participation never sends the answers: no accepted answer, no right choice, no QR code token and
+  no arrival point. The riddles not unlocked yet never leave the server.
+- Players never see each other's email or full last name: other players appear with their first name
+  and the initial of their last name.
+- The leaderboard holds every finished participation and every crew with at least one member who
+  finished, ranked by time, ties to the first arrived. It shows the top 10, then the player's own
+  lines further down, flagged with `mine`. A crew score is `provisional` while a member is still playing.
+- Leaving a crew keeps the crew of the participations played with it, so the crew's scores do not change.
+
+A JWT keeps the roles it had when it was issued: a player who just created their first team gets
+`ROLE_CREATOR` in their token at the next sign-in only.
+
+## Designers' Back Office
+
+The back office lives under `/creator`, with a session sign-in on `/creator/login` and a sign-out
+link in the menu. It needs `ROLE_CREATOR`, which a user gets as soon as they belong to a team. The
+role is computed from the team memberships and never stored: creating a first team opens the back
+office at once, leaving the last one closes it. Without a team, a user only reaches team creation.
+
+| Page                                            | What it shows                                                                       |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `/creator/teams`                                | the user's teams; a member who does not lead a team can leave it                    |
+| `/creator/teams/new`                            | creates a team led by the user                                                      |
+| `/creator/hunts/{id}/results`                   | every participation of a hunt, its crew, time and penalties, then the crews' scores |
+| `/creator/hunts/{id}/results/{participationId}` | the time, attempts and penalty of each riddle for one participation                 |
+
+Only the members of the hunt's team see its results. The hunts list (`/creator/hunts`) and the
+profile page (`/creator/profile`) are still empty pages: the results are reached by their URL.
+
+## Demo Dataset
 
 Loaded by `composer db`, and on the first start of the containers.
 
-| Email                | Password   | Role                                                          |
-| -------------------- | ---------- | ------------------------------------------------------------- |
-| `createur1@test.com` | `password` | leader of a team, one published hunt and one draft            |
-| `createur2@test.com` | `password` | leader of a team, one published hunt                          |
-| `joueur@test.com`    | `azerty`   | player without a team, one hunt in progress and one finished  |
+| Email                | Password   | Account                                                      |
+| -------------------- | ---------- | ------------------------------------------------------------ |
+| `createur1@test.com` | `password` | leader of a team, one published hunt and one draft           |
+| `createur2@test.com` | `password` | leader of a team, one published hunt                         |
+| `joueur@test.com`    | `azerty`   | player without a team, one hunt in progress and one finished |
 
 Each published hunt has one riddle of each type: free text, multiple choice, QR code and position.
 
@@ -154,112 +205,54 @@ The first published hunt is also played by two crews and a solo player:
 
 `joueur@test.com` also belongs to « Les Vigies », a crew that has not played yet.
 
-## Tests
+## Tests and Code Quality
 
-Tests use [Codeception](https://codeception.com/), with three suites:
-- `Unit`: pure unit tests
-- `Functional`: back office (through the Symfony kernel)
-- `Api`: API Platform endpoints
+Codeception runs three suites on their own database (`app_test`, see `.env.test`), so the
+development data is never touched:
 
-A dedicated database (`app_test`, see `.env.test`) is used so that development data
-is never touched.
-
-### Running the tests
-
-With Docker, prefix each command with `docker compose exec php`.
+- `Unit`: pure unit tests, such as the time rules of a participation
+- `Functional`: the back office, through the Symfony kernel
+- `Api`: the API Platform routes
 
 ```bash
-composer db        # sets up the dev database + generates the JWT keys
-composer test      # lint, static analysis, then rebuilds the test database and runs Codeception
+composer test      # checks the code, rebuilds the test database, then runs Codeception
+composer fix       # fixes the PHP and Twig code style
 ```
 
-To run a single suite:
+`composer test` changes no file. It runs, in order:
 
-```bash
-vendor/bin/codecept run Api
-vendor/bin/codecept run Functional
-vendor/bin/codecept run Unit
-```
+| Script             | Tool                                       |
+| ------------------ | ------------------------------------------ |
+| `test:phpcs`       | PHP CS Fixer in dry-run mode (`@Symfony`)  |
+| `test:phpstan`     | PHPStan, level 6                           |
+| `test:yaml`        | YAML lint of `config/`                     |
+| `test:twigcs`      | Twig CS Fixer on the templates             |
+| `db-test`          | rebuilds the test database and its dataset |
+| `test:codeception` | the three Codeception suites               |
 
-## Features
+To run one suite: `vendor/bin/codecept run Api` (or `Functional`, `Unit`).
 
-> To be completed as deliveries progress, describing what the application actually allows users to do.
+GrumPHP runs the same checks on the staged files at every commit and refuses commit messages that
+do not follow Conventional Commits. If a commit is refused, run `composer fix`, then `composer test`,
+and commit again.
+
+GitLab CI runs `composer test` on every push, against a PostgreSQL 16 service.
 
 ## Contributing
 
-The `main` branch is protected; nobody commits directly to it. We work on a branch,
-open a merge request, a teammate reviews it, and then it is merged.
+The `main` branch is protected; nobody commits directly to it. We work on a branch, open a merge
+request, a teammate reviews it, and then it is merged.
 
 Branch names use the commit type as a prefix: `feat/riddle-entity`, `fix/login-redirect`,
 `docs/readme`, `chore/docker-compose`. Commit messages follow the
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification and are written in
-English.
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification and are
+written in English.
 
-A commit should contain only one change. One installed bundle, one configuration modified, one entity,
-one set of fixtures, one set of tests, one controller with its view, or one feature. Not
-two.
+A commit holds one change: one installed bundle, one configuration, one entity, one set of
+fixtures, one set of tests, one controller with its view, or one feature. Not two.
 
-For reviews, require at least one approval, no self-approval, and change
-reviewers from one merge request to the next. Rebase your branch onto `main` before requesting a merge;
-this avoids conflicts at merge time.
+A merge request needs at least one approval, never from its author, and the reviewer changes from
+one merge request to the next. Rebase your branch onto `main` before asking for the merge.
 
-All code must be written in English: classes, methods, properties, variables, routes, entities,
-tests, Docker images, and volumes. Only user interfaces are written in French.
-
-## Designers' Back Office
-
-The designers' application lives under `/creator` and uses a session sign-in at `/creator/login`.
-After signing in, a designer lands on their treasure hunts, or on team creation if they do not
-belong to a team yet. `/creator/logout` signs them out.
-
-The creator area requires `ROLE_CREATOR`, which a user gets as soon as they belong to a team. The
-role is computed from team membership and never stored in the `roles` column. Creating a team opens
-the area at once and leaving the last team closes it. Without a team, a user can only reach team
-and hunt creation.
-
-| Email                | Password   | Team          | Lands on             |
-| -------------------- | ---------- | ------------- | -------------------- |
-| `createur1@test.com` | `password` | leader of one | `/creator/hunts`     |
-| `createur2@test.com` | `password` | leader of one | `/creator/hunts`     |
-| `joueur@test.com`    | `azerty`   | none          | `/creator/teams/new` |
-
-The API is not affected: it stays stateless and only accepts the JWT.
-
-JWT limitation: a JWT keeps the roles it had when it was issued, so `ROLE_CREATOR` only reaches
-a token at the next sign-in (`POST /api/login`).
-
-### Checking and fixing your code
-
-Two Composer scripts cover the quality tools. Run them before opening a merge request.
-
-```bash
-composer test
-```
-
-Checks the code without modifying any file. It runs, in order:
-
-- `test:phpcs`: PHP CS Fixer in dry-run mode (`@Symfony` rules)
-- `test:phpstan`: PHPStan static analysis (level 6)
-- `test:yaml`: YAML lint of the `config/` directory
-- `test:twigcs`: Twig CS Fixer lint of the templates
-
-```bash
-composer fix
-```
-
-Automatically fixes what can be fixed: PHP code style (`fix:phpcs`) and Twig templates
-(`fix:twigcs`). PHPStan errors cannot be fixed automatically and must be corrected by hand.
-Review the changes with `git diff` before committing.
-
-GrumPHP runs the same checks on the staged files at every commit and rejects commit
-messages that do not follow Conventional Commits. If a commit is refused, run
-`composer fix`, then `composer test`, and commit again.
-
-### Participations
-
-`GET /api/participations/{id}` returns one of the signed-in player's participations: `status`,
-`startedAt`, `currentRiddleNumber`, `totalRiddles`, `elapsedSeconds`, `penaltySeconds` and
-`currentRiddle`, the running riddle or `null`. Its `progress` holds `unlockedAt`, `attemptCount`
-and the penalties already added on it. The answers (`acceptedAnswers`, `correctChoiceIds`,
-`expectedToken`, the arrival point of a geo riddle) and the riddles not unlocked yet never leave
-the server. Another player gets a 403.
+All code is written in English: classes, methods, properties, variables, routes, entities, tests,
+Docker images and volumes. Only what the users read is in French.
