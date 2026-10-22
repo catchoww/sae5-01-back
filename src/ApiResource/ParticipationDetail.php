@@ -7,9 +7,11 @@ namespace App\ApiResource;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Post;
 use App\ApiResource\Riddle\RiddleView;
 use App\Enum\ParticipationStatus;
 use App\State\ParticipationDetailProvider;
+use App\State\StartNextRiddleProcessor;
 
 /**
  * One participation of the signed-in player, with the riddle they are on. Riddles that are
@@ -21,6 +23,15 @@ use App\State\ParticipationDetailProvider;
         new Get(
             uriTemplate: '/participations/{id}',
             description: 'Returns one of the signed-in player\'s participations and its running riddle, without the answers.',
+        ),
+        new Post(
+            uriTemplate: '/participations/{id}/next-riddle',
+            requirements: ['id' => '\d+'],
+            status: 200,
+            description: 'Opens the next riddle of the signed-in player\'s participation and starts its clock.',
+            input: false,
+            read: false,
+            processor: StartNextRiddleProcessor::class,
         ),
     ],
     // API Platform drops null values by default: the front expects them.
