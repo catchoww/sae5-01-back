@@ -4,7 +4,12 @@ namespace App\DataFixtures;
 
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
+use App\Entity\Participation;
+use App\Entity\Riddle;
+use App\Entity\RiddleProgress;
+use App\Entity\TreasureHunt;
 use App\Entity\User;
+use App\Enum\ParticipationStatus;
 use App\Factory\UserFactory;
 use App\Service\JoinCodeGenerator;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -12,11 +17,20 @@ use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
 /**
- * The demo crews and their members. « Les Vigies » is a crew that has not played yet.
+ * The demo crews on the first published hunt, for the leaderboard and the results page.
+ * Each riddle takes a given number of seconds; the time limits and the penalties go through
+ * Participation::elapsedSeconds(), as in the game.
  */
 class CrewFixtures extends Fixture implements DependentFixtureInterface
 {
     public const string ECUMEURS_JOIN_CODE = 'ECUMEURS';
+
+    private const int PAUSE_BETWEEN_RIDDLES = 120;
+
+    private TreasureHunt $hunt;
+
+    /** @var list<Riddle> in hunt order */
+    private array $riddles;
 
     public function __construct(
         private readonly JoinCodeGenerator $joinCodeGenerator,
@@ -30,11 +44,15 @@ class CrewFixtures extends Fixture implements DependentFixtureInterface
 
     public function load(ObjectManager $manager): void
     {
+        $this->hunt = $this->getReference(AppFixtures::CREW_HUNT, TreasureHunt::class);
+        $this->riddles = $manager->getRepository(Riddle::class)->findBy(['treasureHunt' => $this->hunt], ['orderInHunt' => 'ASC']);
         $demoPlayer = $this->getReference(AppFixtures::DEMO_PLAYER, User::class);
 
         $ecumeurs = $this->crew($manager, 'Les Écumeurs', self::ECUMEURS_JOIN_CODE);
-        $this->member($manager, $ecumeurs, 'Lina', 'Moreau');
-        $this->member($manager, $ecumeurs, 'Tom', 'Garnier');
+        $lina = $this->member($manager, $ecumeurs, 'Lina', 'Moreau');
+        $tom = $this->member($manager, $ecumeurs, 'Tom', 'Garnier');
+        $this->play($manager, $lina, $ecumeurs, '-9 days 14:00', [240, 310, 190, 365], ParticipationStatus::Finished);
+        $this->play($manager, $tom, $ecumeurs, '-9 days 14:05', [300, 420, 260, 480], ParticipationStatus::Finished, [1 => 2]);
         $this->join($manager, $ecumeurs, $demoPlayer, '-3 days');
 
         $quartDeNuit = $this->crew($manager, 'Quart de Nuit', $this->joinCodeGenerator->generate());
@@ -76,5 +94,49 @@ class CrewFixtures extends Fixture implements DependentFixtureInterface
         $membership->setMember($member);
         $membership->setJoinedAt(new \DateTimeImmutable($joinedAt));
         $manager->persist($membership);
+    }
+
+    /**
+     * Plays the riddles in hunt order, one per solving time: once the times run out, the next riddle
+     * stays unlocked and unsolved. A finished participation therefore needs one time per riddle.
+     *
+     * @param list<int>       $solvingSeconds
+     * @param array<int, int> $wrongAnswers   by riddle index, each one costs the riddle's penalty
+     */
+    private function play(ObjectManager $manager, User $player, ?Crew $crew, string $startedAt, array $solvingSeconds, ParticipationStatus $status, array $wrongAnswers = []): void
+    {
+        $participation = new Participation();
+        $participation->setParticipant($player);
+        $participation->setTreasureHunt($this->hunt);
+        $participation->setCrew($crew);
+        $participation->setStatus($status);
+        $participation->setStartedAt(new \DateTimeImmutable($startedAt));
+        $manager->persist($participation);
+
+        $unlockedAt = $participation->getStartedAt();
+        $solvedAt = null;
+        foreach ($this->riddles as $index => $riddle) {
+            $progress = new RiddleProgress();
+            $progress->setRiddle($riddle);
+            $progress->setUnlockedAt($unlockedAt);
+            $participation->addProgress($progress);
+            $manager->persist($progress);
+
+            if (!isset($solvingSeconds[$index])) {
+                break;
+            }
+
+            $wrong = $wrongAnswers[$index] ?? 0;
+            $solvedAt = $unlockedAt->modify(\sprintf('+%d seconds', $solvingSeconds[$index]));
+            $progress->setSolvedAt($solvedAt);
+            $progress->setAttemptCount($wrong + 1);
+            $progress->setPenaltySeconds($wrong * (int) $riddle->getPenaltySeconds());
+            $unlockedAt = $solvedAt->modify(\sprintf('+%d seconds', self::PAUSE_BETWEEN_RIDDLES));
+        }
+
+        if (ParticipationStatus::Finished === $status) {
+            $participation->setFinishedAt($solvedAt);
+            $participation->setTotalTimeSeconds($participation->elapsedSeconds($solvedAt));
+        }
     }
 }
