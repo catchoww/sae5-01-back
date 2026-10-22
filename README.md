@@ -147,6 +147,13 @@ Loaded by `composer db`, and on the first start of the containers.
 
 Each published hunt has one riddle of each type: free text, multiple choice, QR code and position.
 
+The first published hunt is also played by two crews and a solo player:
+
+- « Les Écumeurs », join code `ECUMEURS`: 2 members, both finished. `joueur@test.com` joined it after their run.
+- « Quart de Nuit »: 3 members finished (one has left the crew since), 1 still playing, so its score is provisional, and 1 who abandoned.
+
+`joueur@test.com` also belongs to « Les Vigies », a crew that has not played yet.
+
 ## Tests
 
 Tests use [Codeception](https://codeception.com/), with three suites:
