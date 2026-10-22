@@ -17,7 +17,7 @@ use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
 /**
- * The demo crews on the first published hunt, for the leaderboard and the results page.
+ * Two crews and a solo player on the first published hunt, for the leaderboard and the results page.
  * Each riddle takes a given number of seconds; the time limits and the penalties go through
  * Participation::elapsedSeconds(), as in the game.
  */
@@ -66,6 +66,9 @@ class CrewFixtures extends Fixture implements DependentFixtureInterface
         $this->play($manager, $jade, $quartDeNuit, '-6 days 21:00', [260, 330, 250, 390], ParticipationStatus::Finished);
         $this->play($manager, $noe, $quartDeNuit, '-40 minutes', [600, 540], ParticipationStatus::InProgress);
         $this->play($manager, $sacha, $quartDeNuit, '-5 days 19:00', [700], ParticipationStatus::Abandoned);
+
+        $soloPlayer = UserFactory::createOne(['firstName' => 'Yanis', 'lastName' => 'Bertrand']);
+        $this->play($manager, $soloPlayer, null, '-4 days 11:00', [270, 380, 220, 410], ParticipationStatus::Finished);
 
         $vigies = $this->crew($manager, 'Les Vigies', $this->joinCodeGenerator->generate());
         $this->join($manager, $vigies, $demoPlayer, '-2 days');
