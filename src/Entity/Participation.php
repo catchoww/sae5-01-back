@@ -284,6 +284,31 @@ class Participation
     }
 
     /**
+     * The riddle to start next: the lowest orderInHunt among the riddles not unlocked yet,
+     * or null once they all are. The hunt's riddles are only sorted when Doctrine loads them,
+     * so the order is compared here rather than trusted.
+     */
+    public function nextRiddle(): ?Riddle
+    {
+        $unlocked = [];
+        foreach ($this->progress as $riddleProgress) {
+            $unlocked[] = $riddleProgress->getRiddle();
+        }
+
+        $next = null;
+        foreach ($this->treasureHunt->getRiddles() as $riddle) {
+            if (in_array($riddle, $unlocked, true)) {
+                continue;
+            }
+            if (null === $next || $riddle->getOrderInHunt() < $next->getOrderInHunt()) {
+                $next = $riddle;
+            }
+        }
+
+        return $next;
+    }
+
+    /**
      * Counted time of the participation, in seconds: the time of each riddle (capped at its
      * limit) plus their penalties. The time between two riddles is never counted, since it
      * falls between a solve and the next unlock. Once the hunt is finished, the stored total wins.
