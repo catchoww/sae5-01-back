@@ -19,6 +19,9 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
 {
+    public const string DEMO_PLAYER = 'demo-player';
+    public const string CREW_HUNT = 'crew-hunt';
+
     public function __construct(
         private UserPasswordHasherInterface $passwordHasher,
     ) {
@@ -32,6 +35,7 @@ class AppFixtures extends Fixture
         $participant->setLastName('Test');
         $participant->setPassword($this->passwordHasher->hashPassword($participant, 'azerty'));
         $manager->persist($participant);
+        $this->addReference(self::DEMO_PLAYER, $participant);
 
         $designer1 = UserFactory::createOne(['email' => 'createur1@test.com']);
         $team1 = TeamFactory::createOne(['leader' => $designer1]);
@@ -44,6 +48,7 @@ class AppFixtures extends Fixture
             'team' => $team1,
             'status' => TreasureHuntStatus::Published,
         ]);
+        $this->addReference(self::CREW_HUNT, $publishedHunt1);
 
         $publishedHunt2 = TreasureHuntFactory::createOne([
             'creator' => $designer2,
