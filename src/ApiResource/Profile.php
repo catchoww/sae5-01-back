@@ -26,6 +26,9 @@ use Symfony\Component\Validator\Constraints as Assert;
             uriTemplate: '/me',
             description: 'Renames the signed-in player.',
             denormalizationContext: ['groups' => ['profile:write']],
+            // /me has no URI variable, and API Platform only reads without one on GET: the merge
+            // patch would then start from an empty Profile and lose the name that is not sent.
+            read: true,
             provider: ProfileProvider::class,
             processor: ProfileProcessor::class,
         ),
