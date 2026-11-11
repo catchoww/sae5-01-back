@@ -186,6 +186,10 @@ office at once, leaving the last one closes it. Without a team, a user only reac
 Only the members of the hunt's team see its results. The hunts list (`/creator/hunts`) and the
 profile page (`/creator/profile`) are still empty pages: the results are reached by their URL.
 
+A visitor creates a designer account at `/creator/register` (first name, last name, email,
+password and its confirmation, same rules as `POST /api/register`). They are signed in at once
+and sent to the creation of their first team.
+
 ## Demo Dataset
 
 Loaded by `composer db`, and on the first start of the containers.
