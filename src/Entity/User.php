@@ -6,11 +6,14 @@ use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
+#[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cette adresse.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -19,6 +22,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private int $id;
 
     #[ORM\Column(length: 180, unique: true)]
+    #[Assert\NotBlank(message: 'Indique ton adresse universitaire.', normalizer: 'trim')]
+    #[Assert\Email(message: 'Cette adresse ne ressemble pas à une adresse mail.')]
+    #[Assert\Length(max: 180)]
     private string $email;
 
     /**
@@ -31,9 +37,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private string $password;
 
     #[ORM\Column(length: 80)]
+    #[Assert\NotBlank(message: 'Indique ton prénom.', normalizer: 'trim')]
+    #[Assert\Length(max: 80)]
     private string $firstName;
 
     #[ORM\Column(length: 80)]
+    #[Assert\NotBlank(message: 'Indique ton nom.', normalizer: 'trim')]
+    #[Assert\Length(max: 80)]
     private string $lastName;
 
     /**
