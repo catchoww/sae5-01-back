@@ -1,0 +1,14 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Ajouter un membre · {{ team.name }} · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <p><a href="{{ path('creator_team_show', {id: team.id}) }}">{{ team.name }}</a></p>
+
+    <h1>Ajouter un membre</h1>
+
+    {{ form_start(form) }}
+        {{ form_row(form.email) }}
+        <button type="submit">Ajouter à l'équipe</button>
+    {{ form_end(form) }}
+{% endblock %}
