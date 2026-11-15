@@ -76,8 +76,8 @@ final class CreatorAccessCest
         $I->flushToDatabase();
 
         $I->amLoggedInAs($player);
-        $I->amOnPage('/creator/teams');
-        $I->click('Quitter');
+        $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
+        $I->click("Quitter l'équipe");
 
         $I->amOnPage('/creator/hunts');
         $I->seeResponseCodeIs(HttpCode::FORBIDDEN);
