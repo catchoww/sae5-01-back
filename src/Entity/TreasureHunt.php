@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TreasureHuntRepository::class)]
 class TreasureHunt
@@ -21,10 +22,13 @@ class TreasureHunt
 
     #[ORM\Column(length: 150)]
     #[Groups(['participation:read'])]
+    #[Assert\NotBlank(message: 'Donne un nom à ta chasse.', normalizer: 'trim')]
+    #[Assert\Length(max: 150, maxMessage: 'Le nom fait au plus {{ limit }} caractères.')]
     private string $name;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Groups(['participation:read'])]
+    #[Assert\NotBlank(message: 'Décris ta chasse en quelques mots.', normalizer: 'trim')]
     private string $description;
 
     #[ORM\Column(length: 50, enumType: TreasureHuntStatus::class)]
@@ -37,6 +41,7 @@ class TreasureHunt
 
     #[ORM\ManyToOne(inversedBy: 'treasureHunts')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Choisis une équipe.')]
     private Team $team;
 
     #[ORM\ManyToOne(inversedBy: 'createdHunts')]
