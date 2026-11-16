@@ -5,6 +5,7 @@
 
 {% block content %}
     <h1>Mes chasses</h1>
+    <p><a href="{{ path('creator_hunt_new') }}">Nouvelle chasse</a></p>
 
     {% if rows is empty %}
         <p>Ton équipe n'a pas encore de chasse.</p>

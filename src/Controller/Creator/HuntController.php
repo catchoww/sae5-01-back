@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller\Creator;
 
+use App\Entity\TreasureHunt;
 use App\Entity\User;
+use App\Enum\TreasureHuntStatus;
+use App\Form\TreasureHuntType;
 use App\Repository\TreasureHuntRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -20,5 +25,33 @@ final class HuntController extends AbstractController
         return $this->render('creator/hunt/index.html.twig', [
             'rows' => $treasureHuntRepository->findForMemberWithCounts($user),
         ]);
+    }
+
+    #[Route('/new', name: 'creator_hunt_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
+    {
+        // Since the sign-up sends to team creation, a user without a team only lands here by URL.
+        if ($user->getTeams()->isEmpty()) {
+            $this->addFlash('error', 'Crée d’abord ton équipe : une chasse appartient toujours à une équipe.');
+
+            return $this->redirectToRoute('creator_team_new');
+        }
+
+        $hunt = new TreasureHunt()
+            ->setStatus(TreasureHuntStatus::Draft)
+            ->setCreator($user);
+        $form = $this->createForm(TreasureHuntType::class, $hunt, ['user' => $user]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($hunt);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Chasse créée. Ajoute-lui ses énigmes avant de la publier.');
+
+            return $this->redirectToRoute('creator_hunt_index');
+        }
+
+        return $this->render('creator/hunt/new.html.twig', ['form' => $form]);
     }
 }
