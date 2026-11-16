@@ -1,0 +1,77 @@
+{% extends 'creator/base.html.twig' %}
+
+{% set manages = is_granted('TEAM_MANAGE', team) %}
+
+{% block title %}{{ team.name }} · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <p><a href="{{ path('creator_team_index') }}">Mes équipes</a></p>
+
+    <h1>{{ team.name }}</h1>
+
+    <dl class="summary">
+        <div>
+            <dt>Chef</dt>
+            <dd>{{ team.leader.firstName }} {{ team.leader.lastName }}</dd>
+        </div>
+        <div>
+            <dt>Chasses</dt>
+            <dd>{{ team.treasureHunts|length }}</dd>
+        </div>
+    </dl>
+
+    <h2>Membres</h2>
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Membre</th>
+                    <th scope="col">Rôle</th>
+                    {% if manages %}
+                        <th scope="col">Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in team.members %}
+                    <tr>
+                        <th scope="row">{{ member.firstName }} {{ member.lastName }}</th>
+                        <td>{{ team.isLeader(member) ? 'Chef' : 'Membre' }}</td>
+                        {% if manages %}
+                            <td>
+                                {% if not team.isLeader(member) %}
+                                    <div class="row-actions">
+                                        <form method="post" action="{{ path('creator_team_member_promote', {id: team.id, userId: member.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('promote-team-member') }}">
+                                            <button type="submit">Confier la direction</button>
+                                        </form>
+                                        <form method="post" action="{{ path('creator_team_member_remove', {id: team.id, userId: member.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('remove-team-member') }}">
+                                            <button type="submit">Retirer</button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if manages %}
+        <p><a href="{{ path('creator_team_member_new', {id: team.id}) }}">Ajouter un membre</a></p>
+        <p><a href="{{ path('creator_team_edit', {id: team.id}) }}">Renommer l'équipe</a></p>
+
+        <form method="post" action="{{ path('creator_team_delete', {id: team.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete-team') }}">
+            <button type="submit">Supprimer l'équipe</button>
+        </form>
+    {% else %}
+        <form method="post" action="{{ path('creator_team_leave', {id: team.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('leave-team') }}">
+            <button type="submit">Quitter l'équipe</button>
+        </form>
+    {% endif %}
+{% endblock %}

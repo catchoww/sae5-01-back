@@ -178,13 +178,20 @@ office at once, leaving the last one closes it. Without a team, a user only reac
 
 | Page                                            | What it shows                                                                       |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `/creator/teams`                                | the user's teams; a member who does not lead a team can leave it                    |
-| `/creator/teams/new`                            | creates a team led by the user                                                      |
 | `/creator/hunts/{id}/results`                   | every participation of a hunt, its crew, time and penalties, then the crews' scores |
 | `/creator/hunts/{id}/results/{participationId}` | the time, attempts and penalty of each riddle for one participation                 |
+| `/creator/teams`                                | the user's teams, with their leader, members and number of hunts                    |
+| `/creator/teams/new`                            | creates a team led by the user                                                      |
+| `/creator/teams/{id}`                           | a team and its members; a member who does not lead it can leave it                  |
+| `/creator/teams/{id}/edit`                      | renames the team, leader only                                                       |
+| `/creator/teams/{id}/members/new`               | adds a member by the email of an existing account, leader only                      |
 
 Only the members of the hunt's team see its results. The hunts list (`/creator/hunts`) and the
 profile page (`/creator/profile`) are still empty pages: the results are reached by their URL.
+
+Only the members of a team see its page. Its leader renames it, adds and removes members, hands
+the leadership to another member and deletes it, as long as it owns no hunt. The leader cannot
+leave the team: they hand it over first, then leave like any other member.
 
 A visitor creates a designer account at `/creator/register` (first name, last name, email,
 password and its confirmation, same rules as `POST /api/register`). They are signed in at once
