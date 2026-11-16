@@ -11,6 +11,7 @@ final class ChoiceRiddleView extends RiddleView
      */
     public function __construct(
         public array $choices,
+        public bool $multipleAnswers,
     ) {
         $this->type = 'choice';
     }
