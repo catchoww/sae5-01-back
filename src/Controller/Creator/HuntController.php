@@ -12,10 +12,12 @@ use App\Repository\TreasureHuntRepository;
 use App\Security\Voter\TreasureHuntVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/creator/hunts')]
@@ -72,5 +74,25 @@ final class HuntController extends AbstractController
         }
 
         return $this->render('creator/hunt/edit.html.twig', ['hunt' => $hunt, 'form' => $form]);
+    }
+
+    #[Route('/{id}/publish', name: 'creator_hunt_publish', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
+    #[IsCsrfTokenValid('publish-hunt')]
+    public function publish(TreasureHunt $hunt, EntityManagerInterface $entityManager, ClockInterface $clock): \Symfony\Component\HttpFoundation\RedirectResponse
+    {
+        if (!$hunt->canBePublished()) {
+            $this->addFlash('error', TreasureHuntStatus::Draft === $hunt->getStatus()
+                ? 'Ajoute au moins une énigme avant de publier cette chasse.'
+                : 'Seul un brouillon peut être publié.');
+
+            return $this->redirectToRoute('creator_hunt_index');
+        }
+
+        $hunt->publish($clock->now());
+        $entityManager->flush();
+        $this->addFlash('success', sprintf('« %s » est publiée : les joueurs peuvent la rejoindre.', $hunt->getName()));
+
+        return $this->redirectToRoute('creator_hunt_index');
     }
 }

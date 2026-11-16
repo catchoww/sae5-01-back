@@ -36,6 +36,13 @@
                         <td class="actions">
                             <a href="{{ path('creator_result_index', {id: hunt.id}) }}" aria-label="Résultats de {{ hunt.name }}">Résultats</a>
                             <a href="{{ path('creator_hunt_edit', {id: hunt.id}) }}" aria-label="Modifier {{ hunt.name }}">Modifier</a>
+
+                            {% if hunt.status.value == 'draft' %}
+                                <form method="post" action="{{ path('creator_hunt_publish', {id: hunt.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('publish-hunt') }}">
+                                    <button type="submit" aria-label="Publier {{ hunt.name }}">Publier</button>
+                                </form>
+                            {% endif %}
                         </td>
                     </tr>
                 {% endfor %}
