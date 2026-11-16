@@ -158,7 +158,8 @@ Rules worth knowing before calling the API:
 - Drafts, archived hunts and the hunts of the player's own design teams are not listed and answer 404.
   Joining a hunt of one's own team answers 403, joining twice 409.
 - A participation never sends the answers: no accepted answer, no right choice, no QR code token and
-  no arrival point. The riddles not unlocked yet never leave the server.
+  no arrival point. The riddles not unlocked yet never leave the server. A choice riddle only says
+  whether several choices are right (`multipleAnswers`), so the player knows to tick boxes.
 - Players never see each other's email or full last name: other players appear with their first name
   and the initial of their last name.
 - The leaderboard holds every finished participation and every crew with at least one member who

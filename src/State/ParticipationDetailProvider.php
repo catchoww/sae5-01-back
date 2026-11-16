@@ -77,11 +77,14 @@ final readonly class ParticipationDetailProvider implements ProviderInterface
 
         $view = match (true) {
             $riddle instanceof FreeTextRiddle => new FreeTextRiddleView($riddle->isCaseSensitive(), $riddle->isAccentSensitive()),
-            $riddle instanceof ChoiceRiddle => new ChoiceRiddleView(array_values(array_map(
-                // Only the id and the label: nothing tells which choice is right.
-                static fn (array $choice): array => ['id' => $choice['id'], 'label' => $choice['label']],
-                $riddle->getChoices(),
-            ))),
+            $riddle instanceof ChoiceRiddle => new ChoiceRiddleView(
+                array_values(array_map(
+                    // Only the id and the label: nothing tells which choice is right.
+                    static fn (array $choice): array => ['id' => $choice['id'], 'label' => $choice['label']],
+                    $riddle->getChoices(),
+                )),
+                $riddle->hasMultipleAnswers(),
+            ),
             $riddle instanceof QrCodeRiddle => new QrCodeRiddleView(),
             $riddle instanceof GeoRiddle => new GeoRiddleView((int) $riddle->getRadiusMeter()),
             default => throw new \LogicException(sprintf('No view for the riddle type %s.', get_debug_type($riddle))),

@@ -45,12 +45,14 @@ final class ParticipationDetailCest
 
     public function aChoiceRiddleHidesItsCorrectChoices(ApiTester $I): void
     {
-        [$view] = $this->playRiddleOfType($I, ChoiceRiddle::class);
+        /** @var ChoiceRiddle $riddle */
+        [$view, $riddle] = $this->playRiddleOfType($I, ChoiceRiddle::class);
         $I->assertSame('choice', $view['type']);
         $I->assertNotEmpty($view['choices']);
         foreach ($view['choices'] as $choice) {
             $I->assertSame(['id', 'label'], array_keys($choice));
         }
+        $I->assertSame($riddle->hasMultipleAnswers(), $view['multipleAnswers']);
     }
 
     public function aQrCodeRiddleHidesItsToken(ApiTester $I): void
