@@ -114,4 +114,30 @@ final class HuntController extends AbstractController
 
         return $this->redirectToRoute('creator_hunt_index');
     }
+
+    #[Route('/{id}/delete', name: 'creator_hunt_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
+    public function delete(Request $request, TreasureHunt $hunt, EntityManagerInterface $entityManager): Response
+    {
+        if (!$hunt->canBeDeleted()) {
+            $this->addFlash('error', 'Des joueurs ont déjà rejoint cette chasse : elle ne peut plus être supprimée.');
+
+            return $this->redirectToRoute('creator_hunt_index');
+        }
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('delete-hunt', $request->getPayload()->getString('_token'))) {
+                throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+            }
+
+            $name = $hunt->getName();
+            $entityManager->remove($hunt);
+            $entityManager->flush();
+            $this->addFlash('success', sprintf('La chasse « %s » est supprimée.', $name));
+
+            return $this->redirectToRoute('creator_hunt_index');
+        }
+
+        return $this->render('creator/hunt/delete.html.twig', ['hunt' => $hunt]);
+    }
 }

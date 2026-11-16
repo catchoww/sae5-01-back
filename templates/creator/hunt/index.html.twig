@@ -48,6 +48,9 @@
                                     <button type="submit" aria-label="Archiver {{ hunt.name }}">Archiver</button>
                                 </form>
                             {% endif %}
+                            {% if row.participantsCount == 0 %}
+                                <a href="{{ path('creator_hunt_delete', {id: hunt.id}) }}" aria-label="Supprimer {{ hunt.name }}">Supprimer</a>
+                            {% endif %}
                         </td>
                     </tr>
                 {% endfor %}
