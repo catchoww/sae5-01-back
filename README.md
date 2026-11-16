@@ -197,6 +197,10 @@ A visitor creates a designer account at `/creator/register` (first name, last na
 password and its confirmation, same rules as `POST /api/register`). They are signed in at once
 and sent to the creation of their first team.
 
+At `/creator/hunts`, a designer sees the hunts of all their teams, with their status, riddles and
+participants. They create a hunt as a draft, edit it, publish it once it has a riddle, archive it
+once published, and delete it after a confirmation as long as nobody joined it. Another team's
+hunt answers 403.
 ## Demo Dataset
 
 Loaded by `composer db`, and on the first start of the containers.

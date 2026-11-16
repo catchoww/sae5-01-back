@@ -1,7 +1,61 @@
 {% extends 'creator/base.html.twig' %}
+{% import 'creator/_macros.html.twig' as ui %}
 
 {% block title %}Mes chasses · Espace concepteurs{% endblock %}
 
 {% block content %}
     <h1>Mes chasses</h1>
+    <p><a href="{{ path('creator_hunt_new') }}">Nouvelle chasse</a></p>
+
+    {% if rows is empty %}
+        <p>Ton équipe n'a pas encore de chasse.</p>
+    {% else %}
+        <div class="table-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Chasse</th>
+                    <th scope="col">Équipe</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Énigmes</th>
+                    <th scope="col">Participants</th>
+                    <th scope="col">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    {% set hunt = row.hunt %}
+                    <tr>
+                        <th scope="row"><a
+                                href="{{ path('creator_hunt_edit', {id: hunt.id}) }}"
+                                >{{ hunt.name }}</a></th>
+                        <td>{{ hunt.team.name }}</td>
+                        <td>{{ ui.hunt_status(hunt.status) }}</td>
+                        <td>{{ row.riddlesCount }}</td>
+                        <td>{{ row.participantsCount }}</td>
+                        <td class="actions">
+                            <a href="{{ path('creator_result_index', {id: hunt.id}) }}" aria-label="Résultats de {{ hunt.name }}">Résultats</a>
+                            <a href="{{ path('creator_hunt_edit', {id: hunt.id}) }}" aria-label="Modifier {{ hunt.name }}">Modifier</a>
+
+                            {% if hunt.status.value == 'draft' %}
+                                <form method="post" action="{{ path('creator_hunt_publish', {id: hunt.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('publish-hunt') }}">
+                                    <button type="submit" aria-label="Publier {{ hunt.name }}">Publier</button>
+                                </form>
+                            {% elseif hunt.status.value == 'published' %}
+                                <form method="post" action="{{ path('creator_hunt_archive', {id: hunt.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('archive-hunt') }}">
+                                    <button type="submit" aria-label="Archiver {{ hunt.name }}">Archiver</button>
+                                </form>
+                            {% endif %}
+                            {% if row.participantsCount == 0 %}
+                                <a href="{{ path('creator_hunt_delete', {id: hunt.id}) }}" aria-label="Supprimer {{ hunt.name }}">Supprimer</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
 {% endblock %}

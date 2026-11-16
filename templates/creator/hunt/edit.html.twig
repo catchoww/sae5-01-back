@@ -1,0 +1,8 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Modifier {{ hunt.name }} · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <h1>Modifier « {{ hunt.name }} »</h1>
+    {{ include('creator/hunt/_form.html.twig', {button_label: 'Enregistrer'}) }}
+{% endblock %}
