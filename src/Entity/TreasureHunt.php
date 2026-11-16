@@ -51,7 +51,7 @@ class TreasureHunt
     /**
      * @var Collection<int, Riddle>
      */
-    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'treasureHunt')]
+    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'treasureHunt', cascade: ['remove'])]
     #[ORM\OrderBy(['orderInHunt' => 'ASC'])]
     private Collection $riddles;
 
@@ -200,5 +200,45 @@ class TreasureHunt
         }
 
         return $this;
+    }
+
+    /**
+     * A draft goes public once it has at least one riddle.
+     */
+    public function canBePublished(): bool
+    {
+        return TreasureHuntStatus::Draft === $this->status && !$this->riddles->isEmpty();
+    }
+
+    public function publish(\DateTimeImmutable $now): void
+    {
+        if (!$this->canBePublished()) {
+            throw new \LogicException('Only a draft with at least one riddle can be published.');
+        }
+
+        $this->status = TreasureHuntStatus::Published;
+        $this->publishedAt = $now;
+    }
+
+    public function canBeArchived(): bool
+    {
+        return TreasureHuntStatus::Published === $this->status;
+    }
+
+    public function archive(): void
+    {
+        if (!$this->canBeArchived()) {
+            throw new \LogicException('Only a published hunt can be archived.');
+        }
+
+        $this->status = TreasureHuntStatus::Archived;
+    }
+
+    /**
+     * The players' times and answers hang on the participations: once joined, a hunt stays.
+     */
+    public function canBeDeleted(): bool
+    {
+        return $this->participations->isEmpty();
     }
 }
