@@ -1,7 +1,42 @@
 {% extends 'creator/base.html.twig' %}
+{% import 'creator/_macros.html.twig' as ui %}
 
 {% block title %}Mes chasses · Espace concepteurs{% endblock %}
 
 {% block content %}
     <h1>Mes chasses</h1>
+
+    {% if rows is empty %}
+        <p>Ton équipe n'a pas encore de chasse.</p>
+    {% else %}
+        <div class="table-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Chasse</th>
+                    <th scope="col">Équipe</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Énigmes</th>
+                    <th scope="col">Participants</th>
+                    <th scope="col">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    {% set hunt = row.hunt %}
+                    <tr>
+                        <th scope="row">{{ hunt.name }}</th>
+                        <td>{{ hunt.team.name }}</td>
+                        <td>{{ ui.hunt_status(hunt.status) }}</td>
+                        <td>{{ row.riddlesCount }}</td>
+                        <td>{{ row.participantsCount }}</td>
+                        <td class="actions">
+                            <a href="{{ path('creator_result_index', {id: hunt.id}) }}" aria-label="Résultats de {{ hunt.name }}">Résultats</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
 {% endblock %}

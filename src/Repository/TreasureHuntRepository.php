@@ -62,4 +62,32 @@ class TreasureHuntRepository extends ServiceEntityRepository
             ->orderBy('h.publishedAt', 'DESC')
             ->addOrderBy('h.id', 'DESC');
     }
+
+    /**
+     * The hunts of the member's teams, with their riddle and participant counts: one query.
+     *
+     * @return array<int, array{hunt: TreasureHunt, riddlesCount: int, participantsCount: int}>
+     */
+    public function findForMemberWithCounts(User $member): array
+    {
+        /** @var array<int, array{0: TreasureHunt, riddlesCount: int|string, participantsCount: int|string}> $rows */
+        $rows = $this->createQueryBuilder('h')
+            ->addSelect('t')
+            ->addSelect('(SELECT COUNT(r.id) FROM App\Entity\Riddle r WHERE r.treasureHunt = h) AS riddlesCount')
+            ->addSelect('(SELECT COUNT(p.id) FROM App\Entity\Participation p WHERE p.treasureHunt = h) AS participantsCount')
+            ->innerJoin('h.team', 't')
+            ->innerJoin('t.members', 'm')
+            ->where('m = :member')
+            ->setParameter('member', $member)
+            ->orderBy('t.name', 'ASC')
+            ->addOrderBy('h.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return array_map(static fn (array $row): array => [
+            'hunt' => $row[0],
+            'riddlesCount' => (int) $row['riddlesCount'],
+            'participantsCount' => (int) $row['participantsCount'],
+        ], $rows);
+    }
 }
