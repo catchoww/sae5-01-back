@@ -75,15 +75,17 @@ final class HuntManagementCest
     public function publishingNeedsARiddle(FunctionalTester $I): void
     {
         $creator = $this->creator($I, 'createur1@test.com');
-        $draft = $this->huntOf($I, $creator, TreasureHuntStatus::Draft);
-        $publishForm = sprintf('form[action="/creator/hunts/%d/publish"]', $draft->getId());
+        $draftId = $this->huntOf($I, $creator, TreasureHuntStatus::Draft)->getId();
+        $publishForm = sprintf('form[action="/creator/hunts/%d/publish"]', $draftId);
         $I->amLoggedInAs($creator);
 
         $I->amOnPage('/creator/hunts');
         $I->submitForm($publishForm, []);
         $I->see('Ajoute au moins une énigme avant de publier cette chasse.');
-        $I->seeInRepository(TreasureHunt::class, ['id' => $draft->getId(), 'status' => TreasureHuntStatus::Draft]);
+        $I->seeInRepository(TreasureHunt::class, ['id' => $draftId, 'status' => TreasureHuntStatus::Draft]);
 
+        /** @var TreasureHunt $draft */
+        $draft = $I->grabEntityFromRepository(TreasureHunt::class, ['id' => $draftId]);
         $riddle = new FreeTextRiddle()
             ->setOrderInHunt(1)
             ->setQuestion('Quelle est la couleur du cheval blanc ?')
@@ -94,8 +96,9 @@ final class HuntManagementCest
 
         $I->amOnPage('/creator/hunts');
         $I->submitForm($publishForm, []);
-        $I->seeInRepository(TreasureHunt::class, ['id' => $draft->getId(), 'status' => TreasureHuntStatus::Published]);
-        $I->assertNotNull($draft->getPublishedAt());
+
+        $I->seeInRepository(TreasureHunt::class, ['id' => $draftId, 'status' => TreasureHuntStatus::Published]);
+        $I->assertNotNull($I->grabFromRepository(TreasureHunt::class, 'publishedAt', ['id' => $draftId]));
     }
 
     public function aPublishedHuntIsArchived(FunctionalTester $I): void
