@@ -13,6 +13,7 @@ use App\Security\Voter\TreasureHuntVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -79,7 +80,7 @@ final class HuntController extends AbstractController
     #[Route('/{id}/publish', name: 'creator_hunt_publish', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
     #[IsCsrfTokenValid('publish-hunt')]
-    public function publish(TreasureHunt $hunt, EntityManagerInterface $entityManager, ClockInterface $clock): \Symfony\Component\HttpFoundation\RedirectResponse
+    public function publish(TreasureHunt $hunt, EntityManagerInterface $entityManager, ClockInterface $clock): RedirectResponse
     {
         if (!$hunt->canBePublished()) {
             $this->addFlash('error', TreasureHuntStatus::Draft === $hunt->getStatus()
@@ -92,6 +93,24 @@ final class HuntController extends AbstractController
         $hunt->publish($clock->now());
         $entityManager->flush();
         $this->addFlash('success', sprintf('« %s » est publiée : les joueurs peuvent la rejoindre.', $hunt->getName()));
+
+        return $this->redirectToRoute('creator_hunt_index');
+    }
+
+    #[Route('/{id}/archive', name: 'creator_hunt_archive', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
+    #[IsCsrfTokenValid('archive-hunt')]
+    public function archive(TreasureHunt $hunt, EntityManagerInterface $entityManager): RedirectResponse
+    {
+        if (!$hunt->canBeArchived()) {
+            $this->addFlash('error', 'Seule une chasse publiée peut être archivée.');
+
+            return $this->redirectToRoute('creator_hunt_index');
+        }
+
+        $hunt->archive();
+        $entityManager->flush();
+        $this->addFlash('success', sprintf('« %s » est archivée : elle n’apparaît plus aux joueurs.', $hunt->getName()));
 
         return $this->redirectToRoute('creator_hunt_index');
     }

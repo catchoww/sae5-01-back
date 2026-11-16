@@ -42,6 +42,11 @@
                                     <input type="hidden" name="_token" value="{{ csrf_token('publish-hunt') }}">
                                     <button type="submit" aria-label="Publier {{ hunt.name }}">Publier</button>
                                 </form>
+                            {% elseif hunt.status.value == 'published' %}
+                                <form method="post" action="{{ path('creator_hunt_archive', {id: hunt.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('archive-hunt') }}">
+                                    <button type="submit" aria-label="Archiver {{ hunt.name }}">Archiver</button>
+                                </form>
                             {% endif %}
                         </td>
                     </tr>
