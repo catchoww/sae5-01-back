@@ -9,12 +9,14 @@ use App\Entity\User;
 use App\Enum\TreasureHuntStatus;
 use App\Form\TreasureHuntType;
 use App\Repository\TreasureHuntRepository;
+use App\Security\Voter\TreasureHuntVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/creator/hunts')]
 final class HuntController extends AbstractController
@@ -53,5 +55,22 @@ final class HuntController extends AbstractController
         }
 
         return $this->render('creator/hunt/new.html.twig', ['form' => $form]);
+    }
+
+    #[Route('/{id}/edit', name: 'creator_hunt_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
+    public function edit(Request $request, TreasureHunt $hunt, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(TreasureHuntType::class, $hunt, ['user' => $user]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+            $this->addFlash('success', 'Chasse enregistrée.');
+
+            return $this->redirectToRoute('creator_hunt_index');
+        }
+
+        return $this->render('creator/hunt/edit.html.twig', ['hunt' => $hunt, 'form' => $form]);
     }
 }

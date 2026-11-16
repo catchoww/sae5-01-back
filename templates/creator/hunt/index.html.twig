@@ -26,13 +26,16 @@
                 {% for row in rows %}
                     {% set hunt = row.hunt %}
                     <tr>
-                        <th scope="row">{{ hunt.name }}</th>
+                        <th scope="row"><a
+                                href="{{ path('creator_hunt_edit', {id: hunt.id}) }}"
+                                >{{ hunt.name }}</a></th>
                         <td>{{ hunt.team.name }}</td>
                         <td>{{ ui.hunt_status(hunt.status) }}</td>
                         <td>{{ row.riddlesCount }}</td>
                         <td>{{ row.participantsCount }}</td>
                         <td class="actions">
                             <a href="{{ path('creator_result_index', {id: hunt.id}) }}" aria-label="Résultats de {{ hunt.name }}">Résultats</a>
+                            <a href="{{ path('creator_hunt_edit', {id: hunt.id}) }}" aria-label="Modifier {{ hunt.name }}">Modifier</a>
                         </td>
                     </tr>
                 {% endfor %}
