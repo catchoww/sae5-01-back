@@ -209,7 +209,21 @@ Loaded by `composer db`, and on the first start of the containers.
 
 Each published hunt has one riddle of each type: free text, multiple choice, QR code and position.
 
-The first published hunt is also played by two crews and a solo player:
+The dataset is the same at every load: `FOUNDRY_FAKER_SEED` in `.env` fixes what Faker draws.
+
+| Hunt                        | Team             | Status    | Riddles, in order                             |
+| --------------------------- | ---------------- | --------- | --------------------------------------------- |
+| Le secret de Barbe-Noire    | Les Timoniers    | published | free text, multiple choice, position, QR code |
+| La carte du vieux phare     | Les Cartographes | published | QR code, free text, multiple choice, position |
+| La carte du galion englouti | Les Timoniers    | draft     | none                                          |
+
+`createur1@test.com` leads « Les Timoniers », `createur2@test.com` « Les Cartographes ».
+`joueur@test.com` has « Le secret de Barbe-Noire » in progress and « La carte du vieux phare » finished.
+
+Adding a factory call to the fixtures, or changing the seed, shifts what Faker draws after it:
+update this table if the names change.
+
+The first published hunt, « Le secret de Barbe-Noire », is also played by two crews and a solo player:
 
 - « Les Écumeurs », join code `ECUMEURS`: 2 members, both finished. `joueur@test.com` joined it after their run.
 - « Quart de Nuit »: 3 members finished (one has left the crew since), 1 still playing, so its score is provisional, and 1 who abandoned.
