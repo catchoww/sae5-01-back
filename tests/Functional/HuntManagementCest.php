@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Entity\FreeTextRiddle;
+use App\Entity\Team;
+use App\Entity\TreasureHunt;
+use App\Entity\User;
+use App\Enum\TreasureHuntStatus;
+use App\Tests\Support\FunctionalTester;
+use Codeception\Util\HttpCode;
+
+final class HuntManagementCest
+{
+    public function theListShowsOnlyTheHuntsOfTheTeams(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $own = $this->huntOf($I, $creator, TreasureHuntStatus::Published);
+        $other = $this->huntOf($I, $this->creator($I, 'createur2@test.com'), TreasureHuntStatus::Published);
+
+        $I->amLoggedInAs($creator);
+        $I->amOnPage('/creator/hunts');
+
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $I->seeElement(sprintf('a[href="/creator/hunts/%d/edit"]', $own->getId()));
+        $I->dontSeeElement(sprintf('a[href="/creator/hunts/%d/edit"]', $other->getId()));
+    }
+
+    public function aCreatorCreatesADraft(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage('/creator/hunts/new');
+        $I->fillField('#treasure_hunt_name', 'La chasse de test');
+        $I->fillField('#treasure_hunt_description', 'Trois haltes autour du campus.');
+        $I->selectOption('#treasure_hunt_team', (string) $this->teamLedBy($I, $creator)->getId());
+        $I->click('Créer la chasse');
+
+        $I->seeCurrentRouteIs('creator_hunt_index');
+        $I->seeInRepository(TreasureHunt::class, [
+            'name' => 'La chasse de test',
+            'status' => TreasureHuntStatus::Draft,
+            'creator' => $creator,
+        ]);
+    }
+
+    public function anEmptyNameShowsTheMessage(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs($this->creator($I, 'createur1@test.com'));
+
+        $I->amOnPage('/creator/hunts/new');
+        $I->fillField('#treasure_hunt_description', 'Une chasse sans nom.');
+        $I->click('Créer la chasse');
+
+        $I->see('Donne un nom à ta chasse.');
+    }
+
+    public function aCreatorEditsAHunt(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $draft = $this->huntOf($I, $creator, TreasureHuntStatus::Draft);
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage(sprintf('/creator/hunts/%d/edit', $draft->getId()));
+        $I->fillField('#treasure_hunt_name', 'Le nouveau nom');
+        $I->click('Enregistrer');
+
+        $I->seeCurrentRouteIs('creator_hunt_index');
+        $I->seeInRepository(TreasureHunt::class, ['id' => $draft->getId(), 'name' => 'Le nouveau nom']);
+    }
+
+    public function publishingNeedsARiddle(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $draft = $this->huntOf($I, $creator, TreasureHuntStatus::Draft);
+        $publishForm = sprintf('form[action="/creator/hunts/%d/publish"]', $draft->getId());
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage('/creator/hunts');
+        $I->submitForm($publishForm, []);
+        $I->see('Ajoute au moins une énigme avant de publier cette chasse.');
+        $I->seeInRepository(TreasureHunt::class, ['id' => $draft->getId(), 'status' => TreasureHuntStatus::Draft]);
+
+        $riddle = new FreeTextRiddle()
+            ->setOrderInHunt(1)
+            ->setQuestion('Quelle est la couleur du cheval blanc ?')
+            ->setPenaltySeconds(60)
+            ->setAcceptedAnswers(['blanc']);
+        $draft->addRiddle($riddle);
+        $I->haveInRepository($riddle);
+
+        $I->amOnPage('/creator/hunts');
+        $I->submitForm($publishForm, []);
+        $I->seeInRepository(TreasureHunt::class, ['id' => $draft->getId(), 'status' => TreasureHuntStatus::Published]);
+        $I->assertNotNull($draft->getPublishedAt());
+    }
+
+    public function aPublishedHuntIsArchived(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $published = $this->huntOf($I, $creator, TreasureHuntStatus::Published);
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage('/creator/hunts');
+        $I->submitForm(sprintf('form[action="/creator/hunts/%d/archive"]', $published->getId()), []);
+
+        $I->seeInRepository(TreasureHunt::class, ['id' => $published->getId(), 'status' => TreasureHuntStatus::Archived]);
+    }
+
+    public function aDraftIsDeletedAfterConfirmation(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $draft = $this->huntOf($I, $creator, TreasureHuntStatus::Draft);
+        $id = $draft->getId();
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage(sprintf('/creator/hunts/%d/delete', $id));
+        $I->see('Cette action est définitive.');
+        $I->click('Supprimer définitivement');
+
+        $I->seeCurrentRouteIs('creator_hunt_index');
+        $I->dontSeeInRepository(TreasureHunt::class, ['id' => $id]);
+    }
+
+    public function aJoinedHuntCannotBeDeleted(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $published = $this->huntOf($I, $creator, TreasureHuntStatus::Published);
+        $I->assertFalse($published->getParticipations()->isEmpty());
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage(sprintf('/creator/hunts/%d/delete', $published->getId()));
+
+        $I->seeCurrentRouteIs('creator_hunt_index');
+        $I->see('Des joueurs ont déjà rejoint cette chasse');
+        $I->seeInRepository(TreasureHunt::class, ['id' => $published->getId()]);
+    }
+
+    public function anotherTeamsHuntGivesA403(FunctionalTester $I): void
+    {
+        $hunt = $this->huntOf($I, $this->creator($I, 'createur1@test.com'), TreasureHuntStatus::Published);
+        $I->amLoggedInAs($this->creator($I, 'createur2@test.com'));
+
+        $I->amOnPage(sprintf('/creator/hunts/%d/edit', $hunt->getId()));
+        $I->seeResponseCodeIs(HttpCode::FORBIDDEN);
+
+        $I->amOnPage(sprintf('/creator/hunts/%d/delete', $hunt->getId()));
+        $I->seeResponseCodeIs(HttpCode::FORBIDDEN);
+    }
+
+    public function aUserWithoutTeamIsSentToTeamCreation(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs($this->creator($I, 'joueur@test.com'));
+
+        $I->amOnPage('/creator/hunts/new');
+
+        $I->seeCurrentRouteIs('creator_team_new');
+        $I->see('Crée d’abord ton équipe');
+    }
+
+    private function creator(FunctionalTester $I, string $email): User
+    {
+        /** @var User $user */
+        $user = $I->grabEntityFromRepository(User::class, ['email' => $email]);
+
+        return $user;
+    }
+
+    private function teamLedBy(FunctionalTester $I, User $leader): Team
+    {
+        /** @var Team $team */
+        $team = $I->grabEntityFromRepository(Team::class, ['leader' => $leader]);
+
+        return $team;
+    }
+
+    private function huntOf(FunctionalTester $I, User $leader, TreasureHuntStatus $status): TreasureHunt
+    {
+        /** @var list<TreasureHunt> $hunts */
+        $hunts = $I->grabEntitiesFromRepository(TreasureHunt::class, [
+            'team' => $this->teamLedBy($I, $leader),
+            'status' => $status,
+        ]);
+
+        return $hunts[0];
+    }
+}
