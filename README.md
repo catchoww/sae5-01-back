@@ -235,10 +235,13 @@ The dataset is the same at every load: `FOUNDRY_FAKER_SEED` in `.env` fixes what
 Adding a factory call to the fixtures, or changing the seed, shifts what Faker draws after it:
 update this table if the names change.
 
-The first published hunt, « Le secret de Barbe-Noire », is also played by two crews and a solo player:
+The first published hunt, « Le secret de Barbe-Noire », is also played by two crews and solo players:
 
 - « Les Écumeurs », join code `ECUMEURS`: 2 members, both finished. `joueur@test.com` joined it after their run.
 - « Quart de Nuit »: 3 members finished (one has left the crew since), 1 still playing, so its score is provisional, and 1 who abandoned.
+- Alone: 1 player finished, 1 paused between two riddles and 1 registered who has not started yet.
+
+Every riddle played comes with its attempts: the wrong answers, then the right one once it is solved.
 
 `joueur@test.com` also belongs to « Les Vigies », a crew that has not played yet.
 
