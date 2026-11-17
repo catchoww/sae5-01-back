@@ -8,4 +8,5 @@ enum ParticipationStatus: string
     case InProgress = 'in_progress';
     case Finished = 'finished';
     case Abandoned = 'abandoned';
+    case Paused = 'paused';
 }
