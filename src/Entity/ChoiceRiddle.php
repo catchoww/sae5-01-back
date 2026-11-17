@@ -62,6 +62,14 @@ class ChoiceRiddle extends Riddle
         return $this;
     }
 
+    /**
+     * Whether the player has to tick several choices. Safe to show: it does not say which ones.
+     */
+    public function hasMultipleAnswers(): bool
+    {
+        return \count(array_unique($this->correctChoiceIds)) > 1;
+    }
+
     #[Assert\Callback]
     public function validateCorrectChoiceIds(ExecutionContextInterface $context): void
     {

@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TreasureHuntRepository::class)]
 class TreasureHunt
@@ -21,10 +22,13 @@ class TreasureHunt
 
     #[ORM\Column(length: 150)]
     #[Groups(['participation:read'])]
+    #[Assert\NotBlank(message: 'Donne un nom à ta chasse.', normalizer: 'trim')]
+    #[Assert\Length(max: 150, maxMessage: 'Le nom fait au plus {{ limit }} caractères.')]
     private string $name;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Groups(['participation:read'])]
+    #[Assert\NotBlank(message: 'Décris ta chasse en quelques mots.', normalizer: 'trim')]
     private string $description;
 
     #[ORM\Column(length: 50, enumType: TreasureHuntStatus::class)]
@@ -37,6 +41,7 @@ class TreasureHunt
 
     #[ORM\ManyToOne(inversedBy: 'treasureHunts')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Choisis une équipe.')]
     private Team $team;
 
     #[ORM\ManyToOne(inversedBy: 'createdHunts')]
@@ -46,7 +51,7 @@ class TreasureHunt
     /**
      * @var Collection<int, Riddle>
      */
-    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'treasureHunt')]
+    #[ORM\OneToMany(targetEntity: Riddle::class, mappedBy: 'treasureHunt', cascade: ['remove'])]
     #[ORM\OrderBy(['orderInHunt' => 'ASC'])]
     private Collection $riddles;
 
@@ -195,5 +200,45 @@ class TreasureHunt
         }
 
         return $this;
+    }
+
+    /**
+     * A draft goes public once it has at least one riddle.
+     */
+    public function canBePublished(): bool
+    {
+        return TreasureHuntStatus::Draft === $this->status && !$this->riddles->isEmpty();
+    }
+
+    public function publish(\DateTimeImmutable $now): void
+    {
+        if (!$this->canBePublished()) {
+            throw new \LogicException('Only a draft with at least one riddle can be published.');
+        }
+
+        $this->status = TreasureHuntStatus::Published;
+        $this->publishedAt = $now;
+    }
+
+    public function canBeArchived(): bool
+    {
+        return TreasureHuntStatus::Published === $this->status;
+    }
+
+    public function archive(): void
+    {
+        if (!$this->canBeArchived()) {
+            throw new \LogicException('Only a published hunt can be archived.');
+        }
+
+        $this->status = TreasureHuntStatus::Archived;
+    }
+
+    /**
+     * The players' times and answers hang on the participations: once joined, a hunt stays.
+     */
+    public function canBeDeleted(): bool
+    {
+        return $this->participations->isEmpty();
     }
 }

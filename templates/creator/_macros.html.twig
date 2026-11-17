@@ -16,3 +16,11 @@
         abandoned: 'Abandonnée',
     }[status.value] -}}
 {% endmacro %}
+
+{% macro hunt_status(status) %}
+    {{- {
+        draft: 'Brouillon',
+        published: 'Publiée',
+        archived: 'Archivée',
+    }[status.value] -}}
+{% endmacro %}

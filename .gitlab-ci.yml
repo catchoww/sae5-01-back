@@ -27,3 +27,10 @@ quality:
         - composer install --no-interaction --prefer-dist --no-progress
         - php bin/console lexik:jwt:generate-keypair --skip-if-exists
         - composer test
+
+# Advisories published after a dependency was locked: shown in the pipeline, without blocking it.
+audit:
+    image: composer:2
+    allow_failure: true
+    script:
+        - composer audit --locked --no-interaction

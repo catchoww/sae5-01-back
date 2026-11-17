@@ -183,18 +183,29 @@ office at once, leaving the last one closes it. Without a team, a user only reac
 
 | Page                                            | What it shows                                                                       |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `/creator/teams`                                | the user's teams; a member who does not lead a team can leave it                    |
-| `/creator/teams/new`                            | creates a team led by the user                                                      |
 | `/creator/hunts/{id}/results`                   | every participation of a hunt, its crew, time and penalties, then the crews' scores |
 | `/creator/hunts/{id}/results/{participationId}` | the time, attempts and penalty of each riddle for one participation                 |
+| `/creator/teams`                                | the user's teams, with their leader, members and number of hunts                    |
+| `/creator/teams/new`                            | creates a team led by the user                                                      |
+| `/creator/teams/{id}`                           | a team and its members; a member who does not lead it can leave it                  |
+| `/creator/teams/{id}/edit`                      | renames the team, leader only                                                       |
+| `/creator/teams/{id}/members/new`               | adds a member by the email of an existing account, leader only                      |
 
 Only the members of the hunt's team see its results. The hunts list (`/creator/hunts`) and the
 profile page (`/creator/profile`) are still empty pages: the results are reached by their URL.
+
+Only the members of a team see its page. Its leader renames it, adds and removes members, hands
+the leadership to another member and deletes it, as long as it owns no hunt. The leader cannot
+leave the team: they hand it over first, then leave like any other member.
 
 A visitor creates a designer account at `/creator/register` (first name, last name, email,
 password and its confirmation, same rules as `POST /api/register`). They are signed in at once
 and sent to the creation of their first team.
 
+At `/creator/hunts`, a designer sees the hunts of all their teams, with their status, riddles and
+participants. They create a hunt as a draft, edit it, publish it once it has a riddle, archive it
+once published, and delete it after a confirmation as long as nobody joined it. Another team's
+hunt answers 403.
 ## Demo Dataset
 
 Loaded by `composer db`, and on the first start of the containers.
@@ -207,7 +218,21 @@ Loaded by `composer db`, and on the first start of the containers.
 
 Each published hunt has one riddle of each type: free text, multiple choice, QR code and position.
 
-The first published hunt is also played by two crews and a solo player:
+The dataset is the same at every load: `FOUNDRY_FAKER_SEED` in `.env` fixes what Faker draws.
+
+| Hunt                        | Team             | Status    | Riddles, in order                             |
+| --------------------------- | ---------------- | --------- | --------------------------------------------- |
+| Le secret de Barbe-Noire    | Les Timoniers    | published | free text, multiple choice, position, QR code |
+| La carte du vieux phare     | Les Cartographes | published | QR code, free text, multiple choice, position |
+| La carte du galion englouti | Les Timoniers    | draft     | none                                          |
+
+`createur1@test.com` leads « Les Timoniers », `createur2@test.com` « Les Cartographes ».
+`joueur@test.com` has « Le secret de Barbe-Noire » in progress and « La carte du vieux phare » finished.
+
+Adding a factory call to the fixtures, or changing the seed, shifts what Faker draws after it:
+update this table if the names change.
+
+The first published hunt, « Le secret de Barbe-Noire », is also played by two crews and a solo player:
 
 - « Les Écumeurs », join code `ECUMEURS`: 2 members, both finished. `joueur@test.com` joined it after their run.
 - « Quart de Nuit »: 3 members finished (one has left the crew since), 1 still playing, so its score is provisional, and 1 who abandoned.

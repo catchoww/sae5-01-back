@@ -17,7 +17,7 @@ class Team
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: "Donne un nom à l'équipe.")]
     #[Assert\Length(max: 120)]
     private string $name = '';
 

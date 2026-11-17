@@ -1,0 +1,14 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Renommer l'équipe · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <p><a href="{{ path('creator_team_show', {id: team.id}) }}">Retour à l'équipe</a></p>
+
+    <h1>Renommer l'équipe</h1>
+
+    {{ form_start(form) }}
+        {{ form_row(form.name) }}
+        <button type="submit">Renommer</button>
+    {{ form_end(form) }}
+{% endblock %}

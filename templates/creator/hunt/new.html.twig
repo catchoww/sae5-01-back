@@ -1,0 +1,8 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Nouvelle chasse · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <h1>Nouvelle chasse</h1>
+    {{ include('creator/hunt/_form.html.twig', {button_label: 'Créer la chasse'}) }}
+{% endblock %}
