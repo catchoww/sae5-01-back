@@ -3,12 +3,10 @@
 namespace App\DataFixtures;
 
 use App\Entity\User;
-use App\Enum\ParticipationStatus;
 use App\Enum\TreasureHuntStatus;
 use App\Factory\ChoiceRiddleFactory;
 use App\Factory\FreeTextRiddleFactory;
 use App\Factory\GeoRiddleFactory;
-use App\Factory\ParticipationFactory;
 use App\Factory\QrCodeRiddleFactory;
 use App\Factory\TeamFactory;
 use App\Factory\TreasureHuntFactory;
@@ -21,6 +19,7 @@ class AppFixtures extends Fixture
 {
     public const string DEMO_PLAYER = 'demo-player';
     public const string CREW_HUNT = 'crew-hunt';
+    public const string SECOND_HUNT = 'second-hunt';
 
     public function __construct(
         private UserPasswordHasherInterface $passwordHasher,
@@ -55,6 +54,7 @@ class AppFixtures extends Fixture
             'team' => $team2,
             'status' => TreasureHuntStatus::Published,
         ]);
+        $this->addReference(self::SECOND_HUNT, $publishedHunt2);
 
         $hunts = [$publishedHunt1, $publishedHunt2];
         foreach ($hunts as $hunt) {
@@ -70,19 +70,6 @@ class AppFixtures extends Fixture
             'status' => TreasureHuntStatus::Draft,
         ]);
 
-        ParticipationFactory::createOne([
-            'participant' => $participant,
-            'treasureHunt' => $publishedHunt1,
-            'status' => ParticipationStatus::InProgress,
-            'finishedAt' => null,
-        ]);
-
-        ParticipationFactory::createOne([
-            'participant' => $participant,
-            'treasureHunt' => $publishedHunt2,
-            'status' => ParticipationStatus::Finished,
-            'finishedAt' => new \DateTimeImmutable(),
-        ]);
         $manager->flush();
     }
 }
