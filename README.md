@@ -145,6 +145,7 @@ requests. The full description of each route is on `/api/docs`.
 | `POST`   | `/api/treasure_hunts/{id}/participations` | joins a hunt, alone or with a crew (`{"crewId": 12}`)                     |
 | `GET`    | `/api/me/participations`                  | the player's participations, with their crew and the crew's score         |
 | `GET`    | `/api/participations/{id}`                | a participation and its running riddle, without the answers               |
+| `POST`   | `/api/participations/{id}/next-riddle`    | opens the next riddle and starts its clock; the first one starts the hunt |
 | `POST`   | `/api/participations/{id}/abandon`        | abandons a participation, for good                                        |
 | `GET`    | `/api/treasure_hunts/{id}/leaderboard`    | the leaderboard of a hunt the player joined                               |
 | `POST`   | `/api/crews`                              | creates a crew, whose first member is the player                          |
@@ -158,8 +159,11 @@ Rules worth knowing before calling the API:
 - Drafts, archived hunts and the hunts of the player's own design teams are not listed and answer 404.
   Joining a hunt of one's own team answers 403, joining twice 409.
 - A participation never sends the answers: no accepted answer, no right choice, no QR code token and
-  no arrival point. The riddles not unlocked yet never leave the server. A choice riddle only says
-  whether several choices are right (`multipleAnswers`), so the player knows to tick boxes.
+  no arrival point. The riddles not unlocked yet never leave the server.
+- `POST /api/participations/{id}/next-riddle` answers like `GET /api/participations/{id}`. The first
+  call sets `startedAt` and moves the participation to `in_progress`; the time between two riddles is
+  never counted. It answers 409 while a riddle runs, once every riddle is unlocked, and for a
+  finished or abandoned participation.
 - Players never see each other's email or full last name: other players appear with their first name
   and the initial of their last name.
 - The leaderboard holds every finished participation and every crew with at least one member who
