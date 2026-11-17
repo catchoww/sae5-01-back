@@ -6,13 +6,16 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use App\ApiResource\AnswerResult;
 use App\ApiResource\HuntJoin;
+use App\ApiResource\RiddleAnswer;
 use App\Enum\ParticipationStatus;
 use App\Ranking\CrewScore;
 use App\Repository\ParticipationRepository;
 use App\State\AbandonParticipationProcessor;
 use App\State\JoinHuntProcessor;
 use App\State\MeParticipationsProvider;
+use App\State\SubmitAnswerProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -29,7 +32,6 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
     errorPath: 'treasureHunt',
 )]
 #[ApiResource(
-    normalizationContext: ['groups' => ['participation:read']],
     operations: [
         new GetCollection(
             uriTemplate: '/me/participations',
@@ -51,7 +53,19 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
             read: false,
             processor: AbandonParticipationProcessor::class,
         ),
-    ]
+        new Post(
+            uriTemplate: '/participations/{id}/answers',
+            requirements: ['id' => '\d+'],
+            status: 200,
+            description: 'Checks an answer to the running riddle of the signed-in player\'s participation.',
+            normalizationContext: ['groups' => ['answer:read']],
+            input: RiddleAnswer::class,
+            output: AnswerResult::class,
+            read: false,
+            processor: SubmitAnswerProcessor::class,
+        ),
+    ],
+    normalizationContext: ['groups' => ['participation:read']]
 )]
 class Participation
 {
