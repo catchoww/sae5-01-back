@@ -12,6 +12,8 @@ use App\Entity\Riddle;
 use App\Entity\Team;
 use App\Entity\TreasureHunt;
 use App\Entity\User;
+use App\Enum\HuntDifficulty;
+use App\Enum\HuntEmblem;
 use App\Enum\TreasureHuntStatus;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -52,6 +54,9 @@ final class DemoHuntFixtures extends Fixture implements DependentFixtureInterfac
         $hunt = new TreasureHunt()
             ->setName(self::NAME)
             ->setDescription('Quatre haltes sans quitter la salle : une réponse à écrire, un choix, un QR code caché et la salle elle-même.')
+            ->setArea('Salle de soutenance')
+            ->setDifficulty(HuntDifficulty::Easy)
+            ->setEmblem(HuntEmblem::Book)
             ->setCreator($creator)
             ->setTeam($team)
             ->setStatus(TreasureHuntStatus::Published)

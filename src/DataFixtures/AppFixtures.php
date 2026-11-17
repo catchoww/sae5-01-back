@@ -3,6 +3,8 @@
 namespace App\DataFixtures;
 
 use App\Entity\User;
+use App\Enum\HuntDifficulty;
+use App\Enum\HuntEmblem;
 use App\Enum\TreasureHuntStatus;
 use App\Factory\ChoiceRiddleFactory;
 use App\Factory\FreeTextRiddleFactory;
@@ -46,6 +48,9 @@ class AppFixtures extends Fixture
             'creator' => $designer1,
             'team' => $team1,
             'status' => TreasureHuntStatus::Published,
+            'area' => 'Bâtiment M',
+            'difficulty' => HuntDifficulty::Easy,
+            'emblem' => HuntEmblem::Crown,
         ]);
         $this->addReference(self::CREW_HUNT, $publishedHunt1);
 
@@ -53,6 +58,9 @@ class AppFixtures extends Fixture
             'creator' => $designer2,
             'team' => $team2,
             'status' => TreasureHuntStatus::Published,
+            'area' => 'Bibliothèque universitaire',
+            'difficulty' => HuntDifficulty::Hard,
+            'emblem' => HuntEmblem::Lighthouse,
         ]);
         $this->addReference(self::SECOND_HUNT, $publishedHunt2);
 
@@ -68,6 +76,8 @@ class AppFixtures extends Fixture
             'creator' => $designer1,
             'team' => $team1,
             'status' => TreasureHuntStatus::Draft,
+            'area' => 'Parvis de l’IUT',
+            'emblem' => HuntEmblem::Anchor,
         ]);
 
         $manager->flush();

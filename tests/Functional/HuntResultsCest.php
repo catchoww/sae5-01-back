@@ -214,6 +214,7 @@ final class HuntResultsCest
         $hunt = new TreasureHunt();
         $hunt->setName('Chasse du détail');
         $hunt->setDescription('Deux énigmes, créées dans le désordre.');
+        $hunt->setArea('Bâtiment M');
         $hunt->setStatus(TreasureHuntStatus::Published);
         $hunt->setTeam($this->teamLedBy($I, $creator));
         $hunt->setCreator($creator);

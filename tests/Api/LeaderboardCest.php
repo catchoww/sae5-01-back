@@ -71,6 +71,7 @@ final class LeaderboardCest
         $hunt = new TreasureHunt();
         $hunt->setName('Chasse '.uniqid());
         $hunt->setDescription('Une chasse pour les tests du classement.');
+        $hunt->setArea('Bâtiment M');
         $hunt->setStatus(TreasureHuntStatus::Published);
         $hunt->setPublishedAt(new \DateTimeImmutable('-1 week'));
         $hunt->setTeam($team);

@@ -8,6 +8,8 @@ use App\Entity\FreeTextRiddle;
 use App\Entity\Team;
 use App\Entity\TreasureHunt;
 use App\Entity\User;
+use App\Enum\HuntDifficulty;
+use App\Enum\HuntEmblem;
 use App\Enum\TreasureHuntStatus;
 use App\Tests\Support\FunctionalTester;
 use Codeception\Util\HttpCode;
@@ -36,12 +38,18 @@ final class HuntManagementCest
         $I->amOnPage('/creator/hunts/new');
         $I->fillField('#treasure_hunt_name', 'La chasse de test');
         $I->fillField('#treasure_hunt_description', 'Trois haltes autour du campus.');
+        $I->fillField('#treasure_hunt_area', 'Bâtiment M');
+        $I->selectOption('treasure_hunt[difficulty]', 'hard');
+        $I->selectOption('#treasure_hunt_emblem', 'lighthouse');
         $I->selectOption('#treasure_hunt_team', (string) $this->teamLedBy($I, $creator)->getId());
         $I->click('Créer la chasse');
 
         $I->seeCurrentRouteIs('creator_hunt_index');
         $I->seeInRepository(TreasureHunt::class, [
             'name' => 'La chasse de test',
+            'area' => 'Bâtiment M',
+            'difficulty' => HuntDifficulty::Hard,
+            'emblem' => HuntEmblem::Lighthouse,
             'status' => TreasureHuntStatus::Draft,
             'creator' => $creator,
         ]);
@@ -56,6 +64,18 @@ final class HuntManagementCest
         $I->click('Créer la chasse');
 
         $I->see('Donne un nom à ta chasse.');
+    }
+
+    public function anEmptyAreaShowsTheMessage(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs($this->creator($I, 'createur1@test.com'));
+
+        $I->amOnPage('/creator/hunts/new');
+        $I->fillField('#treasure_hunt_name', 'Une chasse sans zone');
+        $I->fillField('#treasure_hunt_description', 'Personne ne sait où elle se joue.');
+        $I->click('Créer la chasse');
+
+        $I->see('Indique où se joue ta chasse.');
     }
 
     public function aCreatorEditsAHunt(FunctionalTester $I): void

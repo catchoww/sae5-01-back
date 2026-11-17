@@ -69,6 +69,7 @@ final class CrewRankingCest
         $hunt = new TreasureHunt();
         $hunt->setName('Chasse '.uniqid());
         $hunt->setDescription('Une chasse pour les tests des équipages.');
+        $hunt->setArea('Bâtiment M');
         $hunt->setStatus(TreasureHuntStatus::Published);
         $hunt->setTeam($team);
         $hunt->setCreator($designer);

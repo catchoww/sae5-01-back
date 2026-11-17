@@ -14,7 +14,9 @@ use Codeception\Util\HttpCode;
 
 final class PublishedHuntsCest
 {
-    private const array HUNT_FIELDS = ['id', 'name', 'description', 'publishedAt', 'stats', 'participationStatus'];
+    private const array HUNT_FIELDS = [
+        'id', 'name', 'description', 'area', 'difficulty', 'emblem', 'publishedAt', 'stats', 'participationStatus',
+    ];
     private const array STATS_FIELDS = ['riddlesCount', 'players', 'finishers', 'record'];
 
     public function anonymousGetsA401(ApiTester $I): void
@@ -78,6 +80,23 @@ final class PublishedHuntsCest
             'finishers' => $finished->count(),
             'record' => [] === $times ? null : min($times),
         ], $I->grabDataFromResponseByJsonPath('$.stats')[0]);
+    }
+
+    public function theAreaDifficultyAndEmblemMatchTheHunt(ApiTester $I): void
+    {
+        $this->signIn($I, 'joueur@test.com', 'azerty');
+        $hunts = $I->grabEntitiesFromRepository(TreasureHunt::class, ['status' => TreasureHuntStatus::Published]);
+        $I->assertNotEmpty($hunts);
+
+        foreach ($hunts as $hunt) {
+            $I->sendGet('/api/treasure_hunts/'.$hunt->getId());
+            $I->seeResponseCodeIs(HttpCode::OK);
+            $I->seeResponseContainsJson([
+                'area' => $hunt->getArea(),
+                'difficulty' => $hunt->getDifficulty()->value,
+                'emblem' => $hunt->getEmblem()->value,
+            ]);
+        }
     }
 
     public function huntsOfTheOwnTeamAreLeftOut(ApiTester $I): void

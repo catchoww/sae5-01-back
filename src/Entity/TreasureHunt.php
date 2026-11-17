@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use App\Enum\HuntDifficulty;
+use App\Enum\HuntEmblem;
 use App\Enum\TreasureHuntStatus;
 use App\Repository\TreasureHuntRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -30,6 +32,18 @@ class TreasureHunt
     #[Groups(['participation:read'])]
     #[Assert\NotBlank(message: 'Décris ta chasse en quelques mots.', normalizer: 'trim')]
     private string $description;
+
+    /** Where the hunt is played: a building, a part of the campus. */
+    #[ORM\Column(length: 80)]
+    #[Assert\NotBlank(message: 'Indique où se joue ta chasse.', normalizer: 'trim')]
+    #[Assert\Length(max: 80, maxMessage: 'La zone fait au plus {{ limit }} caractères.')]
+    private string $area;
+
+    #[ORM\Column(length: 20, enumType: HuntDifficulty::class)]
+    private HuntDifficulty $difficulty = HuntDifficulty::Medium;
+
+    #[ORM\Column(length: 20, enumType: HuntEmblem::class)]
+    private HuntEmblem $emblem = HuntEmblem::Compass;
 
     #[ORM\Column(length: 50, enumType: TreasureHuntStatus::class)]
     #[Groups(['participation:read'])]
@@ -92,6 +106,42 @@ class TreasureHunt
     public function setDescription(string $description): static
     {
         $this->description = $description;
+
+        return $this;
+    }
+
+    public function getArea(): ?string
+    {
+        return $this->area;
+    }
+
+    public function setArea(string $area): static
+    {
+        $this->area = $area;
+
+        return $this;
+    }
+
+    public function getDifficulty(): HuntDifficulty
+    {
+        return $this->difficulty;
+    }
+
+    public function setDifficulty(HuntDifficulty $difficulty): static
+    {
+        $this->difficulty = $difficulty;
+
+        return $this;
+    }
+
+    public function getEmblem(): HuntEmblem
+    {
+        return $this->emblem;
+    }
+
+    public function setEmblem(HuntEmblem $emblem): static
+    {
+        $this->emblem = $emblem;
 
         return $this;
     }
