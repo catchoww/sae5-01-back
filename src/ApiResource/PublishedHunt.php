@@ -8,6 +8,8 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use App\Enum\HuntDifficulty;
+use App\Enum\HuntEmblem;
 use App\Enum\ParticipationStatus;
 use App\State\PublishedHuntProvider;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -42,6 +44,16 @@ final class PublishedHunt
 
     #[Groups(['hunt:read'])]
     public string $description;
+
+    #[Groups(['hunt:read'])]
+    public string $area;
+
+    #[Groups(['hunt:read'])]
+    public HuntDifficulty $difficulty;
+
+    /** Key of one of the emblem illustrations of the player app. */
+    #[Groups(['hunt:read'])]
+    public HuntEmblem $emblem;
 
     #[Groups(['hunt:read'])]
     public ?\DateTimeImmutable $publishedAt = null;
