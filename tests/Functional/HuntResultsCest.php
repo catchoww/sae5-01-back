@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\DataFixtures\DemoHuntFixtures;
 use App\Entity\Crew;
 use App\Entity\FreeTextRiddle;
 use App\Entity\Participation;
@@ -37,11 +38,15 @@ final class HuntResultsCest
 
     private function publishedHuntOf(FunctionalTester $I, User $leader): TreasureHunt
     {
-        /** @var TreasureHunt $hunt */
-        $hunt = $I->grabEntityFromRepository(TreasureHunt::class, [
-            'team' => $this->teamLedBy($I, $leader),
-            'status' => TreasureHuntStatus::Published,
-        ]);
+        $hunts = array_filter(
+            $I->grabEntitiesFromRepository(TreasureHunt::class, [
+                'team' => $this->teamLedBy($I, $leader),
+                'status' => TreasureHuntStatus::Published,
+            ]),
+            static fn (TreasureHunt $hunt): bool => DemoHuntFixtures::NAME !== $hunt->getName(),
+        );
+        $hunt = reset($hunts);
+        $I->assertInstanceOf(TreasureHunt::class, $hunt);
 
         return $hunt;
     }
