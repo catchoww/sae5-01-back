@@ -228,6 +228,7 @@ The dataset is the same at every load: `FOUNDRY_FAKER_SEED` in `.env` fixes what
 | Le secret de Barbe-Noire    | Les Timoniers    | published | free text, multiple choice, position, QR code |
 | La carte du vieux phare     | Les Cartographes | published | QR code, free text, multiple choice, position |
 | La carte du galion englouti | Les Timoniers    | draft     | none                                          |
+| Le coffre de la soutenance  | Les Timoniers    | published | free text, multiple choice, QR code, position |
 
 `createur1@test.com` leads « Les Timoniers », `createur2@test.com` « Les Cartographes ».
 `joueur@test.com` has « Le secret de Barbe-Noire » in progress and « La carte du vieux phare » finished.
@@ -241,6 +242,23 @@ The first published hunt, « Le secret de Barbe-Noire », is also played by two 
 - « Quart de Nuit »: 3 members finished (one has left the crew since), 1 still playing, so its score is provisional, and 1 who abandoned.
 
 `joueur@test.com` also belongs to « Les Vigies », a crew that has not played yet.
+
+« Le coffre de la soutenance » is the hunt to play during the defence, in the room. It has no
+Faker value and nobody has joined it, so `joueur@test.com` can play it from « Embarquer » to the result.
+
+| Halte | Type            | Answer                                                    |
+| ----- | --------------- | --------------------------------------------------------- |
+| 1     | free text       | `Reims` (case and accents ignored)                        |
+| 2     | multiple choice | « Quatre »                                                |
+| 3     | QR code         | scan `docs/demo-hunt-qr-code.png` (token `DEMO-COFFRE`)   |
+| 4     | position        | be within 150 m of the defence room                       |
+
+The day before the defence, set the room's coordinates in `DemoHuntFixtures::ROOM_LATITUDE` and
+`ROOM_LONGITUDE`, then run `composer db`. To print the QR code again:
+
+```bash
+qrencode -s 12 -m 4 -o docs/demo-hunt-qr-code.png DEMO-COFFRE
+```
 
 ## Tests and Code Quality
 
