@@ -3,6 +3,8 @@
 namespace App\Factory;
 
 use App\Entity\TreasureHunt;
+use App\Enum\HuntDifficulty;
+use App\Enum\HuntEmblem;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -41,8 +43,11 @@ final class TreasureHuntFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
+            'area' => 'Campus du Moulin de la Housse',
             'creator' => UserFactory::new(),
             'description' => self::faker()->realText(200),
+            'difficulty' => HuntDifficulty::Medium,
+            'emblem' => HuntEmblem::Compass,
             'name' => self::faker()->randomElement(self::TREASURES).' '.self::faker()->randomElement(self::OWNERS),
             'status' => 'draft',
             'team' => TeamFactory::new(),
