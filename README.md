@@ -153,6 +153,7 @@ requests. The full description of each route is on `/api/docs`.
 | `GET`    | `/api/me/crews`                           | the player's crews                                                        |
 | `GET`    | `/api/crews/{id}`                         | a crew of the player, with its members and the hunts played with it       |
 | `DELETE` | `/api/crews/{id}/members/me`              | leaves a crew; the crew stays, even empty                                 |
+| `POST`   | `/api/participations/{id}/answers`        | answers the running riddle (`choiceIds`, `text`, `token`, or `latitude` and `longitude`) |
 
 Rules worth knowing before calling the API:
 
@@ -170,6 +171,8 @@ Rules worth knowing before calling the API:
   finished, ranked by time, ties to the first arrived. It shows the top 10, then the player's own
   lines further down, flagged with `mine`. A crew score is `provisional` while a member is still playing.
 - Leaving a crew keeps the crew of the participations played with it, so the crew's scores do not change.
+- A right answer pauses the participation: the clock stops until `next-riddle` opens the next riddle.
+  The last right answer finishes the hunt and stores its total time. A wrong answer adds the riddle's penalty.
 
 A JWT keeps the roles it had when it was issued: a player who just created their first team gets
 `ROLE_CREATOR` in their token at the next sign-in only.
