@@ -159,6 +159,8 @@ Rules worth knowing before calling the API:
 
 - Drafts, archived hunts and the hunts of the player's own design teams are not listed and answer 404.
   Joining a hunt of one's own team answers 403, joining twice 409.
+- A hunt has an `area` (free text), a `difficulty` (`easy`, `medium` or `hard`) and an `emblem`, the
+  key of one of the player app's illustrations: `anchor`, `book`, `compass`, `crown`, `lighthouse` or `tower`.
 - A participation never sends the answers: no accepted answer, no right choice, no QR code token and
   no arrival point. The riddles not unlocked yet never leave the server.
 - `POST /api/participations/{id}/next-riddle` answers like `GET /api/participations/{id}`. The first
@@ -206,9 +208,9 @@ password and its confirmation, same rules as `POST /api/register`). They are sig
 and sent to the creation of their first team.
 
 At `/creator/hunts`, a designer sees the hunts of all their teams, with their status, riddles and
-participants. They create a hunt as a draft, edit it, publish it once it has a riddle, archive it
-once published, and delete it after a confirmation as long as nobody joined it. Another team's
-hunt answers 403.
+participants. They create a hunt as a draft, with its name, description, area, difficulty, emblem
+and team, edit it, publish it once it has a riddle, archive it once published, and delete it after
+a confirmation as long as nobody joined it. Another team's hunt answers 403.
 ## Demo Dataset
 
 Loaded by `composer db`, and on the first start of the containers.
@@ -223,11 +225,11 @@ Each published hunt has one riddle of each type: free text, multiple choice, QR 
 
 The dataset is the same at every load: `FOUNDRY_FAKER_SEED` in `.env` fixes what Faker draws.
 
-| Hunt                        | Team             | Status    | Riddles, in order                             |
-| --------------------------- | ---------------- | --------- | --------------------------------------------- |
-| Le secret de Barbe-Noire    | Les Timoniers    | published | free text, multiple choice, position, QR code |
-| La carte du vieux phare     | Les Cartographes | published | QR code, free text, multiple choice, position |
-| La carte du galion englouti | Les Timoniers    | draft     | none                                          |
+| Hunt                        | Team             | Status    | Area, difficulty, emblem                     | Riddles, in order                             |
+| --------------------------- | ---------------- | --------- | -------------------------------------------- | --------------------------------------------- |
+| Le secret de Barbe-Noire    | Les Timoniers    | published | Bâtiment M, easy, crown                      | free text, multiple choice, position, QR code |
+| La carte du vieux phare     | Les Cartographes | published | Bibliothèque universitaire, hard, lighthouse | QR code, free text, multiple choice, position |
+| La carte du galion englouti | Les Timoniers    | draft     | Parvis de l’IUT, medium, anchor              | none                                          |
 
 `createur1@test.com` leads « Les Timoniers », `createur2@test.com` « Les Cartographes ».
 `joueur@test.com` has « Le secret de Barbe-Noire » in progress and « La carte du vieux phare » finished.
