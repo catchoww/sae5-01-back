@@ -184,6 +184,12 @@ link in the menu. It needs `ROLE_CREATOR`, which a user gets as soon as they bel
 role is computed from the team memberships and never stored: creating a first team opens the back
 office at once, leaving the last one closes it. Without a team, a user only reaches team creation.
 
+Symfony only answers under `/api` and `/creator`. The files of the back office (styles, scripts,
+fonts) and those of the API documentation are served under `/creator/assets/`, so the player app
+can sit at the root of the same address with its own build under `/assets/`. The « Jouer » link of
+the menu opens the player app at `PLAYER_APP_URL`: `/` by default, for that single address; set
+`http://localhost:5173` in `.env.local` while the app runs on its own Vite server.
+
 | Page                                            | What it shows                                                                       |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `/creator/hunts/{id}/results`                   | every participation of a hunt, its crew, time and penalties, then the crews' scores |
