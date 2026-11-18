@@ -16,14 +16,14 @@ class ChoiceRiddle extends Riddle
      * @var array<int, array{id: string, label: string}>
      */
     #[ORM\Column]
-    #[Assert\Count(min: 2, minMessage: 'A choice riddle must have at least 2 choices.')]
+    #[Assert\Count(min: 2, max: 6, minMessage: 'Remplis au moins deux choix.', maxMessage: 'Six choix au plus.')]
     private array $choices = [];
 
     /**
      * @var array<int, string>
      */
     #[ORM\Column]
-    #[Assert\Count(min: 1, minMessage: 'A choice riddle must have at least 1 correct choice.')]
+    #[Assert\Count(min: 1, minMessage: 'Coche au moins une bonne réponse.')]
     private array $correctChoiceIds = [];
 
     /**
@@ -77,8 +77,7 @@ class ChoiceRiddle extends Riddle
         $invalidIds = array_diff($this->correctChoiceIds, $availableIds);
 
         if (!empty($invalidIds)) {
-            $context->buildViolation('Correct choice ids must all exist in the choices list. Invalid: {{ ids }}')
-                ->setParameter('{{ ids }}', implode(', ', $invalidIds))
+            $context->buildViolation('Une bonne réponse doit faire partie des choix.')
                 ->atPath('correctChoiceIds')
                 ->addViolation();
         }
