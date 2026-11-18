@@ -3,6 +3,8 @@ framework:
         # The paths to make available to the asset mapper.
         paths:
             - assets/
+        # Under /creator, like the pages: behind the single address, /assets/ is the player app's.
+        public_prefix: /creator/assets/
         missing_import_mode: strict
 
 when@prod:
