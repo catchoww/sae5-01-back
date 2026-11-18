@@ -291,4 +291,39 @@ class TreasureHunt
     {
         return $this->participations->isEmpty();
     }
+
+    /**
+     * Riddles can be added, deleted or moved only while nobody has joined the hunt: a player
+     * must never see the course change under their feet. Editing a riddle stays allowed.
+     */
+    public function canChangeItsCourse(): bool
+    {
+        return $this->participations->isEmpty();
+    }
+
+    /**
+     * The order of a riddle added at the end of the course.
+     */
+    public function nextRiddleOrder(): int
+    {
+        $last = 0;
+        foreach ($this->riddles as $riddle) {
+            $last = max($last, (int) $riddle->getOrderInHunt());
+        }
+
+        return $last + 1;
+    }
+
+    /**
+     * The riddle right before ($step = -1) or right after ($step = 1) the given one, by
+     * orderInHunt, or null at either end. The orders may have gaps.
+     */
+    public function neighbourOf(Riddle $riddle, int $step): ?Riddle
+    {
+        $riddles = $this->riddles->toArray();
+        usort($riddles, static fn (Riddle $a, Riddle $b): int => $a->getOrderInHunt() <=> $b->getOrderInHunt());
+        $index = array_search($riddle, $riddles, true);
+
+        return false === $index ? null : ($riddles[$index + $step] ?? null);
+    }
 }
