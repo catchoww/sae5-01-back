@@ -37,7 +37,7 @@
                 {% for member in team.members %}
                     <tr>
                         <th scope="row">{{ member.firstName }} {{ member.lastName }}</th>
-                        <td>{{ team.isLeader(member) ? 'Chef' : 'Membre' }}</td>
+                        <td data-label="Rôle">{{ team.isLeader(member) ? 'Chef' : 'Membre' }}</td>
                         {% if manages %}
                             <td>
                                 {% if not team.isLeader(member) %}

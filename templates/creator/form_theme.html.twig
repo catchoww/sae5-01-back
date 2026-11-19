@@ -2,13 +2,50 @@
 
 {%- block form_row_render -%}
     {%- set row_attr = row_attr|merge({class: ('field ' ~ row_attr.class|default(''))|trim}) -%}
-    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
-        {{- form_label(form) -}}
-        {{- form_widget(form, widget_attr) -}}
-        {{- form_help(form) -}}
-        {{- form_errors(form) -}}
-    </div>
+    {%- if 'checkbox' in block_prefixes -%}
+        <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+            <label class="choice">
+                {{- form_widget(form, widget_attr) -}}
+                <span>{{- block('form_label_content') -}}</span>
+            </label>
+            {{- form_help(form) -}}
+            {{- form_errors(form) -}}
+        </div>
+    {%- elseif expanded is defined and expanded -%}
+        <fieldset{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+            {{- form_label(form, null, {element: 'legend'}) -}}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_help(form) -}}
+            {{- form_errors(form) -}}
+        </fieldset>
+    {%- else -%}
+        <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+            {{- form_label(form) -}}
+            {{- form_widget(form, widget_attr) -}}
+            {{- form_help(form) -}}
+            {{- form_errors(form) -}}
+        </div>
+    {%- endif -%}
 {%- endblock form_row_render -%}
+
+{# Each choice is one sticker: the whole label is the target, the real input stays for the keyboard. #}
+{%- block choice_widget_expanded -%}
+    {%- set attr = attr|merge({class: ('choices ' ~ attr.class|default(''))|trim}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form -%}
+            <label class="choice">
+                {{- form_widget(child) -}}
+                <span>
+                    {%- if choice_translation_domain is same as(false) -%}
+                        {{ child.vars.label }}
+                    {%- else -%}
+                        {{ child.vars.label|trans(child.vars.label_translation_parameters, choice_translation_domain) }}
+                    {%- endif -%}
+                </span>
+            </label>
+        {%- endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}
 
 {%- block form_errors -%}
     {%- if errors|length > 0 -%}

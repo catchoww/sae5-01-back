@@ -29,10 +29,10 @@
                         <th scope="row"><a
                                 href="{{ path('creator_hunt_edit', {id: hunt.id}) }}"
                                 >{{ hunt.name }}</a></th>
-                        <td>{{ hunt.team.name }}</td>
-                        <td>{{ ui.hunt_status(hunt.status) }}</td>
-                        <td>{{ row.riddlesCount }}</td>
-                        <td>{{ row.participantsCount }}</td>
+                        <td data-label="Équipe">{{ hunt.team.name }}</td>
+                        <td data-label="Statut">{{ ui.hunt_status_tag(hunt.status) }}</td>
+                        <td data-label="Énigmes">{{ row.riddlesCount }}</td>
+                        <td data-label="Participants">{{ row.participantsCount }}</td>
                         <td class="actions">
                             <a href="{{ path('creator_result_index', {id: hunt.id}) }}" aria-label="Résultats de {{ hunt.name }}">Résultats</a>
                             <a href="{{ path('creator_riddle_index', {id: hunt.id}) }}" aria-label="Énigmes de {{ hunt.name }}">Énigmes</a>

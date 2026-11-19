@@ -45,14 +45,14 @@
                 {% for riddle in hunt.riddles %}
                     {% set progress = progressByRiddle[riddle.id] ?? null %}
                     <tr>
-                        <th scope="row">{{ loop.index }}</th>
-                        <td>{{ riddle.question }}</td>
+                        <th scope="row" data-label="N°">{{ loop.index }}</th>
+                        <td data-label="Énigme">{{ riddle.question }}</td>
                         {% if progress is null %}
                             <td colspan="3">Pas encore commencée</td>
                         {% else %}
-                            <td>{{ ui.duration(progress.elapsedSeconds(now)) }}{{ progress.solvedAt ? '' : ' (en cours)' }}</td>
-                            <td>{{ progress.attemptCount }}</td>
-                            <td>{{ ui.duration(progress.penaltySeconds) }}</td>
+                            <td data-label="Temps">{{ ui.duration(progress.elapsedSeconds(now)) }}{{ progress.solvedAt ? '' : ' (en cours)' }}</td>
+                            <td data-label="Essais">{{ progress.attemptCount }}</td>
+                            <td data-label="Pénalité">{{ ui.duration(progress.penaltySeconds) }}</td>
                         {% endif %}
                     </tr>
                 {% endfor %}
