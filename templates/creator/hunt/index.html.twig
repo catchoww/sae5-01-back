@@ -35,6 +35,7 @@
                         <td>{{ row.participantsCount }}</td>
                         <td class="actions">
                             <a href="{{ path('creator_result_index', {id: hunt.id}) }}" aria-label="Résultats de {{ hunt.name }}">Résultats</a>
+                            <a href="{{ path('creator_riddle_index', {id: hunt.id}) }}" aria-label="Énigmes de {{ hunt.name }}">Énigmes</a>
                             <a href="{{ path('creator_hunt_edit', {id: hunt.id}) }}" aria-label="Modifier {{ hunt.name }}">Modifier</a>
 
                             {% if hunt.status.value == 'draft' %}

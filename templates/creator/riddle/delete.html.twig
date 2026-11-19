@@ -1,0 +1,15 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Supprimer une énigme · {{ hunt.name }} · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <h1>Supprimer cette énigme ?</h1>
+    <p>« {{ riddle.question }} »</p>
+    <p>Cette action est définitive.</p>
+
+    <form method="post" action="{{ path('creator_riddle_delete', {id: hunt.id, riddleId: riddle.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete-riddle') }}">
+        <button type="submit">Supprimer définitivement</button>
+        <a href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Annuler</a>
+    </form>
+{% endblock %}

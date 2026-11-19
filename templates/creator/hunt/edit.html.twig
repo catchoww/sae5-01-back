@@ -4,5 +4,6 @@
 
 {% block content %}
     <h1>Modifier « {{ hunt.name }} »</h1>
+    <p><a href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Gérer les énigmes</a></p>
     {{ include('creator/hunt/_form.html.twig', {button_label: 'Enregistrer'}) }}
 {% endblock %}

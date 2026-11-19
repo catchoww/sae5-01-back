@@ -6,6 +6,7 @@ use App\Repository\RiddleRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\MaxDepth;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Table(name: 'riddle')]
 #[ORM\InheritanceType('SINGLE_TABLE')]
@@ -29,24 +30,30 @@ abstract class Riddle
     private int $orderInHunt;
 
     #[ORM\Column(type: Types::TEXT)]
-    private string $question;
+    #[Assert\NotBlank(message: 'Écris la question de l’énigme.', normalizer: 'trim')]
+    private string $question = '';
 
     #[ORM\Column]
-    private int $penaltySeconds;
+    #[Assert\PositiveOrZero(message: 'La pénalité ne peut pas être négative.')]
+    private int $penaltySeconds = 30;
 
     #[ORM\Column(nullable: true)]
+    #[Assert\Positive(message: 'Le temps limite doit être positif.')]
     private ?int $timeLimitSeconds = null;
 
     #[ORM\Column(length: 150, nullable: true)]
+    #[Assert\Length(max: 150, maxMessage: 'Le nom du lieu fait au plus {{ limit }} caractères.')]
     private ?string $placeName = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $placeImagePath = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7, nullable: true)]
+    #[Assert\Range(notInRangeMessage: 'La latitude va de {{ min }} à {{ max }}.', min: -90, max: 90)]
     private ?string $placeLatitude = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7, nullable: true)]
+    #[Assert\Range(notInRangeMessage: 'La longitude va de {{ min }} à {{ max }}.', min: -180, max: 180)]
     private ?string $placeLongitude = null;
 
     #[MaxDepth(1)]

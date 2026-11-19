@@ -1,0 +1,66 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Énigmes de {{ hunt.name }} · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <h1>Énigmes de « {{ hunt.name }} »</h1>
+    <p><a href="{{ path('creator_hunt_index') }}">Retour à mes chasses</a></p>
+
+    {% if hunt.canChangeItsCourse %}
+        <p>
+            <a href="{{ path('creator_riddle_new', {id: hunt.id, type: 'free_text'}) }}">Ajouter une énigme à réponse libre</a>
+            <a href="{{ path('creator_riddle_new', {id: hunt.id, type: 'choice'}) }}">Ajouter une énigme à choix</a>
+        </p>
+    {% else %}
+        <p>Des joueurs ont déjà rejoint cette chasse : tu peux corriger ses énigmes, mais plus en ajouter, en supprimer ni changer leur ordre.</p>
+    {% endif %}
+
+    {% if rows is empty %}
+        <p>Cette chasse n’a pas encore d’énigme. Il en faut au moins une pour la publier.</p>
+    {% else %}
+        <div class="table-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th scope="col">Halte</th>
+                    <th scope="col">Question</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Lieu</th>
+                    <th scope="col">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    {% set riddle = row.riddle %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <th scope="row">{{ riddle.question|length > 80 ? riddle.question|slice(0, 80) ~ '…' : riddle.question }}</th>
+                        <td>{{ row.type }}</td>
+                        <td>{{ riddle.placeName ?? '—' }}</td>
+                        <td class="actions">
+                            {% if row.editable %}
+                                <a href="{{ path('creator_riddle_edit', {id: hunt.id, riddleId: riddle.id}) }}" aria-label="Modifier la halte {{ loop.index }}">Modifier</a>
+                            {% endif %}
+                            {% if hunt.canChangeItsCourse %}
+                                {% if not loop.first %}
+                                    <form method="post" action="{{ path('creator_riddle_move', {id: hunt.id, riddleId: riddle.id, direction: 'up'}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('move-riddle') }}">
+                                        <button type="submit" aria-label="Monter la halte {{ loop.index }}">Monter</button>
+                                    </form>
+                                {% endif %}
+                                {% if not loop.last %}
+                                    <form method="post" action="{{ path('creator_riddle_move', {id: hunt.id, riddleId: riddle.id, direction: 'down'}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('move-riddle') }}">
+                                        <button type="submit" aria-label="Descendre la halte {{ loop.index }}">Descendre</button>
+                                    </form>
+                                {% endif %}
+                                <a href="{{ path('creator_riddle_delete', {id: hunt.id, riddleId: riddle.id}) }}" aria-label="Supprimer la halte {{ loop.index }}">Supprimer</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

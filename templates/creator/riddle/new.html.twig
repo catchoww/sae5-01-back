@@ -1,0 +1,10 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Nouvelle énigme · {{ hunt.name }} · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <h1>Nouvelle énigme pour « {{ hunt.name }} »</h1>
+    <p>{{ type_label }}</p>
+    {{ include('creator/riddle/_form.html.twig', {button_label: 'Ajouter l’énigme'}) }}
+    <p><a href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Annuler</a></p>
+{% endblock %}

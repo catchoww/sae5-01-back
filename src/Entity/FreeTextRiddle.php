@@ -14,7 +14,7 @@ class FreeTextRiddle extends Riddle
      * @var string[]
      */
     #[ORM\Column(type: Types::JSON, nullable: false)]
-    #[Assert\Count(min: 1)]
+    #[Assert\Count(min: 1, minMessage: 'Écris au moins une réponse acceptée.')]
     #[Assert\All([
         new Assert\Type('string'),
         new Assert\NotBlank(),

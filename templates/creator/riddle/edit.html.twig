@@ -1,0 +1,13 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Modifier une énigme · {{ hunt.name }} · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <h1>Modifier une énigme de « {{ hunt.name }} »</h1>
+    <p>{{ type_label }}</p>
+    {% if riddle.placeImagePath %}
+        <p>Photo actuelle : <img src="{{ riddle.placeImagePath }}" alt="" width="160"></p>
+    {% endif %}
+    {{ include('creator/riddle/_form.html.twig', {button_label: 'Enregistrer'}) }}
+    <p><a href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Annuler</a></p>
+{% endblock %}
