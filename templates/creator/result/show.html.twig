@@ -6,10 +6,12 @@
 
 {% block title %}{{ participant.firstName }} {{ participant.lastName }} · {{ hunt.name }} · Espace concepteurs{% endblock %}
 
+{% block eyebrow %}Chasses · {{ hunt.name }} · Résultats{% endblock %}
+
+{% block heading %}{{ participant.firstName }} {{ participant.lastName }}{% endblock %}
+
 {% block content %}
     <p><a href="{{ path('creator_result_index', {id: hunt.id}) }}">Résultats de {{ hunt.name }}</a></p>
-
-    <h1>{{ participant.firstName }} {{ participant.lastName }}</h1>
 
     <dl class="summary">
         <div>
