@@ -40,4 +40,13 @@ final class BackOfficeLayoutCest
         $I->seeInSource('"/creator/assets/');
         $I->dontSeeInSource('"/assets/');
     }
+
+    public function theDifficultyChoicesAreGroupedUnderTheirQuestion(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs($I->grabEntityFromRepository(User::class, ['email' => 'createur1@test.com']));
+
+        $I->amOnPage('/creator/hunts/new');
+        $I->see('Difficulté', 'fieldset > legend');
+        $I->seeElement('fieldset label.choice input[type="radio"][value="hard"]');
+    }
 }
