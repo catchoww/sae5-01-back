@@ -2,10 +2,12 @@
 
 {% block title %}Ajouter un membre · {{ team.name }} · Espace concepteurs{% endblock %}
 
+{% block eyebrow %}Équipes · {{ team.name }}{% endblock %}
+
+{% block heading %}Ajouter un membre{% endblock %}
+
 {% block content %}
     <p><a href="{{ path('creator_team_show', {id: team.id}) }}">{{ team.name }}</a></p>
-
-    <h1>Ajouter un membre</h1>
 
     {{ form_start(form) }}
         {{ form_row(form.email) }}

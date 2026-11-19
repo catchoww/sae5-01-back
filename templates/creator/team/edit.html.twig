@@ -2,10 +2,12 @@
 
 {% block title %}Renommer l'équipe · Espace concepteurs{% endblock %}
 
+{% block eyebrow %}Équipes · {{ team.name }}{% endblock %}
+
+{% block heading %}Renommer l'équipe{% endblock %}
+
 {% block content %}
     <p><a href="{{ path('creator_team_show', {id: team.id}) }}">Retour à l'équipe</a></p>
-
-    <h1>Renommer l'équipe</h1>
 
     {{ form_start(form) }}
         {{ form_row(form.name) }}
