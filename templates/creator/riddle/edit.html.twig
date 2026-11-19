@@ -2,8 +2,11 @@
 
 {% block title %}Modifier une énigme · {{ hunt.name }} · Espace concepteurs{% endblock %}
 
+{% block eyebrow %}Chasses · {{ hunt.name }} · Énigmes{% endblock %}
+
+{% block heading %}Modifier une énigme{% endblock %}
+
 {% block content %}
-    <h1>Modifier une énigme de « {{ hunt.name }} »</h1>
     <p>{{ type_label }}</p>
     {% if riddle.placeImagePath %}
         <p>Photo actuelle : <img src="{{ riddle.placeImagePath }}" alt="" width="160"></p>
