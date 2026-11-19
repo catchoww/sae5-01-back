@@ -3,10 +3,15 @@
 
 {% block title %}Mes chasses · Espace concepteurs{% endblock %}
 
-{% block content %}
-    <h1>Mes chasses</h1>
-    <p><a href="{{ path('creator_hunt_new') }}">Nouvelle chasse</a></p>
+{% block eyebrow %}{{ app.user.teams|length > 1 ? 'Équipes' : 'Équipe' }} {{ app.user.teams|map(team => team.name)|join(', ') }}{% endblock %}
 
+{% block heading %}Mes chasses{% endblock %}
+
+{% block page_actions %}
+    <a class="button" href="{{ path('creator_hunt_new') }}">{{ ui.icon('plus') }} Nouvelle chasse</a>
+{% endblock %}
+
+{% block content %}
     {% if rows is empty %}
         <p>Ton équipe n'a pas encore de chasse.</p>
     {% else %}
