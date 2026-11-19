@@ -21,9 +21,9 @@
                         <th scope="row">
                             <a href="{{ path('creator_team_show', {id: team.id}) }}">{{ team.name }}</a>
                         </th>
-                        <td>{{ team.leader.firstName }} {{ team.leader.lastName }}</td>
-                        <td>{{ team.members|map(member => member.firstName ~ ' ' ~ member.lastName)|join(', ') }}</td>
-                        <td>{{ team.treasureHunts|length }}</td>
+                        <td data-label="Chef">{{ team.leader.firstName }} {{ team.leader.lastName }}</td>
+                        <td data-label="Membres">{{ team.members|map(member => member.firstName ~ ' ' ~ member.lastName)|join(', ') }}</td>
+                        <td data-label="Chasses">{{ team.treasureHunts|length }}</td>
                     </tr>
                 {% endfor %}
             </tbody>

@@ -29,12 +29,12 @@
                             <th scope="row">
                                 <a href="{{ path('creator_result_show', {id: hunt.id, participationId: result.participationId}) }}">{{ result.firstName }} {{ result.lastName }}</a>
                             </th>
-                            <td>{{ result.crewName ?? 'Seul' }}</td>
-                            <td>{{ ui.status(result.status) }}</td>
-                            <td>{{ result.startedAt ? result.startedAt|date('d/m/Y H:i') : 'Pas commencée' }}</td>
-                            <td>{{ ui.duration(result.totalTimeSeconds) }}</td>
-                            <td>{{ ui.duration(result.penaltySeconds) }}</td>
-                            <td>{{ result.solvedRiddles }} / {{ riddleCount }}</td>
+                            <td data-label="Équipage">{{ result.crewName ?? 'Seul' }}</td>
+                            <td data-label="Statut">{{ ui.status(result.status) }}</td>
+                            <td data-label="Début">{{ result.startedAt ? result.startedAt|date('d/m/Y H:i') : 'Pas commencée' }}</td>
+                            <td data-label="Temps total">{{ ui.duration(result.totalTimeSeconds) }}</td>
+                            <td data-label="Pénalités">{{ ui.duration(result.penaltySeconds) }}</td>
+                            <td data-label="Énigmes résolues">{{ result.solvedRiddles }} / {{ riddleCount }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -60,9 +60,9 @@
                         {% for score in crewScores %}
                             <tr>
                                 <th scope="row">{{ score.crewName }}</th>
-                                <td>{{ ui.duration(score.totalTimeSeconds) }}{{ score.provisional ? ' (provisoire)' : '' }}</td>
-                                <td>{{ score.membersCounted }}</td>
-                                <td>{{ score.membersPlaying }}</td>
+                                <td data-label="Temps moyen">{{ ui.duration(score.totalTimeSeconds) }}{{ score.provisional ? ' (provisoire)' : '' }}</td>
+                                <td data-label="Membres comptés">{{ score.membersCounted }}</td>
+                                <td data-label="Encore en jeu">{{ score.membersPlaying }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
