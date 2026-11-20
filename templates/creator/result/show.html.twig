@@ -3,6 +3,8 @@
 {% import 'creator/_macros.html.twig' as ui %}
 
 {% set participant = participation.participant %}
+{% set riddle_count = hunt.riddles|length %}
+{% set solved_count = participation.progress|filter(progress => progress.solvedAt is not null)|length %}
 
 {% block title %}{{ participant.firstName }} {{ participant.lastName }} · {{ hunt.name }} · Espace concepteurs{% endblock %}
 
@@ -10,27 +12,27 @@
 
 {% block heading %}{{ participant.firstName }} {{ participant.lastName }}{% endblock %}
 
+{% block page_actions %}
+    <a class="button button-paper" href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Haltes</a>
+{% endblock %}
+
 {% block content %}
     <p><a href="{{ path('creator_result_index', {id: hunt.id}) }}">Résultats de {{ hunt.name }}</a></p>
 
-    <dl class="summary">
-        <div>
-            <dt>Statut</dt>
-            <dd>{{ ui.status(participation.status) }}</dd>
-        </div>
-        <div>
-            <dt>Début</dt>
-            <dd>{{ participation.startedAt ? participation.startedAt|date('d/m/Y H:i') : 'Pas commencée' }}</dd>
-        </div>
-        <div>
-            <dt>Temps compté</dt>
-            <dd>{{ ui.duration(participation.elapsedSeconds(now)) }}</dd>
-        </div>
-        <div>
-            <dt>Pénalités</dt>
-            <dd>{{ ui.duration(participation.penalties) }}</dd>
-        </div>
-    </dl>
+    <div class="results-summary">
+        {{ ui.stat(ui.status(participation.status), 'statut', 'foam') }}
+        {{ ui.stat(solved_count ~ ' / ' ~ riddle_count, 'haltes trouvées') }}
+        {{ ui.stat(ui.duration(participation.elapsedSeconds(now)), 'temps compté', 'sand') }}
+        {{ ui.stat(ui.penalty(participation.penalties), 'de malus') }}
+    </div>
+
+    <p class="help-text">
+        {%- if participation.startedAt -%}
+            Partie commencée le {{ participation.startedAt|date('d/m/Y à H:i') }}{% if participation.crew %}, avec l’équipage {{ participation.crew.name }}{% endif %}.
+        {%- else -%}
+            Pas encore commencée.
+        {%- endif -%}
+    </p>
 
     <div class="table-scroll">
         <table>
@@ -40,7 +42,7 @@
                     <th scope="col">Énigme</th>
                     <th scope="col">Temps</th>
                     <th scope="col">Essais</th>
-                    <th scope="col">Pénalité</th>
+                    <th scope="col">Malus</th>
                 </tr>
             </thead>
             <tbody>
@@ -50,11 +52,14 @@
                         <th scope="row" data-label="N°">{{ loop.index }}</th>
                         <td data-label="Énigme">{{ riddle.question }}</td>
                         {% if progress is null %}
-                            <td colspan="3">Pas encore commencée</td>
+                            <td colspan="3" class="results-pending">Pas encore commencée</td>
                         {% else %}
-                            <td data-label="Temps">{{ ui.duration(progress.elapsedSeconds(now)) }}{{ progress.solvedAt ? '' : ' (en cours)' }}</td>
+                            <td data-label="Temps">
+                                <span class="results-time">{{ ui.duration(progress.elapsedSeconds(now)) }}</span>
+                                {%- if not progress.solvedAt %} <span class="tag tag-sea">en cours</span>{% endif %}
+                            </td>
                             <td data-label="Essais">{{ progress.attemptCount }}</td>
-                            <td data-label="Pénalité">{{ ui.duration(progress.penaltySeconds) }}</td>
+                            <td data-label="Malus">{{ ui.penalty(progress.penaltySeconds) }}</td>
                         {% endif %}
                     </tr>
                 {% endfor %}
