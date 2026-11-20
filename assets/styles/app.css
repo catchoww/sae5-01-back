@@ -833,6 +833,18 @@ textarea {
     font-weight: 600;
 }
 
+/* « Ma position » under the point to reach, its answer beside it. */
+.position-fill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.875rem;
+    margin: 0;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
 .emblem-preview {
     display: flex;
     align-items: center;
@@ -1276,6 +1288,191 @@ textarea {
         flex: 1;
         min-width: 0;
         padding: 1.625rem 2rem 2rem;
+    }
+}
+
+/* The A5 poster of a QR code riddle: a preview on the wood, then the poster alone on paper. */
+.poster-page {
+    min-height: 100vh;
+    padding: 1rem;
+}
+
+.poster-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    max-width: 56rem;
+    margin: 0 auto 1.25rem;
+}
+
+.poster-toolbar-label {
+    margin: 0;
+    color: var(--color-paper);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.poster-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.5rem;
+    max-width: 56rem;
+    margin: 0 auto;
+}
+
+.poster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 26rem);
+    aspect-ratio: 148 / 210;
+    padding: 1.75rem 1.5rem 1.25rem;
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-card);
+    box-shadow: 6px 6px 0 var(--color-abyss);
+    color: var(--color-ink);
+    text-align: center;
+}
+
+.poster-emblem {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+}
+
+.poster-kicker {
+    margin: 0.75rem 0 0;
+    color: var(--color-ink-soft);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.poster-place {
+    margin: 0.375rem 0 0;
+    color: var(--color-burgundy);
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.poster-halte {
+    margin: 0.25rem 0 0;
+    font-weight: 700;
+}
+
+.poster-qr {
+    width: 62%;
+    margin-top: auto;
+    padding: 0.75rem;
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-field);
+    background-color: #fff;
+    box-shadow: var(--shadow-sticker);
+}
+
+.poster-qr img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.poster-hand {
+    margin: 0.875rem 0 0;
+    color: var(--color-sea);
+    font-family: var(--font-hand);
+    font-size: 1.5rem;
+    line-height: 1.1;
+}
+
+.poster-ref {
+    margin: auto 0 0;
+    padding-top: 0.75rem;
+    color: var(--color-ink-faint);
+    font-size: 0.6875rem;
+}
+
+.poster-tips {
+    flex: 1 1 16rem;
+    max-width: 22rem;
+}
+
+.poster-tips h2 {
+    margin: 0 0 0.5rem;
+}
+
+.poster-tips ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.poster-tips li + li {
+    margin-top: 0.375rem;
+}
+
+@page {
+    size: A5 portrait;
+    margin: 0;
+}
+
+@media print {
+    .poster-page {
+        min-height: 0;
+        padding: 0;
+        background: none;
+    }
+
+    .poster-toolbar,
+    .poster-tips {
+        display: none;
+    }
+
+    .poster-layout {
+        display: block;
+        max-width: none;
+    }
+
+    .poster {
+        width: 148mm;
+        height: 210mm;
+        padding: 14mm 12mm 8mm;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        print-color-adjust: exact;
+    }
+
+    .poster-emblem {
+        width: 24mm;
+        height: 24mm;
+    }
+
+    .poster-kicker {
+        font-size: 9pt;
+    }
+
+    .poster-place {
+        font-size: 30pt;
+    }
+
+    .poster-halte {
+        font-size: 14pt;
+    }
+
+    .poster-hand {
+        font-size: 22pt;
+    }
+
+    .poster-ref {
+        font-size: 8pt;
     }
 }
 

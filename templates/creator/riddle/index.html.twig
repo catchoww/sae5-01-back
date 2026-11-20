@@ -11,6 +11,8 @@
     {% if hunt.canChangeItsCourse %}
         <a class="button" href="{{ path('creator_riddle_new', {id: hunt.id, type: 'free_text'}) }}">{{ ui.icon('plus') }} Ajouter une énigme à réponse libre</a>
         <a class="button button-paper" href="{{ path('creator_riddle_new', {id: hunt.id, type: 'choice'}) }}">{{ ui.icon('plus') }} Ajouter une énigme à choix</a>
+        <a class="button button-paper" href="{{ path('creator_riddle_new', {id: hunt.id, type: 'qr_code'}) }}">{{ ui.icon('plus') }} Ajouter une énigme QR code</a>
+        <a class="button button-paper" href="{{ path('creator_riddle_new', {id: hunt.id, type: 'position'}) }}">{{ ui.icon('plus') }} Ajouter une énigme à position</a>
     {% endif %}
 {% endblock %}
 
@@ -46,6 +48,9 @@
                         <td class="actions">
                             {% if row.editable %}
                                 <a href="{{ path('creator_riddle_edit', {id: hunt.id, riddleId: riddle.id}) }}" aria-label="Modifier la halte {{ loop.index }}">Modifier</a>
+                            {% endif %}
+                            {% if row.poster %}
+                                <a href="{{ path('creator_riddle_poster', {id: hunt.id, riddleId: riddle.id}) }}" aria-label="Affiche de la halte {{ loop.index }}">Affiche</a>
                             {% endif %}
                             {% if hunt.canChangeItsCourse %}
                                 {% if not loop.first %}

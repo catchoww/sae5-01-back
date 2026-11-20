@@ -206,6 +206,8 @@ the menu opens the player app at `PLAYER_APP_URL`: `/` by default, for that sing
 | `/creator/`                                     | the dashboard: counts, the team's hunts and the five latest events of their players |
 | `/creator/hunts/{id}/results`                   | every participation of a hunt, its crew, time and penalties, then the crews' scores |
 | `/creator/hunts/{id}/results/{participationId}` | the time, attempts and penalty of each riddle for one participation                 |
+| `/creator/hunts/{id}/riddles`                   | the course of a hunt, its riddles in order, and the forms of the four types         |
+| `/creator/hunts/{id}/riddles/{riddleId}/poster` | the A5 poster of a QR code riddle, to print and put up at the halte                 |
 | `/creator/teams`                                | the user's teams, with their leader, members and number of hunts                    |
 | `/creator/teams/new`                            | creates a team led by the user                                                      |
 | `/creator/teams/{id}`                           | a team and its members; a member who does not lead it can leave it                  |
@@ -233,6 +235,14 @@ shows it and lets the designer replace or remove it. Uploaded images are stored 
 `public/creator/uploads/` (`emblems/` for the hunts, `riddles/` for the riddle places) and served
 under `/creator/uploads/`. The old file is deleted when an image is replaced or removed, and when
 its hunt is deleted.
+
+A riddle is a free text, a multiple choice, a QR code or a position. The server draws the token of
+a QR code riddle (20 characters, no 0, O, 1 nor I): the designer never types it, and the poster's QR
+code holds it alone. « Générer un nouveau code » on the edit page draws another one when a poster
+was torn down or copied; the old poster stops working. The poster page shows the A5 poster on the
+wood with « Imprimer », and the print stylesheet keeps the poster alone. A position riddle asks for
+the point to reach, which is not the riddle's place, and a radius from 10 to 500 m; « Ma position »
+fills the point from the browser, on HTTPS or `localhost` only.
 ## Demo Dataset
 
 Loaded by `composer db`, and on the first start of the containers.
