@@ -95,8 +95,10 @@ docker compose exec php composer test
 ```
 
 `vendor/` and `var/` live in Docker volumes rather than in the project folder: through a Windows
-bind mount, Symfony takes several seconds per request. `docker compose down -v` deletes these
-volumes and the database; the next start reinstalls everything.
+bind mount, Symfony takes several seconds per request. The images uploaded from the back office
+live in the `uploads` volume, mounted on `public/creator/uploads/`, so they survive a rebuild and
+never reach Git. `docker compose down -v` deletes these volumes and the database; the next start
+reinstalls everything.
 
 Without PHP on the host, the GrumPHP Git hooks cannot run. Make them call the container (to redo
 after each `composer install` that rewrites them):
@@ -161,6 +163,8 @@ Rules worth knowing before calling the API:
   Joining a hunt of one's own team answers 403, joining twice 409.
 - A hunt has an `area` (free text), a `difficulty` (`easy`, `medium` or `hard`) and an `emblem`, the
   key of one of the player app's illustrations: `anchor`, `book`, `compass`, `crown`, `lighthouse` or `tower`.
+  `emblemImageUrl` is the path of an image the designers uploaded, to show instead of that
+  illustration; it is `null` without one, and `emblem` stays the fallback.
 - A participation never sends the answers: no accepted answer, no right choice, no QR code token and
   no arrival point. The riddles not unlocked yet never leave the server.
 - `POST /api/participations/{id}/next-riddle` answers like `GET /api/participations/{id}`. The first
@@ -217,6 +221,12 @@ At `/creator/hunts`, a designer sees the hunts of all their teams, with their st
 participants. They create a hunt as a draft, with its name, description, area, difficulty, emblem
 and team, edit it, publish it once it has a riddle, archive it once published, and delete it after
 a confirmation as long as nobody joined it. Another team's hunt answers 403.
+
+A hunt can also get its own emblem image: PNG, WebP or JPEG, square, 1 MB at most. The edit page
+shows it and lets the designer replace or remove it. Uploaded images are stored under
+`public/creator/uploads/` (`emblems/` for the hunts, `riddles/` for the riddle places) and served
+under `/creator/uploads/`. The old file is deleted when an image is replaced or removed, and when
+its hunt is deleted.
 ## Demo Dataset
 
 Loaded by `composer db`, and on the first start of the containers.
