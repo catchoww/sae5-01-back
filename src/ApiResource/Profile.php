@@ -42,12 +42,12 @@ final class Profile
 
     #[Groups(['profile:write'])]
     #[Assert\NotBlank(message: 'Indique ton prénom.', normalizer: 'trim')]
-    #[Assert\Length(max: 80)]
+    #[Assert\Length(max: 80, maxMessage: 'Le prénom fait au plus {{ limit }} caractères.')]
     public string $firstName;
 
     #[Groups(['profile:write'])]
     #[Assert\NotBlank(message: 'Indique ton nom.', normalizer: 'trim')]
-    #[Assert\Length(max: 80)]
+    #[Assert\Length(max: 80, maxMessage: 'Le nom fait au plus {{ limit }} caractères.')]
     public string $lastName;
 
     public string $email;
