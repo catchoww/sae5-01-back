@@ -833,6 +833,18 @@ textarea {
     font-weight: 600;
 }
 
+/* « Ma position » under the point to reach, its answer beside it. */
+.position-fill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.875rem;
+    margin: 0;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
 .emblem-preview {
     display: flex;
     align-items: center;

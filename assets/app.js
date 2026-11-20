@@ -1,1 +1,40 @@
 import './styles/app.css';
+
+/**
+ * « Ma position » in the form of a position riddle: fills the point to reach with the
+ * browser's position. The browser asks first, and only gives it on HTTPS or localhost.
+ */
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-fill-position]');
+    if (!button) {
+        return;
+    }
+
+    const form = button.closest('form');
+    const latitude = form.querySelector('[data-position="latitude"]');
+    const longitude = form.querySelector('[data-position="longitude"]');
+    const status = form.querySelector('[data-position-status]');
+
+    if (!('geolocation' in navigator)) {
+        status.textContent = 'Ce navigateur ne donne pas sa position : saisis les coordonnées.';
+        return;
+    }
+
+    button.disabled = true;
+    status.textContent = 'Recherche de ta position…';
+    navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+            latitude.value = coords.latitude.toFixed(7);
+            longitude.value = coords.longitude.toFixed(7);
+            status.textContent = `Position trouvée, à ${Math.round(coords.accuracy)} m près.`;
+            button.disabled = false;
+        },
+        (error) => {
+            status.textContent = error.code === error.PERMISSION_DENIED
+                ? 'Le navigateur a refusé de donner ta position.'
+                : 'Position introuvable pour le moment : réessaie, ou saisis les coordonnées.';
+            button.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 15000 },
+    );
+});

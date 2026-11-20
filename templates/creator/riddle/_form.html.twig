@@ -1,5 +1,18 @@
 {{ form_start(form) }}
     {{ form_errors(form) }}
+    {% if form.latitude is defined %}
+        {# A position riddle: « Ma position » fills the point to reach from the browser. #}
+        {% for child in form|filter(child => child.vars.name not in ['latitude', 'longitude', 'radiusMeter', '_token']) %}
+            {{ form_row(child) }}
+        {% endfor %}
+        {{ form_row(form.latitude) }}
+        {{ form_row(form.longitude) }}
+        <p class="position-fill">
+            <button type="button" class="button button-paper" data-fill-position>Ma position</button>
+            <span data-position-status aria-live="polite"></span>
+        </p>
+        {{ form_row(form.radiusMeter) }}
+    {% endif %}
     {{ form_rest(form) }}
 <button type="submit">{{ button_label }}</button>
 {{ form_end(form) }}
