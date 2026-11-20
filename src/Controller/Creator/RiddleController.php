@@ -12,7 +12,9 @@ use App\Entity\Riddle;
 use App\Entity\TreasureHunt;
 use App\Form\ChoiceRiddleType;
 use App\Form\FreeTextRiddleType;
+use App\Form\QrCodeRiddleType;
 use App\Security\Voter\TreasureHuntVoter;
+use App\Service\QrCodeTokenGenerator;
 use App\Service\RiddleImageUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -27,8 +29,8 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The course of a hunt: its riddles in order. Free text and choice riddles are written here;
- * QR code and position riddles come with « Add QR code and position riddles in the back office ».
+ * The course of a hunt: its riddles in order, of the four types. A QR code riddle gets its token
+ * from the server; position riddles come with « Add QR code and position riddles in the back office ».
  */
 #[Route('/creator/hunts/{id}/riddles', requirements: ['id' => '\d+'])]
 #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
@@ -37,6 +39,7 @@ final class RiddleController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly RiddleImageUploader $imageUploader,
+        private readonly QrCodeTokenGenerator $tokenGenerator,
     ) {
     }
 
@@ -55,14 +58,18 @@ final class RiddleController extends AbstractController
         return $this->render('creator/riddle/index.html.twig', ['hunt' => $hunt, 'rows' => $rows]);
     }
 
-    #[Route('/new/{type}', name: 'creator_riddle_new', requirements: ['type' => 'free_text|choice'], methods: ['GET', 'POST'])]
+    #[Route('/new/{type}', name: 'creator_riddle_new', requirements: ['type' => 'free_text|choice|qr_code'], methods: ['GET', 'POST'])]
     public function new(Request $request, TreasureHunt $hunt, string $type): Response
     {
         if (!$hunt->canChangeItsCourse()) {
             return $this->locked($hunt);
         }
 
-        $riddle = 'choice' === $type ? new ChoiceRiddle() : new FreeTextRiddle();
+        $riddle = match ($type) {
+            'choice' => new ChoiceRiddle(),
+            'qr_code' => new QrCodeRiddle()->setExpectedToken($this->tokenGenerator->generate()),
+            default => new FreeTextRiddle(),
+        };
         $riddle->setOrderInHunt($hunt->nextRiddleOrder());
         $hunt->addRiddle($riddle);
 
@@ -92,7 +99,7 @@ final class RiddleController extends AbstractController
 
         $formType = self::formTypeOf($riddle);
         if (null === $formType) {
-            $this->addFlash('error', 'Les énigmes QR code et position se modifient bientôt ici.');
+            $this->addFlash('error', 'Les énigmes position se modifient bientôt ici.');
 
             return $this->redirectToRoute('creator_riddle_index', ['id' => $hunt->getId()]);
         }
@@ -206,6 +213,7 @@ final class RiddleController extends AbstractController
         return match (true) {
             $riddle instanceof FreeTextRiddle => FreeTextRiddleType::class,
             $riddle instanceof ChoiceRiddle => ChoiceRiddleType::class,
+            $riddle instanceof QrCodeRiddle => QrCodeRiddleType::class,
             default => null,
         };
     }

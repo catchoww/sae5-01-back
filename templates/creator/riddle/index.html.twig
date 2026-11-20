@@ -11,6 +11,7 @@
     {% if hunt.canChangeItsCourse %}
         <a class="button" href="{{ path('creator_riddle_new', {id: hunt.id, type: 'free_text'}) }}">{{ ui.icon('plus') }} Ajouter une énigme à réponse libre</a>
         <a class="button button-paper" href="{{ path('creator_riddle_new', {id: hunt.id, type: 'choice'}) }}">{{ ui.icon('plus') }} Ajouter une énigme à choix</a>
+        <a class="button button-paper" href="{{ path('creator_riddle_new', {id: hunt.id, type: 'qr_code'}) }}">{{ ui.icon('plus') }} Ajouter une énigme QR code</a>
     {% endif %}
 {% endblock %}
 
