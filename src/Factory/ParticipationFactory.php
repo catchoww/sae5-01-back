@@ -3,6 +3,7 @@
 namespace App\Factory;
 
 use App\Entity\Participation;
+use App\Enum\ParticipationStatus;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -27,7 +28,7 @@ final class ParticipationFactory extends PersistentObjectFactory
             return [
                 'finishedAt' => $startedAt->modify(\sprintf('+%d seconds', $totalTimeSeconds)),
                 'startedAt' => $startedAt,
-                'status' => 'completed',
+                'status' => ParticipationStatus::Finished,
                 'totalTimeSeconds' => $totalTimeSeconds,
             ];
         });
@@ -39,7 +40,7 @@ final class ParticipationFactory extends PersistentObjectFactory
         return [
             'participant' => UserFactory::new(),
             'startedAt' => \DateTimeImmutable::createFromMutable(self::faker()->dateTimeBetween('-1 month', '-1 hour')),
-            'status' => 'in_progress',
+            'status' => ParticipationStatus::InProgress,
             'treasureHunt' => TreasureHuntFactory::new()->published(),
         ];
     }
