@@ -15,6 +15,7 @@ use App\Form\FreeTextRiddleType;
 use App\Form\GeoRiddleType;
 use App\Form\QrCodeRiddleType;
 use App\Security\Voter\TreasureHuntVoter;
+use App\Service\QrCodeImage;
 use App\Service\QrCodeTokenGenerator;
 use App\Service\RiddleImageUploader;
 use Doctrine\ORM\EntityManagerInterface;
@@ -53,6 +54,7 @@ final class RiddleController extends AbstractController
                 'riddle' => $riddle,
                 'type' => self::typeLabel($riddle),
                 'editable' => null !== self::formTypeOf($riddle),
+                'poster' => $riddle instanceof QrCodeRiddle,
             ];
         }
 
@@ -123,6 +125,30 @@ final class RiddleController extends AbstractController
             'form' => $form,
             'type_label' => self::typeLabel($riddle),
             'qr_code' => $riddle instanceof QrCodeRiddle,
+        ]);
+    }
+
+    /**
+     * The A5 poster of a QR code riddle, to print and put up at the halte: on screen a preview on
+     * the wood, on paper the poster alone.
+     */
+    #[Route('/{riddleId}/poster', name: 'creator_riddle_poster', requirements: ['riddleId' => '\d+'], methods: ['GET'])]
+    public function poster(TreasureHunt $hunt, #[MapEntity(id: 'riddleId')] Riddle $riddle, QrCodeImage $qrCodeImage): Response
+    {
+        $this->denyUnlessInHunt($hunt, $riddle);
+        if (!$riddle instanceof QrCodeRiddle) {
+            throw $this->createNotFoundException('Seule une énigme QR code a une affiche.');
+        }
+
+        // The halte number the players see: the riddle's place in the course, whatever its order value.
+        $halte = 1 + (int) array_search($riddle, $hunt->getRiddles()->getValues(), true);
+
+        return $this->render('creator/riddle/poster.html.twig', [
+            'hunt' => $hunt,
+            'riddle' => $riddle,
+            'halte' => $halte,
+            'halte_roman' => self::roman($halte),
+            'qr_code' => $qrCodeImage->dataUri((string) $riddle->getExpectedToken()),
         ]);
     }
 
@@ -240,6 +266,25 @@ final class RiddleController extends AbstractController
             $riddle instanceof GeoRiddle => GeoRiddleType::class,
             default => null,
         };
+    }
+
+    /**
+     * A halte number as the player app writes it, in Roman numerals.
+     *
+     * Exemples : 4 → "IV", 9 → "IX", 14 → "XIV"
+     */
+    private static function roman(int $number): string
+    {
+        $numerals = ['M' => 1000, 'CM' => 900, 'D' => 500, 'CD' => 400, 'C' => 100, 'XC' => 90, 'L' => 50, 'XL' => 40, 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1];
+        $roman = '';
+        foreach ($numerals as $numeral => $value) {
+            while ($number >= $value) {
+                $roman .= $numeral;
+                $number -= $value;
+            }
+        }
+
+        return $roman;
     }
 
     private static function typeLabel(Riddle $riddle): string

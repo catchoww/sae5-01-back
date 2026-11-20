@@ -49,6 +49,9 @@
                             {% if row.editable %}
                                 <a href="{{ path('creator_riddle_edit', {id: hunt.id, riddleId: riddle.id}) }}" aria-label="Modifier la halte {{ loop.index }}">Modifier</a>
                             {% endif %}
+                            {% if row.poster %}
+                                <a href="{{ path('creator_riddle_poster', {id: hunt.id, riddleId: riddle.id}) }}" aria-label="Affiche de la halte {{ loop.index }}">Affiche</a>
+                            {% endif %}
                             {% if hunt.canChangeItsCourse %}
                                 {% if not loop.first %}
                                     <form method="post" action="{{ path('creator_riddle_move', {id: hunt.id, riddleId: riddle.id, direction: 'up'}) }}">

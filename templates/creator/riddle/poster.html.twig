@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Affiche de la halte {{ halte }} · {{ hunt.name }} · Espace concepteurs{% endblock %}
+
+{# On screen, the poster on the wood with its tools; on paper, the poster alone at A5. #}
+{% block body %}
+    {% set emblem = hunt.emblemImagePath ?? asset('images/emblem-' ~ hunt.emblem.value ~ '.webp') %}
+    <div class="poster-page surface-wood">
+        <header class="poster-toolbar">
+            <a class="button button-paper" href="{{ path('creator_riddle_edit', {id: hunt.id, riddleId: riddle.id}) }}">Retour à l’énigme</a>
+            <p class="poster-toolbar-label">Aperçu avant impression · A5</p>
+            <button type="button" class="button button-gold" data-print>Imprimer</button>
+        </header>
+
+        <div class="poster-layout">
+            <article class="poster surface-paper" aria-label="Affiche de la halte {{ halte }}">
+                <img class="poster-emblem" src="{{ emblem }}" alt="" width="96" height="96">
+                <p class="poster-kicker">Chasse au trésor · IUT de Reims</p>
+                <h1 class="poster-place">{{ riddle.placeName ?? hunt.name }}</h1>
+                <p class="poster-halte">Halte {{ halte_roman }}</p>
+                <div class="poster-qr">
+                    <img src="{{ qr_code }}" alt="QR code de la halte {{ halte }}" width="480" height="480">
+                </div>
+                <p class="poster-hand">tu cherches le trésor ? scanne-moi !</p>
+                <p class="poster-ref">Réf. {{ hunt.id }}-{{ halte }} · ne révèle rien de la réponse</p>
+            </article>
+
+            <aside class="card poster-tips" aria-labelledby="poster-tips-title">
+                <h2 id="poster-tips-title">Avant de coller</h2>
+                <ul>
+                    <li>Imprime-la en couleur, sur du papier épais.</li>
+                    <li>Colle-la à hauteur des yeux, à l’abri de la pluie.</li>
+                    <li>Une fois en place, scanne-la toi-même avec l’appli pour vérifier.</li>
+                </ul>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

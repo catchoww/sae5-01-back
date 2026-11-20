@@ -15,6 +15,7 @@
     {% if qr_code %}
         <section class="card qr-token" aria-labelledby="qr-token-title">
             <h2 id="qr-token-title">Code du QR code</h2>
+            <p><a class="button button-gold" href="{{ path('creator_riddle_poster', {id: hunt.id, riddleId: riddle.id}) }}">Imprimer l’affiche</a></p>
             <p>Le serveur a tiré ce code au hasard : il ne se tape pas. Si l’affiche a été arrachée ou copiée, génère-en un nouveau, puis imprime la nouvelle affiche. L’ancienne ne marchera plus.</p>
             <form method="post" action="{{ path('creator_riddle_renew_token', {id: hunt.id, riddleId: riddle.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('renew-token') }}">

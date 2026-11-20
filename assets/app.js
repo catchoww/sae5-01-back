@@ -1,5 +1,12 @@
 import './styles/app.css';
 
+/** « Imprimer » on the poster of a QR code riddle: the print stylesheet keeps the poster alone. */
+document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-print]')) {
+        window.print();
+    }
+});
+
 /**
  * « Ma position » in the form of a position riddle: fills the point to reach with the
  * browser's position. The browser asks first, and only gives it on HTTPS or localhost.
