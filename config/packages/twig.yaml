@@ -1,6 +1,9 @@
 twig:
     file_name_pattern: '*.twig'
     form_themes: ['creator/form_theme.html.twig']
+    # PHP runs in UTC, in the containers as in the CI: the pages show the time of Reims.
+    date:
+        timezone: Europe/Paris
     globals:
         player_app_url: '%env(PLAYER_APP_URL)%'
 
