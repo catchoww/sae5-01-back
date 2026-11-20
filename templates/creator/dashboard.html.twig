@@ -1,0 +1,90 @@
+{% extends 'creator/base.html.twig' %}
+{% import 'creator/_macros.html.twig' as ui %}
+
+{% block title %}Tableau de bord · Espace concepteurs{% endblock %}
+
+{% block eyebrow %}{{ app.user.teams|length > 1 ? 'Équipes' : 'Équipe' }} {{ app.user.teams|map(team => team.name)|join(', ') }}{% endblock %}
+
+{% block heading %}Ahoy, {{ app.user.firstName }}&nbsp;!{% endblock %}
+
+{% block page_actions %}
+    <a class="button" href="{{ path('creator_hunt_new') }}">{{ ui.icon('plus') }} Nouvelle chasse</a>
+{% endblock %}
+
+{% block content %}
+    <div class="dashboard-stats">
+        {{ ui.stat(counts.published, counts.published > 1 ? 'chasses publiées' : 'chasse publiée', 'foam', 'hunts') }}
+        {{ ui.stat(counts.drafts, 'en brouillon', 'paper', 'draft') }}
+        {{ ui.stat(counts.players, counts.players > 1 ? 'joueurs inscrits' : 'joueur inscrit', 'sand', 'team') }}
+        {{ ui.stat(counts.finishers, counts.finishers > 1 ? 'ont trouvé le trésor' : 'a trouvé le trésor', 'gold', 'medal') }}
+    </div>
+
+    <div class="dashboard-panels">
+        <section class="card" aria-labelledby="dashboard-hunts">
+            <div class="card-header">
+                <h2 id="dashboard-hunts">Les chasses de l’équipe</h2>
+                <a href="{{ path('creator_hunt_index') }}">Tout voir<span class="sr-only"> les chasses</span></a>
+            </div>
+
+            {% if hunts is empty %}
+                <p>Ton équipe n’a pas encore de chasse.</p>
+            {% else %}
+                <table class="dashboard-hunts">
+                    <thead>
+                        <tr>
+                            <th scope="col">Chasse</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Haltes</th>
+                            <th scope="col">Joueurs</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in hunts %}
+                            {% set hunt = row.hunt %}
+                            <tr>
+                                <th scope="row">
+                                    <a href="{{ path('creator_riddle_index', {id: hunt.id}) }}">
+                                        <img class="illustration" src="{{ hunt.emblemImagePath ?? asset('images/emblem-' ~ hunt.emblem.value ~ '.webp') }}" alt="" width="34" height="34">
+                                        {{ hunt.name }}
+                                    </a>
+                                </th>
+                                <td>{{ ui.hunt_status_tag(hunt.status) }}</td>
+                                <td data-label="Haltes">{{ row.riddlesCount }}</td>
+                                <td data-label="Joueurs">{{ row.participantsCount }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+
+        <section class="card" aria-labelledby="dashboard-live">
+            <h2 id="dashboard-live">En direct</h2>
+
+            {% if events is empty %}
+                <p class="hand-note">Rien ne bouge encore sur tes chasses.</p>
+            {% else %}
+                <ol class="activity">
+                    {% for event in events %}
+                        <li class="activity-{{ event.kind }}">
+                            <span class="activity-icon">{{ ui.icon({embarked: 'plus', halte: 'flag', treasure: 'medal'}[event.kind]) }}</span>
+                            <p>
+                                <b>{{ event.player }}</b>
+                                {%- if event.crew %} avec {{ event.crew }}{% endif %}
+                                {% if event.kind == 'embarked' -%}
+                                    vient d’embarquer
+                                {%- elseif event.kind == 'halte' -%}
+                                    halte {{ event.halte }}
+                                {%- else -%}
+                                    a trouvé le trésor en {{ ui.duration(event.totalTimeSeconds) }}
+                                {%- endif %}
+                                <span class="activity-meta">{{ event.hunt }} · <time datetime="{{ event.happenedAt|date('c') }}">le {{ event.happenedAt|date('d/m à H:i') }}</time></span>
+                            </p>
+                        </li>
+                    {% endfor %}
+                </ol>
+                <p class="hand-note">Ça bouge sur tes chasses&nbsp;!</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

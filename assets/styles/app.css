@@ -1278,3 +1278,265 @@ textarea {
         padding: 1.625rem 2rem 2rem;
     }
 }
+
+/* Dashboard: four tiles, the team's hunts and the latest events. */
+.stat-gold {
+    background-color: color-mix(in srgb, var(--color-gold) 45%, var(--color-paper));
+}
+
+.stat-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--color-ink);
+    border-radius: 50%;
+    background-color: var(--color-paper);
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.dashboard-stats .stat {
+    gap: 0.625rem;
+    padding: 0.75rem;
+}
+
+.dashboard-stats .stat-value {
+    font-size: 1.625rem;
+}
+
+.dashboard-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.375rem;
+    align-items: start;
+}
+
+.dashboard-panels h2 {
+    font-size: 1.1875rem;
+}
+
+.dashboard-panels .hand-note {
+    margin-top: 0.625rem;
+}
+
+.card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+}
+
+.card-header a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-vermilion);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.dashboard-hunts,
+.dashboard-hunts tbody {
+    display: block;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dashboard-hunts thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.dashboard-hunts tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.875rem;
+    padding: 0.5rem 0;
+    border-bottom: var(--line-dashed);
+}
+
+.dashboard-hunts tbody tr:last-child {
+    border-bottom: 0;
+}
+
+.dashboard-hunts :is(th, td) {
+    padding: 0;
+    font-weight: 400;
+    text-align: left;
+}
+
+.dashboard-hunts tbody th {
+    flex-basis: 100%;
+}
+
+.dashboard-hunts th a {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.dashboard-hunts th a:hover {
+    text-decoration: underline;
+}
+
+.dashboard-hunts td[data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--color-ink-soft);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.activity {
+    margin: 0.375rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activity li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6875rem;
+    padding: 0.5625rem 0;
+    border-bottom: var(--line-dashed);
+}
+
+.activity-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 2.5px solid var(--color-ink);
+    border-radius: 50%;
+    background-color: var(--color-paper);
+}
+
+.activity-icon .icon {
+    width: 17px;
+    height: 17px;
+}
+
+.activity-embarked .activity-icon {
+    color: var(--color-sea);
+}
+
+.activity-halte .activity-icon {
+    color: var(--color-vermilion);
+}
+
+.activity-treasure .activity-icon {
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+}
+
+.activity p {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+}
+
+.activity-meta {
+    display: block;
+    margin-top: 0.125rem;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+}
+
+@media (min-width: 48rem) {
+    .dashboard-stats {
+        gap: 1.125rem;
+    }
+
+    .dashboard-stats .stat {
+        gap: 0.875rem;
+        padding: 1rem 1.125rem;
+    }
+
+    .dashboard-stats .stat-value {
+        font-size: 2rem;
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+    }
+
+    .stat-icon .icon {
+        width: 26px;
+        height: 26px;
+    }
+
+    .dashboard-hunts {
+        display: table;
+    }
+
+    .dashboard-hunts tbody {
+        display: table-row-group;
+    }
+
+    .dashboard-hunts thead {
+        position: static;
+        display: table-header-group;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+    }
+
+    .dashboard-hunts tr {
+        display: table-row;
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .dashboard-hunts :is(thead, tbody) :is(th, td) {
+        padding: 0.375rem 0.875rem;
+        border-bottom: var(--line-dashed);
+        vertical-align: middle;
+    }
+
+    .dashboard-hunts thead th {
+        padding-block: 0.625rem;
+        border-bottom: 3px solid var(--color-ink);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .dashboard-hunts tbody tr:last-child :is(th, td) {
+        border-bottom: 0;
+    }
+
+    .dashboard-hunts td[data-label]::before {
+        content: none;
+    }
+}
+
+@media (min-width: 64rem) {
+    .dashboard-stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .dashboard-panels {
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    }
+}

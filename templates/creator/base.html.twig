@@ -23,6 +23,13 @@
                 <nav class="frame-nav" aria-label="Navigation principale">
                     <ul>
                         <li>
+                            <a href="{{ path('creator_home') }}"{% if route == 'creator_home' %} aria-current="page"{% endif %}>
+                                {{- ui.icon('dashboard') -}}
+                                <span class="frame-nav-long">Tableau de bord</span>
+                                <span class="frame-nav-short">Bord</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="{{ path('creator_hunt_index') }}"{% if route starts with 'creator_hunt' or route starts with 'creator_riddle' or route starts with 'creator_result' %} aria-current="page"{% endif %}>
                                 {{- ui.icon('hunts') -}}
                                 <span>Chasses</span>
