@@ -122,7 +122,28 @@ final class RiddleController extends AbstractController
             'riddle' => $riddle,
             'form' => $form,
             'type_label' => self::typeLabel($riddle),
+            'qr_code' => $riddle instanceof QrCodeRiddle,
         ]);
+    }
+
+    /**
+     * Draws a new token for a QR code riddle, when its poster was torn down or copied: the old
+     * poster stops working, even for the players already on their way.
+     */
+    #[Route('/{riddleId}/token', name: 'creator_riddle_renew_token', requirements: ['riddleId' => '\d+'], methods: ['POST'])]
+    #[IsCsrfTokenValid('renew-token')]
+    public function renewToken(TreasureHunt $hunt, #[MapEntity(id: 'riddleId')] Riddle $riddle): RedirectResponse
+    {
+        $this->denyUnlessInHunt($hunt, $riddle);
+        if (!$riddle instanceof QrCodeRiddle) {
+            throw $this->createNotFoundException('Seule une énigme QR code a un code à renouveler.');
+        }
+
+        $riddle->setExpectedToken($this->tokenGenerator->generate());
+        $this->entityManager->flush();
+        $this->addFlash('success', 'Nouveau code généré : imprime la nouvelle affiche, l’ancienne ne marche plus.');
+
+        return $this->redirectToRoute('creator_riddle_edit', ['id' => $hunt->getId(), 'riddleId' => $riddle->getId()]);
     }
 
     #[Route('/{riddleId}/move/{direction}', name: 'creator_riddle_move', requirements: ['riddleId' => '\d+', 'direction' => 'up|down'], methods: ['POST'])]

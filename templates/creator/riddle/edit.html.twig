@@ -12,5 +12,15 @@
         <p>Photo actuelle : <img src="{{ riddle.placeImagePath }}" alt="" width="160"></p>
     {% endif %}
     {{ include('creator/riddle/_form.html.twig', {button_label: 'Enregistrer'}) }}
+    {% if qr_code %}
+        <section class="card qr-token" aria-labelledby="qr-token-title">
+            <h2 id="qr-token-title">Code du QR code</h2>
+            <p>Le serveur a tiré ce code au hasard : il ne se tape pas. Si l’affiche a été arrachée ou copiée, génère-en un nouveau, puis imprime la nouvelle affiche. L’ancienne ne marchera plus.</p>
+            <form method="post" action="{{ path('creator_riddle_renew_token', {id: hunt.id, riddleId: riddle.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('renew-token') }}">
+                <button type="submit" class="button button-paper">Générer un nouveau code</button>
+            </form>
+        </section>
+    {% endif %}
     <p><a href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Annuler</a></p>
 {% endblock %}
