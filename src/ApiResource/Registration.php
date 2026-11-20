@@ -29,16 +29,16 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class Registration
 {
     #[Assert\NotBlank(message: 'Indique ton prénom.', normalizer: 'trim')]
-    #[Assert\Length(max: 80)]
+    #[Assert\Length(max: 80, maxMessage: 'Le prénom fait au plus {{ limit }} caractères.')]
     public string $firstName = '';
 
     #[Assert\NotBlank(message: 'Indique ton nom.', normalizer: 'trim')]
-    #[Assert\Length(max: 80)]
+    #[Assert\Length(max: 80, maxMessage: 'Le nom fait au plus {{ limit }} caractères.')]
     public string $lastName = '';
 
     #[Assert\NotBlank(message: 'Indique ton adresse universitaire.', normalizer: 'trim')]
     #[Assert\Email(message: 'Cette adresse ne ressemble pas à une adresse mail.')]
-    #[Assert\Length(max: 180)]
+    #[Assert\Length(max: 180, maxMessage: "L'adresse fait au plus {{ limit }} caractères.")]
     public string $email = '';
 
     #[Assert\NotBlank(message: 'Choisis un mot de passe.')]
