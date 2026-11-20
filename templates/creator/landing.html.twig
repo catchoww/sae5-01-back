@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{# Sign-in and sign-up: the island on the sea, the form in a card on the paper. #}
+{% block body %}
+    <div class="landing">
+        <div class="landing-sea">
+            <img class="landing-island" src="{{ asset('images/island.webp') }}" alt="" width="720" height="1302">
+            <p class="hand-note landing-note">ici, c’est toi qui caches les trésors.</p>
+        </div>
+
+        <main class="landing-main">
+            <div class="card landing-card">
+                {% block card %}{% endblock %}
+            </div>
+        </main>
+    </div>
+{% endblock %}

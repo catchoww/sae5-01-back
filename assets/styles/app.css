@@ -414,6 +414,189 @@ main {
     outline: none;
 }
 
+/*
+ * Sign-in and sign-up: a sea band with the island above the card on phones and tablets,
+ * the island over the left half on computers.
+ */
+.landing {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.landing-sea {
+    --focus-ring: var(--color-gold);
+    position: relative;
+    flex: none;
+    height: 330px;
+    overflow: hidden;
+    background-color: var(--color-sea);
+    background-image: radial-gradient(120% 90% at 50% 35%, transparent 45%, rgb(11 42 49 / 0.7) 100%), var(--tex-sea);
+    background-size: 100% 100%, 320px auto;
+    mask-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='22'%3E%3Cpath d='M0 0V12q16-12 32 0t32 0V0Z'/%3E%3C/svg%3E"),
+        linear-gradient(#000 0 0);
+    mask-size: 64px 22px, 100% calc(100% - 21px);
+    mask-position: left bottom, left top;
+    mask-repeat: repeat-x, no-repeat;
+}
+
+.landing-sea::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 22px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='22'%3E%3Cpath d='M0 10q16-12 32 0t32 0' fill='none' stroke='%232c1a16' stroke-width='3'/%3E%3C/svg%3E") left bottom / 64px 22px repeat-x;
+}
+
+.landing-island {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+}
+
+/* Deep water behind the handwritten line: the island under it is light. */
+.landing-sea::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1;
+    height: 45%;
+    background: linear-gradient(to bottom, rgb(11 42 49 / 0.85), transparent);
+}
+
+.landing-sea .landing-note {
+    position: absolute;
+    top: 2.75rem;
+    right: 1rem;
+    left: 1rem;
+    z-index: 2;
+    color: var(--color-paper);
+    font-size: 1.4375rem;
+    text-shadow: 0 2px 0 var(--color-abyss);
+}
+
+.landing-main {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    margin: -70px 0 0;
+    padding: 0 1rem 2rem;
+}
+
+.landing-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 30rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.375rem 1.375rem;
+}
+
+.landing-card h1 {
+    color: var(--color-burgundy);
+    font-size: 1.875rem;
+    line-height: 1.05;
+}
+
+.landing-card .hand-note {
+    margin-top: 0.25rem;
+}
+
+.landing-card form {
+    gap: 0.875rem;
+    max-width: none;
+}
+
+.landing-card button {
+    align-self: stretch;
+    margin-top: 0.25rem;
+}
+
+.landing-hint {
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+@media (min-width: 48rem) {
+    .landing-sea {
+        height: 560px;
+    }
+
+    .landing-sea .landing-note {
+        top: 2.5rem;
+        left: 2rem;
+        font-size: 1.625rem;
+    }
+
+    .landing-main {
+        margin-top: -90px;
+        padding-bottom: 2.5rem;
+    }
+
+    .landing-card {
+        padding: 2rem 2rem 1.75rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    .landing {
+        flex-direction: row;
+    }
+
+    .landing-sea {
+        flex: 0 0 50%;
+        height: auto;
+        min-height: 100vh;
+        border-right: 3px solid var(--color-ink);
+        mask-image: none;
+    }
+
+    .landing-sea::before {
+        top: auto;
+        bottom: 0;
+        height: 35%;
+        background: linear-gradient(to top, rgb(11 42 49 / 0.9), transparent);
+    }
+
+    .landing-sea::after {
+        display: none;
+    }
+
+    .landing-island {
+        object-position: 50% 50%;
+    }
+
+    .landing-sea .landing-note {
+        top: auto;
+        right: 2rem;
+        bottom: 1.625rem;
+        left: 2rem;
+        font-size: 1.5rem;
+    }
+
+    .landing-main {
+        display: grid;
+        flex: 1;
+        place-items: center;
+        margin: 0;
+        padding: 2rem;
+    }
+
+    .landing-card {
+        max-width: 26.25rem;
+    }
+}
+
 /* Sticker chrome: the shadow shrinks with depth, 4 px on the page, 3 px on a card, 2 px inside. */
 .card {
     padding: 1rem 1.125rem;
