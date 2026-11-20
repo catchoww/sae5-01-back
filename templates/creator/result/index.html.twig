@@ -8,68 +8,88 @@
 
 {% block heading %}Résultats{% endblock %}
 
+{% block page_actions %}
+    <a class="button button-paper" href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Haltes</a>
+{% endblock %}
+
 {% block content %}
     {% if results is empty %}
         <p>Personne n'a encore rejoint cette chasse.</p>
     {% else %}
-        <div class="table-scroll">
-            <table>
-                <thead>
-                    <tr>
-                        <th scope="col">Participant</th>
-                        <th scope="col">Équipage</th>
-                        <th scope="col">Statut</th>
-                        <th scope="col">Début</th>
-                        <th scope="col">Temps total</th>
-                        <th scope="col">Pénalités</th>
-                        <th scope="col">Énigmes résolues</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for result in results %}
-                        <tr>
-                            <th scope="row">
-                                <a href="{{ path('creator_result_show', {id: hunt.id, participationId: result.participationId}) }}">{{ result.firstName }} {{ result.lastName }}</a>
-                            </th>
-                            <td data-label="Équipage">{{ result.crewName ?? 'Seul' }}</td>
-                            <td data-label="Statut">{{ ui.status(result.status) }}</td>
-                            <td data-label="Début">{{ result.startedAt ? result.startedAt|date('d/m/Y H:i') : 'Pas commencée' }}</td>
-                            <td data-label="Temps total">{{ ui.duration(result.totalTimeSeconds) }}</td>
-                            <td data-label="Pénalités">{{ ui.duration(result.penaltySeconds) }}</td>
-                            <td data-label="Énigmes résolues">{{ result.solvedRiddles }} / {{ riddleCount }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        {% if crewScores is not empty %}
-            <h2>Équipages</h2>
-
-            <p class="help-text">Le temps d'un équipage est la moyenne des temps de ses membres qui ont terminé. Il reste provisoire tant qu'un membre joue encore.</p>
+        <section class="results-section" aria-labelledby="results-players">
+            <h2 id="results-players">Les joueurs</h2>
 
             <div class="table-scroll">
                 <table>
                     <thead>
                         <tr>
+                            <th scope="col">Joueur</th>
                             <th scope="col">Équipage</th>
-                            <th scope="col">Temps moyen</th>
-                            <th scope="col">Membres comptés</th>
-                            <th scope="col">Encore en jeu</th>
+                            <th scope="col">Avancée</th>
+                            <th scope="col">Malus</th>
+                            <th scope="col">Temps</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for score in crewScores %}
-                            <tr>
-                                <th scope="row">{{ score.crewName }}</th>
-                                <td data-label="Temps moyen">{{ ui.duration(score.totalTimeSeconds) }}{{ score.provisional ? ' (provisoire)' : '' }}</td>
-                                <td data-label="Membres comptés">{{ score.membersCounted }}</td>
-                                <td data-label="Encore en jeu">{{ score.membersPlaying }}</td>
+                        {% for result in results %}
+                            <tr class="results-row">
+                                <th scope="row">
+                                    <a href="{{ path('creator_result_show', {id: hunt.id, participationId: result.participationId}) }}">{{ result.firstName }} {{ result.lastName }}</a>
+                                </th>
+                                <td data-label="Équipage">{{ result.crewName ?? 'Seul' }}</td>
+                                <td data-label="Avancée">
+                                    <span class="progress">
+                                        {{- ui.pips(result.solvedRiddles, riddleCount, result.status.value in ['in_progress', 'paused']) -}}
+                                        <span>{{ result.solvedRiddles }} / {{ riddleCount }}</span>
+                                    </span>
+                                </td>
+                                <td data-label="Malus">{{ ui.penalty(result.penaltySeconds) }}</td>
+                                <td data-label="Temps">
+                                    {%- if result.finished -%}
+                                        <span class="results-time">{{ ui.duration(result.totalTimeSeconds) }}</span>
+                                    {%- else -%}
+                                        {{ result.startedAt ? ui.status(result.status) : 'Pas commencée' }}
+                                    {%- endif -%}
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
+        </section>
+
+        {% if crewScores is not empty %}
+            <section class="results-section" aria-labelledby="results-crews">
+                <h2 id="results-crews">Les équipages</h2>
+
+                <p class="help-text">Le temps d'un équipage est la moyenne des temps de ses membres qui ont terminé. Il reste provisoire tant qu'un membre joue encore.</p>
+
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Équipage</th>
+                                <th scope="col">Temps moyen</th>
+                                <th scope="col">Membres comptés</th>
+                                <th scope="col">Encore en jeu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for score in crewScores %}
+                                <tr>
+                                    <th scope="row">{{ score.crewName }}</th>
+                                    <td data-label="Temps moyen">
+                                        <span class="results-time">{{ ui.duration(score.totalTimeSeconds) }}</span>
+                                        {%- if score.provisional %} <span class="provisional">(provisoire)</span>{% endif %}
+                                    </td>
+                                    <td data-label="Membres comptés">{{ score.membersCounted }}</td>
+                                    <td data-label="Encore en jeu">{{ score.membersPlaying }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         {% endif %}
     {% endif %}
 {% endblock %}

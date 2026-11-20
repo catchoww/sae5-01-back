@@ -934,6 +934,117 @@ textarea {
     font-weight: 600;
 }
 
+/* Results: each player's progress as pips, like the player app. */
+.pips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.pip {
+    width: 11px;
+    height: 11px;
+    border: 2px solid rgb(44 26 22 / 0.28);
+    border-radius: 50%;
+}
+
+.pip-done {
+    border-color: var(--color-ink);
+    background-color: var(--color-gold);
+}
+
+.pip-current {
+    width: 15px;
+    height: 15px;
+    border-color: var(--color-ink);
+    background-color: var(--color-vermilion);
+}
+
+.progress {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.625rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.penalty {
+    color: var(--color-vermilion);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Rye has a single weight: a bold one would be drawn by the browser. */
+.stat-value .penalty {
+    font-weight: inherit;
+}
+
+.results-time {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.provisional {
+    color: var(--color-ink-soft);
+    font-style: italic;
+}
+
+.results-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* The player's name opens their detail; the link covers the whole row. */
+.results-row {
+    position: relative;
+}
+
+.results-row th a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.results-row:hover th a {
+    text-decoration-thickness: 2px;
+}
+
+.results-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.results-summary .stat {
+    padding: 0.75rem;
+}
+
+.results-summary .stat-value {
+    font-size: 1.375rem;
+}
+
+.results-pending {
+    color: var(--color-ink-soft);
+}
+
+@media (min-width: 64rem) {
+    .results-summary {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.125rem;
+    }
+
+    .results-summary .stat {
+        padding: 1rem 1.125rem;
+    }
+
+    .results-summary .stat-value {
+        font-size: 1.625rem;
+    }
+}
+
 @media (min-width: 48rem) {
     h1 {
         font-size: 2.25rem;
