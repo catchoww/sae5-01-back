@@ -55,6 +55,10 @@ final class PublishedHunt
     #[Groups(['hunt:read'])]
     public HuntEmblem $emblem;
 
+    /** The image uploaded by the designers, shown instead of the illustration; null without one. */
+    #[Groups(['hunt:read'])]
+    public ?string $emblemImageUrl = null;
+
     #[Groups(['hunt:read'])]
     public ?\DateTimeImmutable $publishedAt = null;
 
