@@ -104,6 +104,63 @@ class ParticipationRepository extends ServiceEntityRepository
     }
 
     /**
+     * Riddles the player solved over all their participations, abandoned ones included.
+     */
+    public function countRiddlesSolvedBy(User $player): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(rp.id)')
+            ->join('p.progress', 'rp')
+            ->where('p.participant = :player')
+            ->andWhere('rp.solvedAt IS NOT NULL')
+            ->setParameter('player', $player)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    public function sumFinishedTimeOf(User $player): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COALESCE(SUM(p.totalTimeSeconds), 0)')
+            ->where('p.participant = :player')
+            ->andWhere('p.status = :finished')
+            ->setParameter('player', $player)
+            ->setParameter('finished', ParticipationStatus::Finished)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * The player's best place among the players of their finished hunts, null before the first one.
+     * Same order as the leaderboard (time, then arrival), but the crews are left out: a faster crew
+     * does not push the player down.
+     */
+    public function bestRankOf(User $player): ?int
+    {
+        $ahead = $this->getEntityManager()->createQueryBuilder()
+            ->select('COUNT(q.id)')
+            ->from(Participation::class, 'q')
+            ->where('q.treasureHunt = p.treasureHunt')
+            ->andWhere('q.status = :finished')
+            ->andWhere('(q.totalTimeSeconds < p.totalTimeSeconds OR (q.totalTimeSeconds = p.totalTimeSeconds AND q.finishedAt < p.finishedAt))')
+            ->getDQL();
+
+        /** @var array{ahead: int|string}|null $best */
+        $best = $this->createQueryBuilder('p')
+            ->select(\sprintf('(%s) AS ahead', $ahead))
+            ->where('p.participant = :player')
+            ->andWhere('p.status = :finished')
+            ->orderBy('ahead')
+            ->setMaxResults(1)
+            ->setParameter('player', $player)
+            ->setParameter('finished', ParticipationStatus::Finished)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return null === $best ? null : (int) $best['ahead'] + 1;
+    }
+
+    /**
      * The distinct players of the hunts of the member's teams, and their finished participations.
      *
      * @return array{players: int, finishers: int}

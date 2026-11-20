@@ -91,3 +91,27 @@
         {%- endfor -%}
     </svg>
 {% endmacro %}
+
+{# A player's progress as in the player app: solved haltes in gold, the current one in vermilion. #}
+{% macro pips(solved, total, current = false) %}
+    <span class="pips" aria-hidden="true">
+        {%- for step in total > 0 ? 1..total : [] -%}
+            <span class="pip{{ step <= solved ? ' pip-done' : (current and step == solved + 1 ? ' pip-current') }}"></span>
+        {%- endfor -%}
+    </span>
+{% endmacro %}
+
+{# A penalty as a clock, « +1:00 », or a dash without one. #}
+{% macro penalty(seconds) %}
+    {%- if seconds > 0 -%}
+        <span class="penalty">+
+            {%- if seconds >= 3600 -%}
+                {{ '%d:%02d:%02d'|format(seconds // 3600, seconds // 60 % 60, seconds % 60) }}
+            {%- else -%}
+                {{ '%d:%02d'|format(seconds // 60, seconds % 60) }}
+            {%- endif -%}
+        </span>
+    {%- else -%}
+        —
+    {%- endif -%}
+{% endmacro %}
