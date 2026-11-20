@@ -36,7 +36,7 @@ final class CreatorAccessCest
     {
         $I->amLoggedInAs($this->player($I));
 
-        $I->amOnPage('/creator');
+        $I->amOnPage('/creator/');
         $I->seeCurrentRouteIs('creator_team_new');
         $I->seeResponseCodeIs(HttpCode::OK);
     }

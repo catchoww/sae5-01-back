@@ -10,9 +10,12 @@ use App\Enum\TreasureHuntStatus;
 use App\Form\TreasureHuntType;
 use App\Repository\TreasureHuntRepository;
 use App\Security\Voter\TreasureHuntVoter;
+use App\Service\HuntEmblemUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,7 +36,7 @@ final class HuntController extends AbstractController
     }
 
     #[Route('/new', name: 'creator_hunt_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, #[CurrentUser] User $user, EntityManagerInterface $entityManager, HuntEmblemUploader $emblemUploader): Response
     {
         // Since the sign-up sends to team creation, a user without a team only lands here by URL.
         if ($user->getTeams()->isEmpty()) {
@@ -49,6 +52,7 @@ final class HuntController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $this->applyEmblemImage($form, $hunt, $emblemUploader);
             $entityManager->persist($hunt);
             $entityManager->flush();
 
@@ -62,13 +66,15 @@ final class HuntController extends AbstractController
 
     #[Route('/{id}/edit', name: 'creator_hunt_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
-    public function edit(Request $request, TreasureHunt $hunt, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, TreasureHunt $hunt, #[CurrentUser] User $user, EntityManagerInterface $entityManager, HuntEmblemUploader $emblemUploader): Response
     {
         $form = $this->createForm(TreasureHuntType::class, $hunt, ['user' => $user]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $unusedImage = $this->applyEmblemImage($form, $hunt, $emblemUploader);
             $entityManager->flush();
+            $emblemUploader->remove($unusedImage);
             $this->addFlash('success', 'Chasse enregistrée.');
 
             return $this->redirectToRoute('creator_hunt_index');
@@ -117,7 +123,7 @@ final class HuntController extends AbstractController
 
     #[Route('/{id}/delete', name: 'creator_hunt_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
-    public function delete(Request $request, TreasureHunt $hunt, EntityManagerInterface $entityManager): Response
+    public function delete(Request $request, TreasureHunt $hunt, EntityManagerInterface $entityManager, HuntEmblemUploader $emblemUploader): Response
     {
         if (!$hunt->canBeDeleted()) {
             $this->addFlash('error', 'Des joueurs ont déjà rejoint cette chasse : elle ne peut plus être supprimée.');
@@ -131,13 +137,41 @@ final class HuntController extends AbstractController
             }
 
             $name = $hunt->getName();
+            $emblemImage = $hunt->getEmblemImagePath();
             $entityManager->remove($hunt);
             $entityManager->flush();
+            $emblemUploader->remove($emblemImage);
             $this->addFlash('success', sprintf('La chasse « %s » est supprimée.', $name));
 
             return $this->redirectToRoute('creator_hunt_index');
         }
 
         return $this->render('creator/hunt/delete.html.twig', ['hunt' => $hunt]);
+    }
+
+    /**
+     * Stores the uploaded emblem image, or drops the image when the box is ticked. Returns the
+     * path of the file the hunt no longer uses, deleted only once the change is saved.
+     *
+     * @param FormInterface<mixed> $form
+     */
+    private function applyEmblemImage(FormInterface $form, TreasureHunt $hunt, HuntEmblemUploader $emblemUploader): ?string
+    {
+        $previous = $hunt->getEmblemImagePath();
+
+        $image = $form->get('emblemImage')->getData();
+        if ($image instanceof UploadedFile) {
+            $hunt->setEmblemImagePath($emblemUploader->upload($image));
+
+            return $previous;
+        }
+
+        if ($form->has('removeEmblemImage') && true === $form->get('removeEmblemImage')->getData()) {
+            $hunt->setEmblemImagePath(null);
+
+            return $previous;
+        }
+
+        return null;
     }
 }

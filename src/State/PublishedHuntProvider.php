@@ -59,6 +59,7 @@ final readonly class PublishedHuntProvider implements ProviderInterface
         $hunt->area = (string) $row['area'];
         $hunt->difficulty = $row['difficulty'];
         $hunt->emblem = $row['emblem'];
+        $hunt->emblemImageUrl = $row['emblemImagePath'];
         $hunt->publishedAt = $row['publishedAt'];
         $hunt->stats = new HuntStats(
             (int) $row['riddlesCount'],

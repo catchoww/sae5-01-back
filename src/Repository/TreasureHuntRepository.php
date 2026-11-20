@@ -47,7 +47,7 @@ class TreasureHuntRepository extends ServiceEntityRepository
     private function joinableBy(User $player): QueryBuilder
     {
         return $this->createQueryBuilder('h')
-            ->select('h.id', 'h.name', 'h.description', 'h.area', 'h.difficulty', 'h.emblem', 'h.publishedAt')
+            ->select('h.id', 'h.name', 'h.description', 'h.area', 'h.difficulty', 'h.emblem', 'h.emblemImagePath', 'h.publishedAt')
             ->addSelect('(SELECT COUNT(r.id) FROM App\Entity\Riddle r WHERE r.treasureHunt = h) AS riddlesCount')
             ->addSelect('(SELECT COUNT(p.id) FROM App\Entity\Participation p WHERE p.treasureHunt = h) AS players')
             ->addSelect('(SELECT COUNT(f.id) FROM App\Entity\Participation f WHERE f.treasureHunt = h AND f.status = :finished) AS finishers')

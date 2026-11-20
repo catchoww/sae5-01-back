@@ -15,7 +15,7 @@ use Codeception\Util\HttpCode;
 final class PublishedHuntsCest
 {
     private const array HUNT_FIELDS = [
-        'id', 'name', 'description', 'area', 'difficulty', 'emblem', 'publishedAt', 'stats', 'participationStatus',
+        'id', 'name', 'description', 'area', 'difficulty', 'emblem', 'emblemImageUrl', 'publishedAt', 'stats', 'participationStatus',
     ];
     private const array STATS_FIELDS = ['riddlesCount', 'players', 'finishers', 'record'];
 
@@ -97,6 +97,25 @@ final class PublishedHuntsCest
                 'emblem' => $hunt->getEmblem()->value,
             ]);
         }
+    }
+
+    public function theEmblemImageUrlIsNullUntilAnImageIsUploaded(ApiTester $I): void
+    {
+        $this->signIn($I, 'joueur@test.com', 'azerty');
+        $huntId = $I->grabEntitiesFromRepository(TreasureHunt::class, ['status' => TreasureHuntStatus::Published])[0]->getId();
+
+        $I->sendGet('/api/treasure_hunts/'.$huntId);
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $I->seeResponseContainsJson(['id' => $huntId, 'emblemImageUrl' => null]);
+
+        $I->clearEntityManager();
+        $hunt = $I->grabEntityFromRepository(TreasureHunt::class, ['id' => $huntId]);
+        $hunt->setEmblemImagePath('/creator/uploads/emblems/0f3a9c.png');
+        $I->haveInRepository($hunt);
+
+        $I->sendGet('/api/treasure_hunts/'.$huntId);
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $I->seeResponseContainsJson(['id' => $huntId, 'emblemImageUrl' => '/creator/uploads/emblems/0f3a9c.png']);
     }
 
     public function huntsOfTheOwnTeamAreLeftOut(ApiTester $I): void

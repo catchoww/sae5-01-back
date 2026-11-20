@@ -45,6 +45,10 @@ class TreasureHunt
     #[ORM\Column(length: 20, enumType: HuntEmblem::class)]
     private HuntEmblem $emblem = HuntEmblem::Compass;
 
+    /** An image uploaded by the designers, shown instead of the emblem illustration. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $emblemImagePath = null;
+
     #[ORM\Column(length: 50, enumType: TreasureHuntStatus::class)]
     #[Groups(['participation:read'])]
     private TreasureHuntStatus $status;
@@ -142,6 +146,18 @@ class TreasureHunt
     public function setEmblem(HuntEmblem $emblem): static
     {
         $this->emblem = $emblem;
+
+        return $this;
+    }
+
+    public function getEmblemImagePath(): ?string
+    {
+        return $this->emblemImagePath;
+    }
+
+    public function setEmblemImagePath(?string $emblemImagePath): static
+    {
+        $this->emblemImagePath = $emblemImagePath;
 
         return $this;
     }
