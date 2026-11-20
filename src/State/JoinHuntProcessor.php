@@ -36,7 +36,7 @@ final readonly class JoinHuntProcessor implements ProcessorInterface
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {
-            throw new \LogicException('Vous devez être connecté pour rejoindre une chasse.');
+            throw new \LogicException('Connectes toi pour rejoindre une chasse.');
         }
 
         $huntId = $uriVariables['id'] ?? null;

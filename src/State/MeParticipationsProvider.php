@@ -29,7 +29,7 @@ final readonly class MeParticipationsProvider implements ProviderInterface
     {
         $user = $this->security->getUser();
         if (!$user instanceof User) {
-            throw new \LogicException('Vous devez être connecté pour voir vos chasses.');
+            throw new \LogicException('Connectes toi pour voir vos chasses.');
         }
 
         $participations = $this->entityManager->getRepository(Participation::class)->findBy(
