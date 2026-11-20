@@ -10,6 +10,9 @@ services:
     environment:
       # Overrides the DATABASE_URL of .env: inside the stack, the database host is the "database" service.
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-!ChangeMe!}@database:5432/${POSTGRES_DB:-app}?serverVersion=${POSTGRES_VERSION:-16}&charset=utf8
+    volumes:
+      # Images uploaded from the back office (hunt emblems, riddle places): kept apart from the code.
+      - uploads:/var/www/html/public/creator/uploads
 
 ###> doctrine/doctrine-bundle ###
   database:
@@ -31,6 +34,7 @@ services:
 ###< doctrine/doctrine-bundle ###
 
 volumes:
+  uploads:
 ###> doctrine/doctrine-bundle ###
   database_data:
 ###< doctrine/doctrine-bundle ###

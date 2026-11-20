@@ -22,12 +22,15 @@ if [ "$1" = 'apache2-foreground' ]; then
 
     php bin/console lexik:jwt:generate-keypair --skip-if-exists
 
+    # Apache writes the cache, the logs and the uploaded images.
     # Docker Desktop on Windows mounts the sources without ACL support: fall back to open permissions.
-    mkdir -p var/cache var/log
-    if ! setfacl -R -m u:www-data:rwX -m u:"$(whoami)":rwX var 2> /dev/null \
-        || ! setfacl -dR -m u:www-data:rwX -m u:"$(whoami)":rwX var 2> /dev/null; then
-        chmod -R a+rwX var
-    fi
+    mkdir -p var/cache var/log public/creator/uploads
+    for dir in var public/creator/uploads; do
+        if ! setfacl -R -m u:www-data:rwX -m u:"$(whoami)":rwX "$dir" 2> /dev/null \
+            || ! setfacl -dR -m u:www-data:rwX -m u:"$(whoami)":rwX "$dir" 2> /dev/null; then
+            chmod -R a+rwX "$dir"
+        fi
+    done
 fi
 
 exec docker-php-entrypoint "$@"
