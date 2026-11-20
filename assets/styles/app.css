@@ -715,6 +715,7 @@ button:active {
     border: 3px solid var(--color-ink);
     border-radius: var(--radius-card);
     background-color: var(--color-paper);
+    color: var(--color-ink);
     box-shadow: var(--shadow-sticker);
 }
 
@@ -929,6 +930,12 @@ textarea {
 
 :is(input, select, textarea)[aria-invalid='true'] {
     border-color: var(--color-vermilion);
+}
+
+:is(input, select, textarea):disabled {
+    border-color: var(--color-ink-faint);
+    background-color: var(--color-sand);
+    color: var(--color-ink-soft);
 }
 
 /* Radio buttons and checkboxes drawn as stickers, gold once ticked, like ChoiceSticker in the player app. */
