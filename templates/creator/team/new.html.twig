@@ -2,9 +2,11 @@
 
 {% block title %}Créer mon équipe · Espace concepteurs{% endblock %}
 
-{% block content %}
-    <h1>Créer mon équipe</h1>
+{% block eyebrow %}Équipes{% endblock %}
 
+{% block heading %}Créer mon équipe{% endblock %}
+
+{% block content %}
     {{ form_start(form) }}
         {{ form_row(form.name) }}
         <button type="submit">Créer l'équipe</button>

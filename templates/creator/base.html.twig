@@ -1,37 +1,100 @@
 {% extends 'base.html.twig' %}
 
+{% import 'creator/_macros.html.twig' as ui %}
+
 {% block body %}
     {% set route = app.current_route|default('') %}
+    {% set user = app.user %}
+    {% set leads_a_team = user.teams|filter(team => team.isLeader(user))|length > 0 %}
 
     <a class="skip-link" href="#content">Aller au contenu</a>
 
-    <header class="site-header surface-sea">
-        <a class="brand" href="{{ path('creator_home') }}">Espace concepteurs</a>
+    <div class="frame">
+        <header class="frame-bar">
+            <a class="frame-brand" href="{{ path('creator_home') }}">
+                <img class="illustration" src="{{ asset('images/compass.webp') }}" alt="" width="54" height="54">
+                <span class="frame-brand-text">
+                    <span class="frame-brand-name">Chasse au Trésor</span>
+                    <span class="hand-note">la salle des cartes</span>
+                </span>
+            </a>
 
-        <nav class="site-nav" aria-label="Navigation principale">
-            <ul>
-                <li>
-                    <a href="{{ path('creator_hunt_index') }}"{% if route starts with 'creator_hunt' %} aria-current="page"{% endif %}>Chasses</a>
-                </li>
-                <li>
-                    <a href="{{ path('creator_team_index') }}"{% if route starts with 'creator_team' %} aria-current="page"{% endif %}>Équipes</a>
-                </li>
-                <li>
-                    <a href="{{ path('creator_profile') }}"{% if route starts with 'creator_profile' %} aria-current="page"{% endif %}>Profil</a>
-                </li>
-                <li>
-                    <a href="{{ player_app_url }}">Jouer</a>
-                </li>
-                <li>
-                    <a href="{{ logout_path() }}">Se déconnecter</a>
-                </li>
-            </ul>
-        </nav>
-    </header>
+            {% if is_granted('ROLE_CREATOR') %}
+                <nav class="frame-nav" aria-label="Navigation principale">
+                    <ul>
+                        <li>
+                            <a href="{{ path('creator_hunt_index') }}"{% if route starts with 'creator_hunt' or route starts with 'creator_riddle' or route starts with 'creator_result' %} aria-current="page"{% endif %}>
+                                {{- ui.icon('hunts') -}}
+                                <span>Chasses</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('creator_team_index') }}"{% if route starts with 'creator_team' %} aria-current="page"{% endif %}>
+                                {{- ui.icon('team') -}}
+                                <span class="frame-nav-long">Mon équipe</span>
+                                <span class="frame-nav-short">Équipe</span>
+                            </a>
+                        </li>
+                        <li class="frame-nav-play">
+                            <a href="{{ player_app_url }}">
+                                {{- ui.icon('play') -}}
+                                <span>Jouer</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            {% endif %}
 
-    <main id="content" tabindex="-1">
-        {{ include('creator/_flashes.html.twig') }}
+            <div class="frame-user">
+                {% if is_granted('ROLE_CREATOR') %}
+                    <a class="frame-profile" href="{{ path('creator_profile') }}"{% if route starts with 'creator_profile' %} aria-current="page"{% endif %}>
+                        {{- ui.initials(user.firstName, user.lastName, ['gold']) -}}
+                        <span class="frame-profile-text">
+                            <span class="sr-only">Mon profil, </span>
+                            <span class="frame-profile-name">{{ user.firstName }} {{ user.lastName }}</span>
+                            <span class="frame-profile-role">{{ leads_a_team ? 'chef d’équipe' : 'membre' }}</span>
+                        </span>
+                    </a>
+                {% endif %}
+                <a class="frame-user-link frame-user-play" href="{{ player_app_url }}">
+                    {{- ui.icon('play') -}}
+                    <span>Jouer</span>
+                </a>
+                <a class="frame-user-link frame-logout" href="{{ logout_path() }}">
+                    {{- ui.icon('logout') -}}
+                    <span>Se déconnecter</span>
+                </a>
+            </div>
+        </header>
 
-        {% block content %}{% endblock %}
-    </main>
+        <main id="content" class="frame-main" tabindex="-1">
+            {% set heading = block('heading') %}
+            {% if heading|trim is not empty %}
+                {% set eyebrow = block('eyebrow') %}
+                {% set actions = block('page_actions') %}
+                <header class="page-header">
+                    <div class="page-heading">
+                        {% if eyebrow|trim is not empty %}
+                            <p class="page-eyebrow">{{ eyebrow|raw }}</p>
+                        {% endif %}
+                        <h1>{{ heading|raw }}</h1>
+                    </div>
+                    {% if actions|trim is not empty %}
+                        <div class="page-actions">{{ actions|raw }}</div>
+                    {% endif %}
+                </header>
+            {% endif %}
+
+            {{ include('creator/_flashes.html.twig') }}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
 {% endblock %}
+
+{# Each page fills these: a title in Rye, the path above it, its main action on the right. #}
+{% block heading %}{% endblock %}
+
+{% block eyebrow %}{% endblock %}
+
+{% block page_actions %}{% endblock %}

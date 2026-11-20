@@ -14,12 +14,34 @@ use Codeception\Util\HttpCode;
  */
 final class BackOfficeLayoutCest
 {
-    public function theMenuLeadsToThePlayerApp(FunctionalTester $I): void
+    public function theMenuLeadsToThePlayerAppAndToSignOut(FunctionalTester $I): void
     {
         $I->amLoggedInAs($I->grabEntityFromRepository(User::class, ['email' => 'createur1@test.com']));
 
         $I->amOnPage('/creator/hunts');
         $I->seeLink('Jouer', '/');
+        $I->seeLink('Se déconnecter', '/creator/logout');
+    }
+
+    public function theMenuMarksTheCurrentSection(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs($I->grabEntityFromRepository(User::class, ['email' => 'createur1@test.com']));
+
+        $I->amOnPage('/creator/hunts/new');
+        $I->seeElement('nav a[aria-current="page"][href="/creator/hunts"]');
+        $I->dontSeeElement('nav a[aria-current="page"][href="/creator/teams"]');
+
+        $I->amOnPage('/creator/teams');
+        $I->seeElement('nav a[aria-current="page"][href="/creator/teams"]');
+        $I->dontSeeElement('nav a[aria-current="page"][href="/creator/hunts"]');
+    }
+
+    public function theProfileCardSaysWhoIsSignedIn(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs($I->grabEntityFromRepository(User::class, ['email' => 'createur1@test.com']));
+
+        $I->amOnPage('/creator/hunts');
+        $I->see('chef d’équipe', 'a[href="/creator/profile"]');
     }
 
     public function theSignInAndSignUpLoadTheirFilesUnderCreator(FunctionalTester $I): void

@@ -2,8 +2,14 @@
 
 {% block title %}Modifier {{ hunt.name }} · Espace concepteurs{% endblock %}
 
+{% block eyebrow %}Chasses · {{ hunt.name }}{% endblock %}
+
+{% block heading %}Modifier la chasse{% endblock %}
+
+{% block page_actions %}
+    <a class="button button-paper" href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Gérer les énigmes</a>
+{% endblock %}
+
 {% block content %}
-    <h1>Modifier « {{ hunt.name }} »</h1>
-    <p><a href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Gérer les énigmes</a></p>
     {{ include('creator/hunt/_form.html.twig', {button_label: 'Enregistrer'}) }}
 {% endblock %}

@@ -1,17 +1,23 @@
 {% extends 'creator/base.html.twig' %}
+{% import 'creator/_macros.html.twig' as ui %}
 
 {% block title %}Énigmes de {{ hunt.name }} · Espace concepteurs{% endblock %}
 
+{% block eyebrow %}Chasses · {{ hunt.name }}{% endblock %}
+
+{% block heading %}Énigmes{% endblock %}
+
+{% block page_actions %}
+    {% if hunt.canChangeItsCourse %}
+        <a class="button" href="{{ path('creator_riddle_new', {id: hunt.id, type: 'free_text'}) }}">{{ ui.icon('plus') }} Ajouter une énigme à réponse libre</a>
+        <a class="button button-paper" href="{{ path('creator_riddle_new', {id: hunt.id, type: 'choice'}) }}">{{ ui.icon('plus') }} Ajouter une énigme à choix</a>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
-    <h1>Énigmes de « {{ hunt.name }} »</h1>
     <p><a href="{{ path('creator_hunt_index') }}">Retour à mes chasses</a></p>
 
-    {% if hunt.canChangeItsCourse %}
-        <p>
-            <a href="{{ path('creator_riddle_new', {id: hunt.id, type: 'free_text'}) }}">Ajouter une énigme à réponse libre</a>
-            <a href="{{ path('creator_riddle_new', {id: hunt.id, type: 'choice'}) }}">Ajouter une énigme à choix</a>
-        </p>
-    {% else %}
+    {% if not hunt.canChangeItsCourse %}
         <p>Des joueurs ont déjà rejoint cette chasse : tu peux corriger ses énigmes, mais plus en ajouter, en supprimer ni changer leur ordre.</p>
     {% endif %}
 

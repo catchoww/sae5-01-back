@@ -1,13 +1,22 @@
 {% extends 'creator/base.html.twig' %}
+{% import 'creator/_macros.html.twig' as ui %}
 
 {% set manages = is_granted('TEAM_MANAGE', team) %}
 
 {% block title %}{{ team.name }} · Espace concepteurs{% endblock %}
 
+{% block eyebrow %}Équipes{% endblock %}
+
+{% block heading %}{{ team.name }}{% endblock %}
+
+{% block page_actions %}
+    {% if manages %}
+        <a class="button" href="{{ path('creator_team_member_new', {id: team.id}) }}">{{ ui.icon('plus') }} Ajouter un membre</a>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
     <p><a href="{{ path('creator_team_index') }}">Mes équipes</a></p>
-
-    <h1>{{ team.name }}</h1>
 
     <dl class="summary">
         <div>
@@ -61,7 +70,6 @@
     </div>
 
     {% if manages %}
-        <p><a href="{{ path('creator_team_member_new', {id: team.id}) }}">Ajouter un membre</a></p>
         <p><a href="{{ path('creator_team_edit', {id: team.id}) }}">Renommer l'équipe</a></p>
 
         <form method="post" action="{{ path('creator_team_delete', {id: team.id}) }}">

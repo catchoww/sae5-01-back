@@ -4,9 +4,11 @@
 
 {% block title %}Résultats de {{ hunt.name }} · Espace concepteurs{% endblock %}
 
-{% block content %}
-    <h1>Résultats de {{ hunt.name }}</h1>
+{% block eyebrow %}Chasses · {{ hunt.name }}{% endblock %}
 
+{% block heading %}Résultats{% endblock %}
+
+{% block content %}
     {% if results is empty %}
         <p>Personne n'a encore rejoint cette chasse.</p>
     {% else %}

@@ -1,10 +1,17 @@
 {% extends 'creator/base.html.twig' %}
+{% import 'creator/_macros.html.twig' as ui %}
 
 {% block title %}Mes équipes · Espace concepteurs{% endblock %}
 
-{% block content %}
-    <h1>Mes équipes</h1>
+{% block eyebrow %}Équipes{% endblock %}
 
+{% block heading %}Mes équipes{% endblock %}
+
+{% block page_actions %}
+    <a class="button" href="{{ path('creator_team_new') }}">{{ ui.icon('plus') }} Créer une équipe</a>
+{% endblock %}
+
+{% block content %}
     <div class="table-scroll">
         <table>
             <thead>
@@ -30,5 +37,4 @@
         </table>
     </div>
 
-    <p><a href="{{ path('creator_team_new') }}">Créer une équipe</a></p>
 {% endblock %}
