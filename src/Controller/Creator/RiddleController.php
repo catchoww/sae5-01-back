@@ -12,7 +12,11 @@ use App\Entity\Riddle;
 use App\Entity\TreasureHunt;
 use App\Form\ChoiceRiddleType;
 use App\Form\FreeTextRiddleType;
+use App\Form\GeoRiddleType;
+use App\Form\QrCodeRiddleType;
 use App\Security\Voter\TreasureHuntVoter;
+use App\Service\QrCodeImage;
+use App\Service\QrCodeTokenGenerator;
 use App\Service\RiddleImageUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -27,8 +31,8 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The course of a hunt: its riddles in order. Free text and choice riddles are written here;
- * QR code and position riddles come with « Add QR code and position riddles in the back office ».
+ * The course of a hunt: its riddles in order, of the four types. A QR code riddle gets its token
+ * from the server; a position riddle asks for the point to reach and the radius around it.
  */
 #[Route('/creator/hunts/{id}/riddles', requirements: ['id' => '\d+'])]
 #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
@@ -37,6 +41,7 @@ final class RiddleController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly RiddleImageUploader $imageUploader,
+        private readonly QrCodeTokenGenerator $tokenGenerator,
     ) {
     }
 
@@ -49,20 +54,26 @@ final class RiddleController extends AbstractController
                 'riddle' => $riddle,
                 'type' => self::typeLabel($riddle),
                 'editable' => null !== self::formTypeOf($riddle),
+                'poster' => $riddle instanceof QrCodeRiddle,
             ];
         }
 
         return $this->render('creator/riddle/index.html.twig', ['hunt' => $hunt, 'rows' => $rows]);
     }
 
-    #[Route('/new/{type}', name: 'creator_riddle_new', requirements: ['type' => 'free_text|choice'], methods: ['GET', 'POST'])]
+    #[Route('/new/{type}', name: 'creator_riddle_new', requirements: ['type' => 'free_text|choice|qr_code|position'], methods: ['GET', 'POST'])]
     public function new(Request $request, TreasureHunt $hunt, string $type): Response
     {
         if (!$hunt->canChangeItsCourse()) {
             return $this->locked($hunt);
         }
 
-        $riddle = 'choice' === $type ? new ChoiceRiddle() : new FreeTextRiddle();
+        $riddle = match ($type) {
+            'choice' => new ChoiceRiddle(),
+            'qr_code' => new QrCodeRiddle()->setExpectedToken($this->tokenGenerator->generate()),
+            'position' => new GeoRiddle(),
+            default => new FreeTextRiddle(),
+        };
         $riddle->setOrderInHunt($hunt->nextRiddleOrder());
         $hunt->addRiddle($riddle);
 
@@ -92,7 +103,7 @@ final class RiddleController extends AbstractController
 
         $formType = self::formTypeOf($riddle);
         if (null === $formType) {
-            $this->addFlash('error', 'Les énigmes QR code et position se modifient bientôt ici.');
+            $this->addFlash('error', 'Ce type d’énigme ne se modifie pas ici.');
 
             return $this->redirectToRoute('creator_riddle_index', ['id' => $hunt->getId()]);
         }
@@ -113,7 +124,52 @@ final class RiddleController extends AbstractController
             'riddle' => $riddle,
             'form' => $form,
             'type_label' => self::typeLabel($riddle),
+            'qr_code' => $riddle instanceof QrCodeRiddle,
         ]);
+    }
+
+    /**
+     * The A5 poster of a QR code riddle, to print and put up at the halte: on screen a preview on
+     * the wood, on paper the poster alone.
+     */
+    #[Route('/{riddleId}/poster', name: 'creator_riddle_poster', requirements: ['riddleId' => '\d+'], methods: ['GET'])]
+    public function poster(TreasureHunt $hunt, #[MapEntity(id: 'riddleId')] Riddle $riddle, QrCodeImage $qrCodeImage): Response
+    {
+        $this->denyUnlessInHunt($hunt, $riddle);
+        if (!$riddle instanceof QrCodeRiddle) {
+            throw $this->createNotFoundException('Seule une énigme QR code a une affiche.');
+        }
+
+        // The halte number the players see: the riddle's place in the course, whatever its order value.
+        $halte = 1 + (int) array_search($riddle, $hunt->getRiddles()->getValues(), true);
+
+        return $this->render('creator/riddle/poster.html.twig', [
+            'hunt' => $hunt,
+            'riddle' => $riddle,
+            'halte' => $halte,
+            'halte_roman' => self::roman($halte),
+            'qr_code' => $qrCodeImage->dataUri((string) $riddle->getExpectedToken()),
+        ]);
+    }
+
+    /**
+     * Draws a new token for a QR code riddle, when its poster was torn down or copied: the old
+     * poster stops working, even for the players already on their way.
+     */
+    #[Route('/{riddleId}/token', name: 'creator_riddle_renew_token', requirements: ['riddleId' => '\d+'], methods: ['POST'])]
+    #[IsCsrfTokenValid('renew-token')]
+    public function renewToken(TreasureHunt $hunt, #[MapEntity(id: 'riddleId')] Riddle $riddle): RedirectResponse
+    {
+        $this->denyUnlessInHunt($hunt, $riddle);
+        if (!$riddle instanceof QrCodeRiddle) {
+            throw $this->createNotFoundException('Seule une énigme QR code a un code à renouveler.');
+        }
+
+        $riddle->setExpectedToken($this->tokenGenerator->generate());
+        $this->entityManager->flush();
+        $this->addFlash('success', 'Nouveau code généré : imprime la nouvelle affiche, l’ancienne ne marche plus.');
+
+        return $this->redirectToRoute('creator_riddle_edit', ['id' => $hunt->getId(), 'riddleId' => $riddle->getId()]);
     }
 
     #[Route('/{riddleId}/move/{direction}', name: 'creator_riddle_move', requirements: ['riddleId' => '\d+', 'direction' => 'up|down'], methods: ['POST'])]
@@ -206,8 +262,29 @@ final class RiddleController extends AbstractController
         return match (true) {
             $riddle instanceof FreeTextRiddle => FreeTextRiddleType::class,
             $riddle instanceof ChoiceRiddle => ChoiceRiddleType::class,
+            $riddle instanceof QrCodeRiddle => QrCodeRiddleType::class,
+            $riddle instanceof GeoRiddle => GeoRiddleType::class,
             default => null,
         };
+    }
+
+    /**
+     * A halte number as the player app writes it, in Roman numerals.
+     *
+     * Exemples : 4 → "IV", 9 → "IX", 14 → "XIV"
+     */
+    private static function roman(int $number): string
+    {
+        $numerals = ['M' => 1000, 'CM' => 900, 'D' => 500, 'CD' => 400, 'C' => 100, 'XC' => 90, 'L' => 50, 'XL' => 40, 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1];
+        $roman = '';
+        foreach ($numerals as $numeral => $value) {
+            while ($number >= $value) {
+                $roman .= $numeral;
+                $number -= $value;
+            }
+        }
+
+        return $roman;
     }
 
     private static function typeLabel(Riddle $riddle): string
