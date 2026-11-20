@@ -57,6 +57,21 @@ class ParticipationRepository extends ServiceEntityRepository
     }
 
     /**
+     * Distinct players who joined at least one of the hunts the creator made.
+     */
+    public function countPlayersOfHuntsCreatedBy(User $creator): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(DISTINCT u.id)')
+            ->join('p.participant', 'u')
+            ->join('p.treasureHunt', 'h')
+            ->where('h.creator = :creator')
+            ->setParameter('creator', $creator)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
      * Every participation of the hunt, in the order shared by the players' leaderboard and the
      * creators' results: the finished ones by time, ties to the first arrived, then the others by
      * riddles solved, then start date, the never-started ones last.
