@@ -34,35 +34,33 @@ final readonly class JoinHuntProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): Participation
     {
-        /** @var User|null $user */
         $user = $this->security->getUser();
-
-        if (!$user) {
-            throw new AccessDeniedHttpException('Vous devez être connecté pour rejoindre une chasse.');
+        if (!$user instanceof User) {
+            throw new \LogicException('Vous devez être connecté pour rejoindre une chasse.');
         }
 
         $huntId = $uriVariables['id'] ?? null;
         $hunt = $this->entityManager->getRepository(TreasureHunt::class)->find($huntId);
 
         if (!$hunt || TreasureHuntStatus::Published !== $hunt->getStatus()) {
-            throw new NotFoundHttpException('Chasse au trésor introuvable ou non disponible.');
+            throw new NotFoundHttpException('Chasse introuvable.');
         }
 
-        // 403 : Impossible de jouer à la chasse de sa propre équipe
+        // A designer never plays a hunt of their own team: they know its answers.
         if ($hunt->getTeam()->isMember($user)) {
-            throw new AccessDeniedHttpException('Vous ne pouvez pas participer à une chasse créée par votre propre équipe.');
+            throw new AccessDeniedHttpException('Tu ne peux pas jouer une chasse de ton équipe.');
         }
 
         $crew = null === $data->crewId ? null : $this->crewOf($user, $data->crewId);
 
-        // 409 : Le joueur participe déjà
+        // A hunt is played once: no second participation, even after an abandon.
         $existingParticipation = $this->entityManager->getRepository(Participation::class)->findOneBy([
             'participant' => $user,
             'treasureHunt' => $hunt,
         ]);
 
         if ($existingParticipation) {
-            throw new ConflictHttpException('Vous participez déjà à cette chasse au trésor.');
+            throw new ConflictHttpException('Tu participes déjà à cette chasse.');
         }
 
         $participation = new Participation();
