@@ -4,6 +4,16 @@
     {{ form_row(form.area) }}
     {{ form_row(form.difficulty) }}
     {{ form_row(form.emblem) }}
+    {% if form.vars.value.emblemImagePath %}
+        <p class="emblem-preview">
+            <img src="{{ form.vars.value.emblemImagePath }}" alt="" width="96" height="96">
+            Image actuelle de l’emblème
+        </p>
+    {% endif %}
+    {{ form_row(form.emblemImage) }}
+    {% if form.removeEmblemImage is defined %}
+        {{ form_row(form.removeEmblemImage) }}
+    {% endif %}
     {{ form_row(form.team) }}
 <button type="submit">{{ button_label }}</button>
 {{ form_end(form) }}
