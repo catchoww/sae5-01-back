@@ -140,7 +140,7 @@ requests. The full description of each route is on `/api/docs`.
 | -------- | ----------------------------------------- | ------------------------------------------------------------------------- |
 | `POST`   | `/api/register`                           | creates a player account (`firstName`, `lastName`, `email`, `password`)   |
 | `POST`   | `/api/login`                              | returns a JWT                                                             |
-| `GET`    | `/api/me`                                 | the signed-in player's profile and number of finished hunts (`sealCount`) |
+| `GET`    | `/api/me`                                 | the player's profile, `sealCount` and the stats of the profile screen     |
 | `PATCH`  | `/api/me`                                 | renames the player, with `Content-Type: application/merge-patch+json`     |
 | `GET`    | `/api/treasure_hunts`                     | the published hunts the player can join, with their stats                 |
 | `GET`    | `/api/treasure_hunts/{id}`                | one of these hunts                                                        |
@@ -176,6 +176,11 @@ Rules worth knowing before calling the API:
 - The leaderboard holds every finished participation and every crew with at least one member who
   finished, ranked by time, ties to the first arrived. It shows the top 10, then the player's own
   lines further down, flagged with `mine`. A crew score is `provisional` while a member is still playing.
+- `GET /api/me` sends the numbers of the profile screen: `sealCount` (finished hunts), `riddlesSolved`
+  (riddles solved over all the participations), `bestRank` and `totalTimeSeconds` (the time of the
+  finished hunts). `bestRank` is the best place among the players of a finished hunt, in the order of
+  the leaderboard but without the crews, so a faster crew does not push the player down; it is `null`
+  before a first finished hunt.
 - Leaving a crew keeps the crew of the participations played with it, so the crew's scores do not change.
 - A right answer pauses the participation: the clock stops until `next-riddle` opens the next riddle.
   The last right answer finishes the hunt and stores its total time. A wrong answer adds the riddle's penalty.
