@@ -7,7 +7,9 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
 use App\State\ProfileProcessor;
 use App\State\ProfileProvider;
+use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -51,4 +53,13 @@ final class Profile
     public string $email;
 
     public int $sealCount;
+
+    public int $riddlesSolved;
+
+    /** Best place among the players of a finished hunt, without the crews. */
+    #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => false])]
+    public ?int $bestRank = null;
+
+    /** Sum of the times of the finished hunts. */
+    public int $totalTimeSeconds;
 }
