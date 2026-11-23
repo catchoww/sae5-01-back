@@ -12,7 +12,7 @@
 {% endblock %}
 
 {% block content %}
-    <form class="hunt-search" method="get" action="{{ path('creator_hunt_index') }}" role="search">
+    <form class="search-bar" method="get" action="{{ path('creator_hunt_index') }}" role="search">
         <label class="sr-only" for="hunt-search">Rechercher une chasse par son nom</label>
         <input type="search" id="hunt-search" name="q" value="{{ search }}" placeholder="Rechercher une chasse">
         <button type="submit" class="button-paper">{{ ui.icon('search') }} Rechercher</button>
