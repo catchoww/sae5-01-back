@@ -14,5 +14,24 @@
         {{ form_row(form.radiusMeter) }}
     {% endif %}
     {{ form_rest(form) }}
+    {# The map fills the fields above: the point to reach of a position riddle, the place otherwise. #}
+    {% set map_target = form.latitude is defined
+        ? {latitude: form.latitude, longitude: form.longitude, radius: form.radiusMeter}
+        : {latitude: form.placeLatitude, longitude: form.placeLongitude, radius: null} %}
+<div class="halte-map" data-halte-map hidden
+     data-latitude="#{{ map_target.latitude.vars.id }}"
+     data-longitude="#{{ map_target.longitude.vars.id }}"
+     {% if map_target.radius %}data-radius="#{{ map_target.radius.vars.id }}"{% endif %}>
+    <p class="label">{{ map_target.radius ? 'Point à atteindre sur la carte' : 'Lieu de la halte sur la carte' }}</p>
+    <div class="halte-map-canvas" data-map-canvas role="application" aria-label="Carte : clique pour placer l’épingle, ou fais-la glisser. Les champs latitude et longitude au-dessus font la même chose au clavier."></div>
+    {% if map_target.radius %}
+        <p class="halte-map-radius" data-radius-slider hidden>
+            <label for="halte-map-radius">Rayon de validation</label>
+            <input type="range" id="halte-map-radius" min="10" max="500" step="5">
+            <output for="halte-map-radius"></output>
+        </p>
+    {% endif %}
+    <p class="hand-note">Les joueurs ne verront jamais cette épingle, seulement une zone floue autour.</p>
+</div>
 <button type="submit">{{ button_label }}</button>
 {{ form_end(form) }}
