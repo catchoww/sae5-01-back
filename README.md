@@ -261,9 +261,9 @@ the menu opens the player app at `PLAYER_APP_URL`: `/` by default, for that sing
 | `/creator/hunts/{id}/results/{participationId}` | the time, attempts and penalty of each riddle for one participation                 |
 | `/creator/hunts/{id}/riddles`                   | the course of a hunt, its riddles in order, and the forms of the four types         |
 | `/creator/hunts/{id}/riddles/{riddleId}/poster` | the A5 poster of a QR code riddle, to print and put up at the halte                 |
-| `/creator/teams`                                | the user's teams, with their leader, members and number of hunts                    |
+| `/creator/teams`                                | one card per team, with its captain and its numbers of members and hunts            |
 | `/creator/teams/new`                            | creates a team led by the user                                                      |
-| `/creator/teams/{id}`                           | a team and its members; a member who does not lead it can leave it                  |
+| `/creator/teams/{id}`                           | its members as cards and « Le capitaine »; a member who is not captain can leave it |
 | `/creator/teams/{id}/edit`                      | renames the team, leader only                                                       |
 | `/creator/teams/{id}/members/new`               | adds a member by the email of an existing account, leader only                      |
 | `/creator/users`                                | the accounts of the user's teams, with their hunts created and played               |
@@ -281,6 +281,11 @@ they played and the seals they won (their finished hunts).
 Only the members of a team see its page. Its leader renames it, adds and removes members, hands
 the leadership to another member and deletes it, as long as it owns no hunt. The leader cannot
 leave the team: they hand it over first, then leave like any other member.
+
+The pages say « capitaine » for the leader and « équipe » for the team, never « équipage ». Each
+member is a card: the captain's is gold with a « Capitaine » tag, « toi » marks the signed-in
+user, and the captain sees a × on the other cards to remove them. Beside the cards, « Le
+capitaine » sums up the role and « Passer la barre » lists the members who can take it over.
 
 There is no administrator. « Utilisateurs » lists the accounts that share a team with the user,
 with the date they joined (« À bord depuis »), the hunts they created and the hunts they played,
