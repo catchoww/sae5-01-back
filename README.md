@@ -195,6 +195,11 @@ link in the menu. It needs `ROLE_CREATOR`, which a user gets as soon as they bel
 role is computed from the team memberships and never stored: creating a first team opens the back
 office at once, leaving the last one closes it. Without a team, a user only reaches team creation.
 
+Signing in leads to `/creator/`, the dashboard of the hunts of the user's teams: published hunts,
+drafts, players who joined and players who found the treasure, the hunts themselves, and the five
+latest events (a player sets off, solves a halte, finds the treasure). Players are named as on the
+leaderboard, with their crew when they play in one. Dates are shown in the time of Paris.
+
 Symfony only answers under `/api` and `/creator`. The files of the back office (styles, scripts,
 fonts) and those of the API documentation are served under `/creator/assets/`, so the player app
 can sit at the root of the same address with its own build under `/assets/`. The « Jouer » link of
@@ -203,6 +208,7 @@ the menu opens the player app at `PLAYER_APP_URL`: `/` by default, for that sing
 
 | Page                                            | What it shows                                                                       |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `/creator/`                                     | the dashboard: counts, the team's hunts and the five latest events of their players |
 | `/creator/hunts/{id}/results`                   | every participation of a hunt, its crew, time and penalties, then the crews' scores |
 | `/creator/hunts/{id}/results/{participationId}` | the time, attempts and penalty of each riddle for one participation                 |
 | `/creator/hunts/{id}/riddles`                   | the course of a hunt, its riddles in order, and the forms of the four types         |
