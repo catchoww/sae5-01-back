@@ -816,6 +816,10 @@ button:disabled:active {
     box-shadow: 3px 3px 0 var(--color-sea);
 }
 
+.notice-lock {
+    --notice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.6' y='12.6' width='14.8' height='10.8' rx='2'/%3E%3Cpath d='M10 12.6V9.4a4 4 0 0 1 8 0v3.2'/%3E%3C/svg%3E");
+}
+
 .hand-note {
     color: var(--color-sea);
     font-family: var(--font-hand);
