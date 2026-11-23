@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Enum\ParticipationStatus;
 use App\Ranking\ParticipationResult;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -172,5 +173,84 @@ class ParticipationRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
 
         return null === $best ? null : (int) $best['ahead'] + 1;
+    }
+
+    /**
+     * The distinct players of the hunts of the member's teams, and their finished participations.
+     *
+     * @return array{players: int, finishers: int}
+     */
+    public function countPlayersFor(User $member): array
+    {
+        /** @var array{players: int|string|null, finishers: int|string|null} $row */
+        $row = $this->createQueryBuilder('p')
+            ->select('COUNT(DISTINCT IDENTITY(p.participant)) AS players')
+            ->addSelect('SUM(CASE WHEN p.status = :finished THEN 1 ELSE 0 END) AS finishers')
+            ->innerJoin('p.treasureHunt', 'h')
+            ->innerJoin('h.team', 't')
+            ->innerJoin('t.members', 'm')
+            ->where('m = :member')
+            ->setParameter('finished', ParticipationStatus::Finished)
+            ->setParameter('member', $member)
+            ->getQuery()
+            ->getSingleResult();
+
+        return ['players' => (int) $row['players'], 'finishers' => (int) $row['finishers']];
+    }
+
+    /**
+     * The latest participations started in the hunts of the member's teams, newest first.
+     *
+     * @return list<array{happenedAt: \DateTimeImmutable, firstName: string, lastName: string, crewName: ?string, huntName: string}>
+     */
+    public function findLatestStartsFor(User $member, int $limit): array
+    {
+        /** @var list<array{happenedAt: \DateTimeImmutable, firstName: string, lastName: string, crewName: ?string, huntName: string}> $rows */
+        $rows = $this->activityOf($member)
+            ->addSelect('p.startedAt AS happenedAt')
+            ->andWhere('p.startedAt IS NOT NULL')
+            ->orderBy('p.startedAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows;
+    }
+
+    /**
+     * The latest participations finished in the hunts of the member's teams, newest first.
+     *
+     * @return list<array{happenedAt: \DateTimeImmutable, firstName: string, lastName: string, crewName: ?string, huntName: string, totalTimeSeconds: ?int}>
+     */
+    public function findLatestFinishesFor(User $member, int $limit): array
+    {
+        /** @var list<array{happenedAt: \DateTimeImmutable, firstName: string, lastName: string, crewName: ?string, huntName: string, totalTimeSeconds: ?int}> $rows */
+        $rows = $this->activityOf($member)
+            ->addSelect('p.finishedAt AS happenedAt', 'p.totalTimeSeconds')
+            ->andWhere('p.status = :finished')
+            ->andWhere('p.finishedAt IS NOT NULL')
+            ->setParameter('finished', ParticipationStatus::Finished)
+            ->orderBy('p.finishedAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows;
+    }
+
+    /**
+     * The participations of the hunts of the member's teams, with what the dashboard shows of them.
+     */
+    private function activityOf(User $member): QueryBuilder
+    {
+        return $this->createQueryBuilder('p')
+            ->select('u.firstName', 'u.lastName', 'c.name AS crewName', 'h.name AS huntName')
+            ->innerJoin('p.participant', 'u')
+            ->leftJoin('p.crew', 'c')
+            ->innerJoin('p.treasureHunt', 'h')
+            ->innerJoin('h.team', 't')
+            ->innerJoin('t.members', 'm')
+            ->where('m = :member')
+            ->setParameter('member', $member);
     }
 }

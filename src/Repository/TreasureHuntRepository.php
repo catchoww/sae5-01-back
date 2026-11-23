@@ -101,4 +101,27 @@ class TreasureHuntRepository extends ServiceEntityRepository
             'record' => null === $row['record'] ? null : (int) $row['record'],
         ], $rows);
     }
+
+    /**
+     * How many of the hunts of the member's teams are published, and how many are drafts.
+     *
+     * @return array{published: int, drafts: int}
+     */
+    public function countPublishedAndDraftsFor(User $member): array
+    {
+        /** @var array{published: int|string|null, drafts: int|string|null} $row */
+        $row = $this->createQueryBuilder('h')
+            ->select('SUM(CASE WHEN h.status = :published THEN 1 ELSE 0 END) AS published')
+            ->addSelect('SUM(CASE WHEN h.status = :draft THEN 1 ELSE 0 END) AS drafts')
+            ->innerJoin('h.team', 't')
+            ->innerJoin('t.members', 'm')
+            ->where('m = :member')
+            ->setParameter('published', TreasureHuntStatus::Published)
+            ->setParameter('draft', TreasureHuntStatus::Draft)
+            ->setParameter('member', $member)
+            ->getQuery()
+            ->getSingleResult();
+
+        return ['published' => (int) $row['published'], 'drafts' => (int) $row['drafts']];
+    }
 }
