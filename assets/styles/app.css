@@ -717,6 +717,12 @@ button:disabled:active {
     color: var(--color-ink-soft);
 }
 
+.tag-captain {
+    border-color: var(--color-burgundy);
+    background-color: var(--color-burgundy);
+    color: var(--color-paper);
+}
+
 .stat {
     display: flex;
     align-items: center;
