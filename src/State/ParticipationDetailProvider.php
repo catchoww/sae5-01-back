@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\ParticipationDetail;
 use App\ApiResource\Riddle\ChoiceRiddleView;
+use App\ApiResource\Riddle\FoundRiddleView;
 use App\ApiResource\Riddle\FreeTextRiddleView;
 use App\ApiResource\Riddle\GeoRiddleView;
 use App\ApiResource\Riddle\QrCodeRiddleView;
@@ -16,6 +17,7 @@ use App\ApiResource\Riddle\RiddleView;
 use App\Entity\ChoiceRiddle;
 use App\Entity\FreeTextRiddle;
 use App\Entity\GeoRiddle;
+use App\Entity\Participation;
 use App\Entity\QrCodeRiddle;
 use App\Entity\RiddleProgress;
 use App\Entity\User;
@@ -64,8 +66,36 @@ final readonly class ParticipationDetailProvider implements ProviderInterface
         $detail->elapsedSeconds = $participation->elapsedSeconds($this->clock->now());
         $detail->penaltySeconds = $participation->getPenalties();
         $detail->currentRiddle = null === $running ? null : $this->riddleView($running);
+        $detail->foundRiddles = $this->foundRiddles($participation);
 
         return $detail;
+    }
+
+    /**
+     * @return list<FoundRiddleView>
+     */
+    private function foundRiddles(Participation $participation): array
+    {
+        $found = [];
+        foreach ($participation->getProgress() as $progress) {
+            $solvedAt = $progress->getSolvedAt();
+            if (null === $solvedAt) {
+                continue;
+            }
+
+            $riddle = $progress->getRiddle();
+            $found[] = new FoundRiddleView(
+                (int) $riddle->getOrderInHunt(),
+                $riddle->getPlaceName(),
+                null === $riddle->getPlaceLatitude() ? null : (float) $riddle->getPlaceLatitude(),
+                null === $riddle->getPlaceLongitude() ? null : (float) $riddle->getPlaceLongitude(),
+                $solvedAt,
+            );
+        }
+
+        usort($found, static fn (FoundRiddleView $a, FoundRiddleView $b): int => $a->order <=> $b->order);
+
+        return $found;
     }
 
     /**
