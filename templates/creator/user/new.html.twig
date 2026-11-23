@@ -1,0 +1,21 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Nouveau compte · Espace concepteurs{% endblock %}
+
+{% block eyebrow %}Utilisateurs{% endblock %}
+
+{% block heading %}Nouveau compte{% endblock %}
+
+{% block content %}
+    {{ form_start(form, {attr: {class: 'card account-form'}}) }}
+        {{ form_row(form.firstName) }}
+        {{ form_row(form.lastName) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.temporaryPassword) }}
+        {{ form_row(form.team) }}
+        <div class="form-actions">
+            <button type="submit">Créer le compte</button>
+            <a class="button button-paper" href="{{ path('creator_user_index') }}">Annuler</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

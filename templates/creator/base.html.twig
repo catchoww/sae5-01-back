@@ -42,6 +42,13 @@
                                 <span class="frame-nav-short">Équipe</span>
                             </a>
                         </li>
+                        <li>
+                            <a href="{{ path('creator_user_index') }}"{% if route starts with 'creator_user' %} aria-current="page"{% endif %}>
+                                {{- ui.icon('account') -}}
+                                <span class="frame-nav-long">Utilisateurs</span>
+                                <span class="frame-nav-short">Comptes</span>
+                            </a>
+                        </li>
                         <li class="frame-nav-play">
                             <a href="{{ player_app_url }}">
                                 {{- ui.icon('play') -}}

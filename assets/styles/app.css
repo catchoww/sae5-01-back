@@ -803,6 +803,13 @@ button:disabled:active {
     box-shadow: 3px 3px 0 var(--color-verdigris);
 }
 
+.notice-sea {
+    --notice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.4 24V4.8'/%3E%3Cpath d='M6.4 5.8h14l-2.8 4.2 2.8 4.2h-14'/%3E%3C/svg%3E");
+    border-color: var(--color-sea);
+    background-color: var(--color-foam);
+    box-shadow: 3px 3px 0 var(--color-sea);
+}
+
 .hand-note {
     color: var(--color-sea);
     font-family: var(--font-hand);
@@ -1507,6 +1514,24 @@ textarea {
 .hunt-life-note {
     color: var(--color-ink-soft);
     font-size: 0.875rem;
+}
+
+/* The accounts of the team: the initials before the name, the pencil as a square button. */
+.account-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.account-email {
+    overflow-wrap: anywhere;
+}
+
+.button-icon {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    box-shadow: var(--shadow-sticker-xs);
 }
 
 @media (min-width: 48rem) {

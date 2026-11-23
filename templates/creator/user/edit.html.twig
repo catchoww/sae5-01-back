@@ -1,0 +1,23 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Modifier {{ account.firstName }} {{ account.lastName }} · Espace concepteurs{% endblock %}
+
+{% block eyebrow %}Utilisateurs · Modifier{% endblock %}
+
+{% block heading %}{{ account.firstName }} {{ account.lastName }}{% endblock %}
+
+{% block content %}
+    {{ form_start(form, {attr: {class: 'card account-form'}}) }}
+        {{ form_row(form.firstName) }}
+        {{ form_row(form.lastName) }}
+        <div class="field">
+            <p class="label">Adresse universitaire</p>
+            <p>{{ account.email }}</p>
+            <p class="help-text">Elle sert à se connecter, elle ne change pas. Le mot de passe, lui, n’appartient qu’à son propriétaire.</p>
+        </div>
+        <div class="form-actions">
+            <button type="submit">Enregistrer</button>
+            <a class="button button-paper" href="{{ path('creator_user_index') }}">Annuler</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}
