@@ -17,8 +17,8 @@ final class TeamCest
         $this->createTeam($I, 'Les Testeurs');
 
         $I->amOnPage('/creator/teams');
-        $I->see('Les Testeurs', 'tbody th');
-        $I->see('test Test', 'tbody td');
+        $I->see('Les Testeurs', '.team-card-name');
+        $I->see('test Test', '.team-card-captain');
 
         $I->click('Les Testeurs');
         $I->seeCurrentRouteIs('creator_team_show');

@@ -12,29 +12,22 @@
 {% endblock %}
 
 {% block content %}
-    <div class="table-scroll">
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">Équipe</th>
-                    <th scope="col">Chef</th>
-                    <th scope="col">Membres</th>
-                    <th scope="col">Chasses</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for team in app.user.teams %}
-                    <tr>
-                        <th scope="row">
-                            <a href="{{ path('creator_team_show', {id: team.id}) }}">{{ team.name }}</a>
-                        </th>
-                        <td data-label="Chef">{{ team.leader.firstName }} {{ team.leader.lastName }}</td>
-                        <td data-label="Membres">{{ team.members|map(member => member.firstName ~ ' ' ~ member.lastName)|join(', ') }}</td>
-                        <td data-label="Chasses">{{ team.treasureHunts|length }}</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
+    <ul class="team-cards">
+        {% for team in app.user.teams %}
+            {% set members = team.members|length %}
+            {% set hunts = team.treasureHunts|length %}
+            <li class="card team-card">
+                <h2 class="team-card-name"><a href="{{ path('creator_team_show', {id: team.id}) }}">{{ team.name }}</a></h2>
+                <p class="team-card-captain">
+                    {{ ui.initials(team.leader.firstName, team.leader.lastName, ['gold', 'sm']) }}
+                    <span>{{ team.leader.firstName }} {{ team.leader.lastName }}</span>
+                    <span class="tag tag-captain">{{ ui.icon('flag') }} Capitaine</span>
+                </p>
+                <div class="team-card-stats">
+                    {{ ui.mini_stat(members, members > 1 ? 'membres' : 'membre') }}
+                    {{ ui.mini_stat(hunts, hunts > 1 ? 'chasses' : 'chasse') }}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
 {% endblock %}
