@@ -88,7 +88,7 @@ final class TeamMemberController extends AbstractController
 
         $team->setLeader($member);
         $entityManager->flush();
-        $this->addFlash('success', "{$member->getFirstName()} dirige maintenant l'équipe.");
+        $this->addFlash('success', "{$member->getFirstName()} est maintenant capitaine.");
 
         return $this->redirectToRoute('creator_team_show', ['id' => $team->getId()]);
     }

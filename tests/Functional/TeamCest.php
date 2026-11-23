@@ -101,7 +101,7 @@ final class TeamCest
             '_token' => $I->grabValueFrom('input[name="_token"]'),
         ]);
 
-        $I->see("Transfère d'abord la direction de l'équipe");
+        $I->see("Passe d'abord la barre");
         $I->seeInRepository(Team::class, ['id' => $led->getId(), 'leader' => $leader]);
     }
 
