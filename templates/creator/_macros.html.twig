@@ -76,6 +76,8 @@
 {# Line icons drawn on a 28 px grid, in the colour of the text around them. #}
 {% macro icon(name) %}
     {%- set paths = {
+        check: ['M5.6 14.8l5.6 5.4L22.4 7.8'],
+        cross: ['M7.6 7.6l12.8 12.8', 'M20.4 7.6L7.6 20.4'],
         dashboard: ['M4.6 4.6h8v8h-8Z', 'M15.4 4.6h8v8h-8Z', 'M4.6 15.4h8v8h-8Z', 'M15.4 15.4h8v8h-8Z'],
         draft: ['M18.4 4.6l5 5L10 23H5v-5Z', 'M16 7l5 5'],
         flag: ['M6.4 24V4.8', 'M6.4 5.8h14l-2.8 4.2 2.8 4.2h-14'],

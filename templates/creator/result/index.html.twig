@@ -58,38 +58,100 @@
             </div>
         </section>
 
-        {% if crewScores is not empty %}
-            <section class="results-section" aria-labelledby="results-crews">
-                <h2 id="results-crews">Les équipages</h2>
+        <div class="results-columns">
+            {% if crewScores is not empty %}
+                <section class="results-section" aria-labelledby="results-crews">
+                    <h2 id="results-crews">Les équipages</h2>
 
-                <p class="help-text">Le temps d'un équipage est la moyenne des temps de ses membres qui ont terminé. Il reste provisoire tant qu'un membre joue encore.</p>
+                    <p class="help-text">Le temps d'un équipage est la moyenne des temps de ses membres qui ont terminé. Il reste provisoire tant qu'un membre joue encore.</p>
 
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th scope="col">Équipage</th>
-                                <th scope="col">Temps moyen</th>
-                                <th scope="col">Membres comptés</th>
-                                <th scope="col">Encore en jeu</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for score in crewScores %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
                                 <tr>
-                                    <th scope="row">{{ score.crewName }}</th>
-                                    <td data-label="Temps moyen">
-                                        <span class="results-time">{{ ui.duration(score.totalTimeSeconds) }}</span>
-                                        {%- if score.provisional %} <span class="provisional">(provisoire)</span>{% endif %}
-                                    </td>
-                                    <td data-label="Membres comptés">{{ score.membersCounted }}</td>
-                                    <td data-label="Encore en jeu">{{ score.membersPlaying }}</td>
+                                    <th scope="col">Équipage</th>
+                                    <th scope="col">Temps moyen</th>
+                                    <th scope="col">Membres comptés</th>
+                                    <th scope="col">Encore en jeu</th>
                                 </tr>
+                            </thead>
+                            <tbody>
+                                {% for score in crewScores %}
+                                    <tr>
+                                        <th scope="row">{{ score.crewName }}</th>
+                                        <td data-label="Temps moyen">
+                                            <span class="results-time">{{ ui.duration(score.totalTimeSeconds) }}</span>
+                                            {%- if score.provisional %} <span class="provisional">(provisoire)</span>{% endif %}
+                                        </td>
+                                        <td data-label="Membres comptés">{{ score.membersCounted }}</td>
+                                        <td data-label="Encore en jeu">{{ score.membersPlaying }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            {% endif %}
+
+            <section class="card answers" id="answers" aria-labelledby="answers-title">
+                <h2 id="answers-title">Ce qu’ils ont répondu</h2>
+
+                {% if selectedHalte is null %}
+                    <p class="help-text">Les réponses s’affichent pour les haltes à réponse libre et à choix.</p>
+                {% else %}
+                    <form class="answers-picker" method="get" action="{{ path('creator_result_index', {id: hunt.id}) }}#answers">
+                        <div class="field">
+                            <label for="answers-halte">Halte</label>
+                            <select id="answers-halte" name="halte">
+                                {% for halte in answerHaltes %}
+                                    {% set riddle = halte.riddle %}
+                                    {% set place = riddle.placeName ?? (riddle.question|length > 40 ? riddle.question|slice(0, 40) ~ '…' : riddle.question) %}
+                                    <option value="{{ riddle.id }}"{% if riddle.id == selectedHalte.riddle.id %} selected{% endif %}>Halte {{ halte.number }} · {{ place }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button class="button button-paper" type="submit">Voir</button>
+                    </form>
+
+                    {% if answers is empty %}
+                        <p class="help-text">Personne n’a encore répondu à cette halte.</p>
+                    {% else %}
+                        <ul class="answers-list">
+                            {% for answer in answers %}
+                                <li class="{{ answer.accepted ? 'answer-accepted' : 'answer-refused' }}">
+                                    <span class="answer-mark">{{ ui.icon(answer.accepted ? 'check' : 'cross') }}</span>
+                                    <span class="answer-body">
+                                        <span class="answer-label">
+                                            {{- answer.label -}}
+                                            <span class="sr-only">, {{ answer.accepted ? 'acceptée' : 'refusée' }}</span>
+                                        </span>
+                                        <span class="answer-bar" aria-hidden="true"><span style="--share: {{ answer.share }}%"></span></span>
+                                    </span>
+                                    <span class="answer-count">
+                                        {{- answer.players -}}
+                                        <span class="sr-only"> {{ answer.players > 1 ? 'joueurs' : 'joueur' }}</span>
+                                    </span>
+                                </li>
                             {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                        </ul>
+
+                        {% if is_granted('HUNT_EDIT', hunt) %}
+                            {% for answer in answers|filter(answer => answer.suggested) %}
+                                <div class="notice answers-suggestion">
+                                    <div>
+                                        <p>{{ answer.players }} joueurs ont écrit «&nbsp;{{ answer.label }}&nbsp;». Ajoute cette forme aux réponses acceptées&nbsp;?</p>
+                                        <form method="post" action="{{ path('creator_riddle_accept_answer', {id: hunt.id, riddleId: selectedHalte.riddle.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('accept-answer') }}">
+                                            <input type="hidden" name="answer" value="{{ answer.label }}">
+                                            <button class="button button-gold" type="submit">Accepter «&nbsp;{{ answer.label }}&nbsp;»</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endif %}
+                {% endif %}
             </section>
-        {% endif %}
+        </div>
     {% endif %}
 {% endblock %}
