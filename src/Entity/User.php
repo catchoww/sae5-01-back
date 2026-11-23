@@ -24,7 +24,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180, unique: true)]
     #[Assert\NotBlank(message: 'Indique ton adresse universitaire.', normalizer: 'trim')]
     #[Assert\Email(message: 'Cette adresse ne ressemble pas à une adresse mail.')]
-    #[Assert\Length(max: 180)]
+    #[Assert\Length(max: 180, maxMessage: "L'adresse fait au plus {{ limit }} caractères.")]
     private string $email;
 
     /**
@@ -38,12 +38,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 80)]
     #[Assert\NotBlank(message: 'Indique ton prénom.', normalizer: 'trim')]
-    #[Assert\Length(max: 80)]
+    #[Assert\Length(max: 80, maxMessage: 'Le prénom fait au plus {{ limit }} caractères.')]
     private string $firstName;
 
     #[ORM\Column(length: 80)]
     #[Assert\NotBlank(message: 'Indique ton nom.', normalizer: 'trim')]
-    #[Assert\Length(max: 80)]
+    #[Assert\Length(max: 80, maxMessage: 'Le nom fait au plus {{ limit }} caractères.')]
     private string $lastName;
 
     /**

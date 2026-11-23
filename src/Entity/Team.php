@@ -18,7 +18,7 @@ class Team
 
     #[ORM\Column(length: 120)]
     #[Assert\NotBlank(message: "Donne un nom à l'équipe.")]
-    #[Assert\Length(max: 120)]
+    #[Assert\Length(max: 120, maxMessage: "Le nom d'une équipe fait au plus {{ limit }} caractères.")]
     private string $name = '';
 
     #[ORM\ManyToOne(inversedBy: 'ledTeams')]
