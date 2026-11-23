@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use App\ApiResource\RiddleAnswer;
 use App\Entity\ChoiceRiddle;
 use App\Entity\Crew;
 use App\Entity\CrewMembership;
@@ -180,7 +181,7 @@ class CrewFixtures extends Fixture implements DependentFixtureInterface
             AttemptFactory::createOne([
                 'riddleProgress' => $progress,
                 'submittedAt' => $unlockedAt->modify(\sprintf('+%d seconds', intdiv($seconds * $i, $wrongAnswers + 1))),
-            ]);
+            ] + $this->wrongAnswer($riddle));
         }
 
         if (null !== $solvedAt) {
@@ -198,12 +199,43 @@ class CrewFixtures extends Fixture implements DependentFixtureInterface
 
     private function rightAnswer(Riddle $riddle): string
     {
-        return match (true) {
-            $riddle instanceof FreeTextRiddle => $riddle->getAcceptedAnswers()[0],
-            $riddle instanceof ChoiceRiddle => implode(',', $riddle->getCorrectChoiceIds()),
-            $riddle instanceof QrCodeRiddle => (string) $riddle->getExpectedToken(),
-            $riddle instanceof GeoRiddle => $riddle->getLatitude().','.$riddle->getLongitude(),
-            default => throw new \LogicException(\sprintf('No right answer for a %s.', $riddle::class)),
-        };
+        $answer = new RiddleAnswer();
+        if ($riddle instanceof FreeTextRiddle) {
+            $answer->text = $riddle->getAcceptedAnswers()[0];
+        } elseif ($riddle instanceof ChoiceRiddle) {
+            $answer->choiceIds = array_values($riddle->getCorrectChoiceIds());
+        } elseif ($riddle instanceof QrCodeRiddle) {
+            $answer->token = (string) $riddle->getExpectedToken();
+        } elseif ($riddle instanceof GeoRiddle) {
+            $answer->latitude = (float) $riddle->getLatitude();
+            $answer->longitude = (float) $riddle->getLongitude();
+        } else {
+            throw new \LogicException(\sprintf('No right answer for a %s.', $riddle::class));
+        }
+
+        return $answer->summary();
+    }
+
+    /**
+     * A wrong answer of the riddle's kind; a free text riddle keeps the words drawn by AttemptFactory.
+     *
+     * @return array{submittedAnswer?: string}
+     */
+    private function wrongAnswer(Riddle $riddle): array
+    {
+        $answer = new RiddleAnswer();
+        if ($riddle instanceof ChoiceRiddle) {
+            $wrongIds = array_diff(array_column($riddle->getChoices(), 'id'), $riddle->getCorrectChoiceIds());
+            $answer->choiceIds = [(string) reset($wrongIds)];
+        } elseif ($riddle instanceof QrCodeRiddle) {
+            $answer->token = 'AFFICHE-DU-VOISIN';
+        } elseif ($riddle instanceof GeoRiddle) {
+            $answer->latitude = 49.2583;
+            $answer->longitude = 4.0317;
+        } else {
+            return [];
+        }
+
+        return ['submittedAnswer' => $answer->summary()];
     }
 }
