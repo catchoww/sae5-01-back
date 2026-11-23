@@ -62,6 +62,8 @@ know before calling it.
   the players who joined them and their seals.
 - Create a team, rename it, add members by their email, remove them, hand the leadership over,
   leave it, and delete it while it owns no hunt.
+- See the accounts of their teams on `/creator/users`; a leader creates an account for their team
+  and renames its members.
 - Create a hunt as a draft with its name, description, area, difficulty, emblem and an optional
   image. Edit it, publish it once it has a riddle, archive it, and delete it while nobody has
   joined it.
@@ -264,6 +266,9 @@ the menu opens the player app at `PLAYER_APP_URL`: `/` by default, for that sing
 | `/creator/teams/{id}`                           | a team and its members; a member who does not lead it can leave it                  |
 | `/creator/teams/{id}/edit`                      | renames the team, leader only                                                       |
 | `/creator/teams/{id}/members/new`               | adds a member by the email of an existing account, leader only                      |
+| `/creator/users`                                | the accounts of the user's teams, with their hunts created and played               |
+| `/creator/users/new`                            | creates an account with a temporary password in a team the user leads               |
+| `/creator/users/{id}/edit`                      | renames a member of a team the user leads                                           |
 | `/creator/profile`                              | renames the user, changes their password, and sums up their hunts and seals         |
 
 Only the members of the hunt's team see its results.
@@ -276,6 +281,14 @@ they played and the seals they won (their finished hunts).
 Only the members of a team see its page. Its leader renames it, adds and removes members, hands
 the leadership to another member and deletes it, as long as it owns no hunt. The leader cannot
 leave the team: they hand it over first, then leave like any other member.
+
+There is no administrator. « Utilisateurs » lists the accounts that share a team with the user,
+with the date they joined (« À bord depuis »), the hunts they created and the hunts they played,
+and a search by name. An account outside the user's teams is never listed and its page answers
+403. Only a leader creates an account: first and last name, university email and a temporary
+password with the sign-up rules, in one of the teams they lead. A leader renames the members of
+their teams; the email stays the sign-in identifier and the password belongs to its owner, who
+changes it on their profile.
 
 A visitor creates a designer account at `/creator/register` (first name, last name, email,
 password and its confirmation, same rules as `POST /api/register`). They are signed in at once
