@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Post;
+use App\ApiResource\Riddle\FoundRiddleView;
 use App\ApiResource\Riddle\RiddleView;
 use App\Enum\ParticipationStatus;
 use App\State\ParticipationDetailProvider;
@@ -55,4 +56,12 @@ final class ParticipationDetail
     /** The running riddle, or null when none runs. */
     #[ApiProperty(genId: false)]
     public ?RiddleView $currentRiddle = null;
+
+    /**
+     * The riddles already solved, in hunt order, for the map of the player app.
+     *
+     * @var list<FoundRiddleView>
+     */
+    #[ApiProperty(genId: false)]
+    public array $foundRiddles = [];
 }

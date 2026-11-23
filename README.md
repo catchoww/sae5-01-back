@@ -167,6 +167,9 @@ Rules worth knowing before calling the API:
   illustration; it is `null` without one, and `emblem` stays the fallback.
 - A participation never sends the answers: no accepted answer, no right choice, no QR code token and
   no arrival point. The riddles not unlocked yet never leave the server.
+- `foundRiddles` lists the riddles already solved, in hunt order, for the map of the player app:
+  `order`, `placeName`, `placeLatitude`, `placeLongitude` (all three may be `null`) and `solvedAt`,
+  nothing else. The running riddle stays in `currentRiddle`.
 - `POST /api/participations/{id}/next-riddle` answers like `GET /api/participations/{id}`. The first
   call sets `startedAt` and moves the participation to `in_progress`; the time between two riddles is
   never counted. It answers 409 while a riddle runs, once every riddle is unlocked, and for a
