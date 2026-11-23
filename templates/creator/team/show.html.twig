@@ -5,81 +5,86 @@
 
 {% block title %}{{ team.name }} · Espace concepteurs{% endblock %}
 
-{% block eyebrow %}Équipes{% endblock %}
+{% block eyebrow %}Mon équipe{% endblock %}
 
-{% block heading %}{{ team.name }}{% endblock %}
+{% block heading %}L’équipe {{ team.name }}{% endblock %}
 
 {% block page_actions %}
     {% if manages %}
-        <a class="button" href="{{ path('creator_team_member_new', {id: team.id}) }}">{{ ui.icon('plus') }} Ajouter un membre</a>
+        <a class="button" href="{{ path('creator_team_member_new', {id: team.id}) }}">{{ ui.icon('plus') }} Recruter un membre</a>
     {% endif %}
 {% endblock %}
 
 {% block content %}
-    <p><a href="{{ path('creator_team_index') }}">Mes équipes</a></p>
-
-    <dl class="summary">
-        <div>
-            <dt>Chef</dt>
-            <dd>{{ team.leader.firstName }} {{ team.leader.lastName }}</dd>
-        </div>
-        <div>
-            <dt>Chasses</dt>
-            <dd>{{ team.treasureHunts|length }}</dd>
-        </div>
-    </dl>
-
-    <h2>Membres</h2>
-
-    <div class="table-scroll">
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">Membre</th>
-                    <th scope="col">Rôle</th>
-                    {% if manages %}
-                        <th scope="col">Actions</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for member in team.members %}
-                    <tr>
-                        <th scope="row">{{ member.firstName }} {{ member.lastName }}</th>
-                        <td data-label="Rôle">{{ team.isLeader(member) ? 'Chef' : 'Membre' }}</td>
-                        {% if manages %}
-                            <td>
-                                {% if not team.isLeader(member) %}
-                                    <div class="row-actions">
-                                        <form method="post" action="{{ path('creator_team_member_promote', {id: team.id, userId: member.id}) }}">
-                                            <input type="hidden" name="_token" value="{{ csrf_token('promote-team-member') }}">
-                                            <button type="submit">Confier la direction</button>
-                                        </form>
-                                        <form method="post" action="{{ path('creator_team_member_remove', {id: team.id, userId: member.id}) }}">
-                                            <input type="hidden" name="_token" value="{{ csrf_token('remove-team-member') }}">
-                                            <button type="submit">Retirer</button>
-                                        </form>
-                                    </div>
-                                {% endif %}
-                            </td>
+    <div class="team">
+        <section aria-labelledby="team-members-title">
+            <h2 class="sr-only" id="team-members-title">Membres</h2>
+            <ul class="team-members">
+                {% for member in team.members|sort((a, b) => team.isLeader(b) <=> team.isLeader(a)) %}
+                    {% set captain = team.isLeader(member) %}
+                    {% set name = member.firstName ~ ' ' ~ member.lastName %}
+                    <li class="card team-member{{ captain ? ' team-member-captain' }}">
+                        {{ ui.initials(member.firstName, member.lastName, captain ? ['gold'] : []) }}
+                        <div class="team-member-who">
+                            <p class="team-member-name">{{ name }}</p>
+                            <p class="team-member-email">{{ member.email }}</p>
+                            {% if captain %}
+                                <span class="tag tag-captain">{{ ui.icon('flag') }} Capitaine</span>
+                            {% endif %}
+                        </div>
+                        {% if member.id == app.user.id %}
+                            <span class="team-member-you">toi</span>
+                        {% elseif manages %}
+                            <form method="post" action="{{ path('creator_team_member_remove', {id: team.id, userId: member.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('remove-team-member') }}">
+                                <button type="submit" class="team-member-remove" aria-label="Retirer {{ name }}">{{ ui.icon('cross') }}</button>
+                            </form>
                         {% endif %}
-                    </tr>
+                    </li>
                 {% endfor %}
-            </tbody>
-        </table>
+            </ul>
+        </section>
+
+        <div class="team-side">
+            <section class="card team-captain" aria-labelledby="team-captain-title">
+                <h2 id="team-captain-title">Le capitaine</h2>
+                <p>Il recrute et débarque les membres. Il peut passer la barre à un autre : une équipe a toujours exactement un capitaine.</p>
+                {% if manages and team.members|length > 1 %}
+                    <details class="team-helm">
+                        <summary class="button button-paper">Passer la barre</summary>
+                        <ul>
+                            {% for member in team.members|filter(member => not team.isLeader(member)) %}
+                                <li>
+                                    <form method="post" action="{{ path('creator_team_member_promote', {id: team.id, userId: member.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('promote-team-member') }}">
+                                        <button type="submit" class="button-paper">
+                                            {{ ui.initials(member.firstName, member.lastName, ['sm']) }}
+                                            <span><span class="sr-only">Passer la barre à </span>{{ member.firstName }} {{ member.lastName }}</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                {% endif %}
+            </section>
+
+            <p class="notice notice-lock">Les membres de l’équipe ne peuvent pas jouer aux chasses qu’ils ont cachées.</p>
+
+            <div class="team-settings">
+                {% if manages %}
+                    <a class="button button-paper" href="{{ path('creator_team_edit', {id: team.id}) }}">{{ ui.icon('pencil') }} Renommer l'équipe</a>
+                    <form method="post" action="{{ path('creator_team_delete', {id: team.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete-team') }}">
+                        <button type="submit" class="button-danger">{{ ui.icon('trash') }} Supprimer l'équipe</button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{{ path('creator_team_leave', {id: team.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('leave-team') }}">
+                        <button type="submit" class="button-danger">{{ ui.icon('logout') }} Quitter l'équipe</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
     </div>
-
-    {% if manages %}
-        <p><a href="{{ path('creator_team_edit', {id: team.id}) }}">Renommer l'équipe</a></p>
-
-        <form method="post" action="{{ path('creator_team_delete', {id: team.id}) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token('delete-team') }}">
-            <button type="submit">Supprimer l'équipe</button>
-        </form>
-    {% else %}
-        <form method="post" action="{{ path('creator_team_leave', {id: team.id}) }}">
-            <input type="hidden" name="_token" value="{{ csrf_token('leave-team') }}">
-            <button type="submit">Quitter l'équipe</button>
-        </form>
-    {% endif %}
 {% endblock %}

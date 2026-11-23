@@ -22,7 +22,7 @@ final class TeamCest
 
         $I->click('Les Testeurs');
         $I->seeCurrentRouteIs('creator_team_show');
-        $I->see('Chef', 'tbody td');
+        $I->see('test Test', '.team-member-captain');
     }
 
     public function theLeaderAddsThenRemovesAMember(FunctionalTester $I): void
@@ -32,16 +32,16 @@ final class TeamCest
 
         $I->amLoggedInAs($leader);
         $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
-        $I->click('Ajouter un membre');
+        $I->click('Recruter un membre');
         $I->fillField('Adresse e-mail', 'joueur@test.com');
         $I->click("Ajouter à l'équipe");
 
         $I->seeCurrentRouteIs('creator_team_show');
-        $I->see('test Test', 'tbody th');
+        $I->see('test Test', '.team-member-name');
 
-        $I->click('Retirer');
+        $I->click('button[aria-label="Retirer test Test"]');
         $I->seeCurrentRouteIs('creator_team_show');
-        $I->dontSee('test Test', 'tbody th');
+        $I->dontSee('test Test', '.team-member-name');
     }
 
     public function anEmailWithoutAccountShowsTheMessage(FunctionalTester $I): void
@@ -68,8 +68,8 @@ final class TeamCest
         $I->amLoggedInAs($member);
         $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
         $I->seeResponseCodeIs(HttpCode::OK);
-        $I->dontSee('Ajouter un membre');
-        $I->dontSee('Retirer');
+        $I->dontSee('Recruter un membre');
+        $I->dontSeeElement('button[aria-label^="Retirer"]');
 
         $I->amOnPage(sprintf('/creator/teams/%d/members/new', $team->getId()));
         $I->seeResponseCodeIs(HttpCode::FORBIDDEN);
@@ -115,7 +115,7 @@ final class TeamCest
 
         $I->amLoggedInAs($leader);
         $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
-        $I->click('Confier la direction');
+        $I->click('Passer la barre à test Test');
         $I->seeInRepository(Team::class, ['id' => $team->getId(), 'leader' => $member]);
 
         $I->click("Quitter l'équipe");
