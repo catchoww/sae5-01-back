@@ -290,6 +290,7 @@ was torn down or copied; the old poster stops working. The poster page shows the
 wood with « Imprimer », and the print stylesheet keeps the poster alone. A position riddle asks for
 the point to reach, which is not the riddle's place, and a radius from 10 to 500 m; « Ma position »
 fills the point from the browser, on HTTPS or `localhost` only.
+
 ## Demo Dataset
 
 Loaded by `composer db`, and on the first start of the containers.
