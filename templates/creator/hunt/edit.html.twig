@@ -1,4 +1,5 @@
 {% extends 'creator/base.html.twig' %}
+{% import 'creator/_macros.html.twig' as ui %}
 
 {% block title %}Modifier {{ hunt.name }} · Espace concepteurs{% endblock %}
 
@@ -11,5 +12,26 @@
 {% endblock %}
 
 {% block content %}
+    <section class="card hunt-status" aria-labelledby="hunt-status-title">
+        <h2 id="hunt-status-title">Statut</h2>
+        <p>{{ ui.hunt_status_tag(hunt.status) }}</p>
+        <div class="row-actions">
+            {% if hunt.status.value == 'draft' %}
+                <form method="post" action="{{ path('creator_hunt_publish', {id: hunt.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('publish-hunt') }}">
+                    <button type="submit" class="button-gold">Publier</button>
+                </form>
+            {% elseif hunt.status.value == 'published' %}
+                <form method="post" action="{{ path('creator_hunt_archive', {id: hunt.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('archive-hunt') }}">
+                    <button type="submit" class="button-paper">Archiver</button>
+                </form>
+            {% endif %}
+            {% if hunt.canBeDeleted %}
+                <a class="button button-danger" href="{{ path('creator_hunt_delete', {id: hunt.id}) }}">Supprimer</a>
+            {% endif %}
+        </div>
+    </section>
+
     {{ include('creator/hunt/_form.html.twig', {button_label: 'Enregistrer'}) }}
 {% endblock %}

@@ -28,10 +28,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class HuntController extends AbstractController
 {
     #[Route('', name: 'creator_hunt_index', methods: ['GET'])]
-    public function index(#[CurrentUser] User $user, TreasureHuntRepository $treasureHuntRepository): Response
+    public function index(Request $request, #[CurrentUser] User $user, TreasureHuntRepository $treasureHuntRepository): Response
     {
+        $search = trim($request->query->getString('q'));
+
         return $this->render('creator/hunt/index.html.twig', [
-            'rows' => $treasureHuntRepository->findForMemberWithCounts($user),
+            'rows' => $treasureHuntRepository->findForMemberWithCounts($user, $search),
+            'search' => $search,
+            'single_team' => 1 === $user->getTeams()->count(),
         ]);
     }
 

@@ -2108,3 +2108,151 @@ textarea {
         grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     }
 }
+
+/* The search sits on one line: the base form rule stacks its fields in a column. */
+.hunt-search {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 40rem;
+}
+
+.hunt-search input {
+    flex: 1 1 14rem;
+    min-width: 0;
+    min-height: 50px;
+}
+
+.hunt-search input {
+    flex: 1 1 16rem;
+}
+
+.hunt-cards {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hunt-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.hunt-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.hunt-card-emblem {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.hunt-card-name {
+    font-size: 1.25rem;
+}
+
+.hunt-card-name a {
+    color: var(--color-ink);
+    text-decoration: none;
+}
+
+.hunt-card-name a:hover {
+    text-decoration: underline;
+}
+
+.hunt-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.hunt-card-team {
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+}
+
+.hunt-card-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.hunt-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.hunt-card-actions .button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    font-size: 1rem;
+    box-shadow: var(--shadow-sticker-xs);
+}
+
+.hunt-card-actions .button:first-child {
+    flex: 1;
+}
+
+/* Archived: dimmed without lowering the text contrast. */
+.hunt-card-archived {
+    background-color: var(--color-sand);
+    box-shadow: none;
+}
+
+.hunt-card-archived .hunt-card-emblem {
+    filter: grayscale(1);
+    opacity: 0.7;
+}
+
+.hunt-card-new {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 12rem;
+    padding: 2rem 1rem;
+    border: 3px dashed var(--color-ink-faint);
+    border-radius: var(--radius-card);
+    color: var(--color-ink-soft);
+    text-decoration: none;
+}
+
+.hunt-card-new:hover {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+}
+
+.hunt-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+@media (min-width: 48rem) {
+    .hunt-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 64rem) {
+    .hunt-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

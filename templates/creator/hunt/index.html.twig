@@ -5,63 +5,55 @@
 
 {% block eyebrow %}{{ app.user.teams|length > 1 ? 'Équipes' : 'Équipe' }} {{ app.user.teams|map(team => team.name)|join(', ') }}{% endblock %}
 
-{% block heading %}Mes chasses{% endblock %}
+{% block heading %}Les chasses de l’équipe{% endblock %}
 
 {% block page_actions %}
     <a class="button" href="{{ path('creator_hunt_new') }}">{{ ui.icon('plus') }} Nouvelle chasse</a>
 {% endblock %}
 
 {% block content %}
-    {% if rows is empty %}
-        <p>Ton équipe n'a pas encore de chasse.</p>
-    {% else %}
-        <div class="table-scroll">
-            <table>
-                <thead>
-                <tr>
-                    <th scope="col">Chasse</th>
-                    <th scope="col">Équipe</th>
-                    <th scope="col">Statut</th>
-                    <th scope="col">Énigmes</th>
-                    <th scope="col">Participants</th>
-                    <th scope="col">Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for row in rows %}
-                    {% set hunt = row.hunt %}
-                    <tr>
-                        <th scope="row"><a
-                                href="{{ path('creator_hunt_edit', {id: hunt.id}) }}"
-                                >{{ hunt.name }}</a></th>
-                        <td data-label="Équipe">{{ hunt.team.name }}</td>
-                        <td data-label="Statut">{{ ui.hunt_status_tag(hunt.status) }}</td>
-                        <td data-label="Énigmes">{{ row.riddlesCount }}</td>
-                        <td data-label="Participants">{{ row.participantsCount }}</td>
-                        <td class="actions">
-                            <a href="{{ path('creator_result_index', {id: hunt.id}) }}" aria-label="Résultats de {{ hunt.name }}">Résultats</a>
-                            <a href="{{ path('creator_riddle_index', {id: hunt.id}) }}" aria-label="Énigmes de {{ hunt.name }}">Énigmes</a>
-                            <a href="{{ path('creator_hunt_edit', {id: hunt.id}) }}" aria-label="Modifier {{ hunt.name }}">Modifier</a>
+    <form class="hunt-search" method="get" action="{{ path('creator_hunt_index') }}" role="search">
+        <label class="sr-only" for="hunt-search">Rechercher une chasse par son nom</label>
+        <input type="search" id="hunt-search" name="q" value="{{ search }}" placeholder="Rechercher une chasse">
+        <button type="submit" class="button-paper">{{ ui.icon('search') }} Rechercher</button>
+    </form>
 
-                            {% if hunt.status.value == 'draft' %}
-                                <form method="post" action="{{ path('creator_hunt_publish', {id: hunt.id}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('publish-hunt') }}">
-                                    <button type="submit" aria-label="Publier {{ hunt.name }}">Publier</button>
-                                </form>
-                            {% elseif hunt.status.value == 'published' %}
-                                <form method="post" action="{{ path('creator_hunt_archive', {id: hunt.id}) }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('archive-hunt') }}">
-                                    <button type="submit" aria-label="Archiver {{ hunt.name }}">Archiver</button>
-                                </form>
+    {% if rows is empty and search is not empty %}
+        <p>Aucune chasse ne contient « {{ search }} ». <a href="{{ path('creator_hunt_index') }}">Voir toutes les chasses</a></p>
+    {% else %}
+        <ul class="hunt-cards">
+            {% for row in rows %}
+                {% set hunt = row.hunt %}
+                <li class="card hunt-card{{ hunt.status.value == 'archived' ? ' hunt-card-archived' }}">
+                    <div class="hunt-card-head">
+                        <img class="hunt-card-emblem" src="{{ hunt.emblemImagePath ?? asset('images/emblem-' ~ hunt.emblem.value ~ '.webp') }}" alt="" width="56" height="56">
+                        <div>
+                            <h2 class="hunt-card-name"><a href="{{ path('creator_hunt_edit', {id: hunt.id}) }}">{{ hunt.name }}</a></h2>
+                            <p class="hunt-card-tags">{{ ui.hunt_status_tag(hunt.status) }} {{ ui.knots(hunt.difficulty) }}</p>
+                            {% if not single_team %}
+                                <p class="hunt-card-team">{{ hunt.team.name }}</p>
                             {% endif %}
-                            {% if row.participantsCount == 0 %}
-                                <a href="{{ path('creator_hunt_delete', {id: hunt.id}) }}" aria-label="Supprimer {{ hunt.name }}">Supprimer</a>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                        </div>
+                    </div>
+
+                    <div class="hunt-card-stats">
+                        {{ ui.mini_stat(row.riddlesCount, row.riddlesCount > 1 ? 'haltes' : 'halte') }}
+                        {{ ui.mini_stat(row.participantsCount, row.participantsCount > 1 ? 'joueurs' : 'joueur') }}
+                        {{ ui.mini_stat(row.record is null ? '–' : ui.duration(row.record), 'record') }}
+                    </div>
+
+                    <div class="hunt-card-actions">
+                        <a class="button button-paper" href="{{ path('creator_riddle_index', {id: hunt.id}) }}">{{ ui.icon('list') }} Énigmes</a>
+                        <a class="button button-paper" href="{{ path('creator_hunt_edit', {id: hunt.id}) }}" aria-label="Modifier {{ hunt.name }}">{{ ui.icon('pencil') }}</a>
+                        <a class="button button-paper" href="{{ path('creator_result_index', {id: hunt.id}) }}" aria-label="Résultats de {{ hunt.name }}">{{ ui.icon('medal') }}</a>
+                    </div>
+                </li>
+            {% endfor %}
+            {% if search is empty %}
+                <li>
+                    <a class="hunt-card-new" href="{{ path('creator_hunt_new') }}">{{ ui.icon('plus') }} Cacher un nouveau trésor</a>
+                </li>
+            {% endif %}
+        </ul>
     {% endif %}
 {% endblock %}
