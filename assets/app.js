@@ -33,6 +33,7 @@ document.addEventListener('click', (event) => {
         ({ coords }) => {
             latitude.value = coords.latitude.toFixed(7);
             longitude.value = coords.longitude.toFixed(7);
+            latitude.dispatchEvent(new Event('change', { bubbles: true }));
             status.textContent = `Position trouvée, à ${Math.round(coords.accuracy)} m près.`;
             button.disabled = false;
         },
@@ -45,3 +46,9 @@ document.addEventListener('click', (event) => {
         { enableHighAccuracy: true, timeout: 15000 },
     );
 });
+
+/** The map of a halte, on the riddle forms only: MapLibre stays off the other pages. */
+const halteMap = document.querySelector('[data-halte-map]');
+if (halteMap) {
+    import('./halte_map.js').then(({ mountHalteMap }) => mountHalteMap(halteMap));
+}
