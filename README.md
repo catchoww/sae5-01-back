@@ -33,6 +33,49 @@ total time of its members who finished.
 Designers work in teams. They manage their team's hunts and follow the results of the players.
 A team never sees another team's hunts, and its members cannot play the hunts they designed.
 
+## Features
+
+Players use the API through the player app. Designers use the back office in a browser.
+
+### Players, through the API
+
+- Create an account, sign in and get a JWT.
+- See their profile with their seals, riddles solved, best rank and total time, and change their
+  first or last name.
+- Browse the published hunts with their area, difficulty, emblem and stats, then join one alone or
+  with one of their crews.
+- Play a hunt riddle after riddle: open the next riddle, answer it with a text, choices, a
+  scanned QR code or their position, and take the riddle's penalty for each wrong answer.
+  Abandoning is final.
+- Follow their participations, with their crew's score, and the leaderboard of the hunts they
+  joined, players and crews together.
+- Create a crew, join one with its 8-character code, see its members and the hunts played with it,
+  and leave it.
+
+`/api/docs` describes every route. [API](#api) explains how to get a token and lists the rules to
+know before calling it.
+
+### Designers, in the back office
+
+- Create a designer account at `/creator/register`, or sign in on `/creator/login`.
+- Rename themselves and change their password on `/creator/profile`, which also counts their hunts,
+  the players who joined them and their seals.
+- Create a team, rename it, add members by their email, remove them, hand the leadership over,
+  leave it, and delete it while it owns no hunt.
+- Create a hunt as a draft with its name, description, area, difficulty, emblem and an optional
+  image. Edit it, publish it once it has a riddle, archive it, and delete it while nobody has
+  joined it.
+- Build its course with free text, multiple choice, QR code and position riddles. Each one has a
+  question, a penalty, an optional time limit and an optional place: a name, a photo and
+  coordinates. Riddles are added, moved and deleted only while nobody has joined the hunt.
+- Print the poster of a QR code riddle, and draw a new code when a poster is torn down.
+- Follow the results of a hunt: every participation with its crew, time and penalties, the crews'
+  scores, and the detail of each riddle for one participation.
+- See only their teams' hunts: another team's hunt shows the same refusal page as a hunt that
+  does not exist.
+
+[Designers' Back Office](#designers-back-office) details the pages and their rules.
+
 ## Technical Stack
 
 |                |                                               |
@@ -256,6 +299,7 @@ was torn down or copied; the old poster stops working. The poster page shows the
 wood with « Imprimer », and the print stylesheet keeps the poster alone. A position riddle asks for
 the point to reach, which is not the riddle's place, and a radius from 10 to 500 m; « Ma position »
 fills the point from the browser, on HTTPS or `localhost` only.
+
 ## Demo Dataset
 
 Loaded by `composer db`, and on the first start of the containers.
