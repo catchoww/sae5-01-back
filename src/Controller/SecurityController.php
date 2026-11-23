@@ -24,7 +24,7 @@ class SecurityController extends AbstractController
             'error' => match (true) {
                 null === $error => null,
                 $error instanceof InvalidCsrfTokenException => 'Le formulaire a expiré. Recharge la page et réessaie.',
-                default => 'Adresse e-mail ou mot de passe incorrect.',
+                default => 'Adresse ou mot de passe incorrect.',
             },
         ]);
     }
