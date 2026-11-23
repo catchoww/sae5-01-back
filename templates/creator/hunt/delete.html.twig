@@ -15,6 +15,6 @@
     <form method="post" action="{{ path('creator_hunt_delete', {id: hunt.id}) }}">
         <input type="hidden" name="_token" value="{{ csrf_token('delete-hunt') }}">
         <button type="submit">Supprimer définitivement</button>
-        <a href="{{ path('creator_hunt_index') }}">Annuler</a>
+        <a href="{{ path('creator_hunt_edit', {id: hunt.id}) }}">Annuler</a>
     </form>
 {% endblock %}

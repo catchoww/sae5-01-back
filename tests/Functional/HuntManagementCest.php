@@ -43,7 +43,7 @@ final class HuntManagementCest
         $I->fillField('#treasure_hunt_description', 'Trois haltes autour du campus.');
         $I->fillField('#treasure_hunt_area', 'Bâtiment M');
         $I->selectOption('treasure_hunt[difficulty]', 'hard');
-        $I->selectOption('#treasure_hunt_emblem', 'lighthouse');
+        $I->selectOption('treasure_hunt[emblem]', 'lighthouse');
         $I->selectOption('#treasure_hunt_team', (string) $this->teamLedBy($I, $creator)->getId());
         $I->click('Créer la chasse');
 
@@ -103,7 +103,10 @@ final class HuntManagementCest
         $I->amLoggedInAs($creator);
 
         $I->amOnPage(sprintf('/creator/hunts/%d/edit', $draftId));
+        $I->see('Une chasse sans énigme ne peut pas être publiée.', '.notice-error');
+        $I->seeElement($publishForm.' button[disabled]');
         $I->submitForm($publishForm, []);
+        $I->seeCurrentUrlEquals(sprintf('/creator/hunts/%d/edit', $draftId));
         $I->see('Ajoute au moins une énigme avant de publier cette chasse.');
         $I->seeInRepository(TreasureHunt::class, ['id' => $draftId, 'status' => TreasureHuntStatus::Draft]);
 
@@ -118,10 +121,13 @@ final class HuntManagementCest
         $I->haveInRepository($riddle);
 
         $I->amOnPage(sprintf('/creator/hunts/%d/edit', $draftId));
-        $I->submitForm($publishForm, []);
+        $I->dontSee('Une chasse sans énigme ne peut pas être publiée.');
+        $I->click('Publier');
 
+        $I->seeCurrentUrlEquals(sprintf('/creator/hunts/%d/edit', $draftId));
         $I->seeInRepository(TreasureHunt::class, ['id' => $draftId, 'status' => TreasureHuntStatus::Published]);
         $I->assertNotNull($I->grabFromRepository(TreasureHunt::class, 'publishedAt', ['id' => $draftId]));
+        $I->see('Mettre à quai (archiver)');
     }
 
     public function aPublishedHuntIsArchived(FunctionalTester $I): void
@@ -131,9 +137,11 @@ final class HuntManagementCest
         $I->amLoggedInAs($creator);
 
         $I->amOnPage(sprintf('/creator/hunts/%d/edit', $published->getId()));
-        $I->submitForm(sprintf('form[action="/creator/hunts/%d/archive"]', $published->getId()), []);
+        $I->click('Mettre à quai (archiver)');
 
+        $I->seeCurrentUrlEquals(sprintf('/creator/hunts/%d/edit', $published->getId()));
         $I->seeInRepository(TreasureHunt::class, ['id' => $published->getId(), 'status' => TreasureHuntStatus::Archived]);
+        $I->dontSee('Mettre à quai (archiver)');
     }
 
     public function aDraftIsDeletedAfterConfirmation(FunctionalTester $I): void
@@ -143,12 +151,31 @@ final class HuntManagementCest
         $id = $draft->getId();
         $I->amLoggedInAs($creator);
 
-        $I->amOnPage(sprintf('/creator/hunts/%d/delete', $id));
+        $I->amOnPage(sprintf('/creator/hunts/%d/edit', $id));
+        $I->click('Couler la chasse');
         $I->see('Cette action est définitive.');
         $I->click('Supprimer définitivement');
 
         $I->seeCurrentRouteIs('creator_hunt_index');
         $I->dontSeeInRepository(TreasureHunt::class, ['id' => $id]);
+    }
+
+    public function theSidePanelSumsUpTheLifeOfTheHunt(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $draft = $this->huntOf($I, $creator, TreasureHuntStatus::Draft);
+        $this->participation($I, $draft, ParticipationStatus::Finished, 25 * 60);
+        $this->participation($I, $draft, ParticipationStatus::Finished, 21 * 60 + 4);
+        $this->participation($I, $draft, ParticipationStatus::InProgress, null);
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage(sprintf('/creator/hunts/%d/edit', $draft->getId()));
+
+        $I->see('3 joueurs', '.hunt-life-stats');
+        $I->see('2 ont fini', '.hunt-life-stats');
+        $I->see('21:04 record', '.hunt-life-stats');
+        $I->see('3 joueurs y ont participé : elle ne peut plus être coulée, seulement mise à quai.');
+        $I->dontSeeLink('Couler la chasse');
     }
 
     public function aJoinedHuntCannotBeDeleted(FunctionalTester $I): void
@@ -160,7 +187,7 @@ final class HuntManagementCest
 
         $I->amOnPage(sprintf('/creator/hunts/%d/delete', $published->getId()));
 
-        $I->seeCurrentRouteIs('creator_hunt_index');
+        $I->seeCurrentUrlEquals(sprintf('/creator/hunts/%d/edit', $published->getId()));
         $I->see('Des joueurs ont déjà rejoint cette chasse');
         $I->seeInRepository(TreasureHunt::class, ['id' => $published->getId()]);
     }
@@ -201,6 +228,24 @@ final class HuntManagementCest
         $team = $I->grabEntityFromRepository(Team::class, ['leader' => $leader]);
 
         return $team;
+    }
+
+    private function participation(FunctionalTester $I, TreasureHunt $hunt, ParticipationStatus $status, ?int $totalTimeSeconds): void
+    {
+        $player = new User();
+        $player->setEmail(sprintf('player-%s@example.com', uniqid()));
+        $player->setPassword('not-used');
+        $player->setFirstName('Anne');
+        $player->setLastName('Bonny');
+        $I->haveInRepository($player);
+
+        $participation = new Participation();
+        $participation->setParticipant($player);
+        $participation->setTreasureHunt($hunt);
+        $participation->setStatus($status);
+        $participation->setStartedAt(new \DateTimeImmutable('-2 hours'));
+        $participation->setTotalTimeSeconds($totalTimeSeconds);
+        $I->haveInRepository($participation);
     }
 
     private function huntOf(FunctionalTester $I, User $leader, TreasureHuntStatus $status): TreasureHunt

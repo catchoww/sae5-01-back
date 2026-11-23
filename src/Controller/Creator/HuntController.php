@@ -8,6 +8,7 @@ use App\Entity\TreasureHunt;
 use App\Entity\User;
 use App\Enum\TreasureHuntStatus;
 use App\Form\TreasureHuntType;
+use App\Repository\ParticipationRepository;
 use App\Repository\TreasureHuntRepository;
 use App\Security\Voter\TreasureHuntVoter;
 use App\Service\HuntEmblemUploader;
@@ -70,7 +71,7 @@ final class HuntController extends AbstractController
 
     #[Route('/{id}/edit', name: 'creator_hunt_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     #[IsGranted(TreasureHuntVoter::EDIT, 'hunt')]
-    public function edit(Request $request, TreasureHunt $hunt, #[CurrentUser] User $user, EntityManagerInterface $entityManager, HuntEmblemUploader $emblemUploader): Response
+    public function edit(Request $request, TreasureHunt $hunt, #[CurrentUser] User $user, EntityManagerInterface $entityManager, HuntEmblemUploader $emblemUploader, ParticipationRepository $participationRepository): Response
     {
         $form = $this->createForm(TreasureHuntType::class, $hunt, ['user' => $user]);
         $form->handleRequest($request);
@@ -84,7 +85,11 @@ final class HuntController extends AbstractController
             return $this->redirectToRoute('creator_hunt_index');
         }
 
-        return $this->render('creator/hunt/edit.html.twig', ['hunt' => $hunt, 'form' => $form]);
+        return $this->render('creator/hunt/edit.html.twig', [
+            'hunt' => $hunt,
+            'form' => $form,
+            'life' => $participationRepository->summarizeHunt($hunt),
+        ]);
     }
 
     #[Route('/{id}/publish', name: 'creator_hunt_publish', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -97,14 +102,14 @@ final class HuntController extends AbstractController
                 ? 'Ajoute au moins une énigme avant de publier cette chasse.'
                 : 'Seul un brouillon peut être publié.');
 
-            return $this->redirectToRoute('creator_hunt_index');
+            return $this->redirectToRoute('creator_hunt_edit', ['id' => $hunt->getId()]);
         }
 
         $hunt->publish($clock->now());
         $entityManager->flush();
         $this->addFlash('success', sprintf('« %s » est publiée : les joueurs peuvent la rejoindre.', $hunt->getName()));
 
-        return $this->redirectToRoute('creator_hunt_index');
+        return $this->redirectToRoute('creator_hunt_edit', ['id' => $hunt->getId()]);
     }
 
     #[Route('/{id}/archive', name: 'creator_hunt_archive', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -115,14 +120,14 @@ final class HuntController extends AbstractController
         if (!$hunt->canBeArchived()) {
             $this->addFlash('error', 'Seule une chasse publiée peut être archivée.');
 
-            return $this->redirectToRoute('creator_hunt_index');
+            return $this->redirectToRoute('creator_hunt_edit', ['id' => $hunt->getId()]);
         }
 
         $hunt->archive();
         $entityManager->flush();
         $this->addFlash('success', sprintf('« %s » est archivée : elle n’apparaît plus aux joueurs.', $hunt->getName()));
 
-        return $this->redirectToRoute('creator_hunt_index');
+        return $this->redirectToRoute('creator_hunt_edit', ['id' => $hunt->getId()]);
     }
 
     #[Route('/{id}/delete', name: 'creator_hunt_delete', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
@@ -132,7 +137,7 @@ final class HuntController extends AbstractController
         if (!$hunt->canBeDeleted()) {
             $this->addFlash('error', 'Des joueurs ont déjà rejoint cette chasse : elle ne peut plus être supprimée.');
 
-            return $this->redirectToRoute('creator_hunt_index');
+            return $this->redirectToRoute('creator_hunt_edit', ['id' => $hunt->getId()]);
         }
 
         if ($request->isMethod('POST')) {

@@ -3,35 +3,51 @@
 
 {% block title %}Modifier {{ hunt.name }} · Espace concepteurs{% endblock %}
 
-{% block eyebrow %}Chasses · {{ hunt.name }}{% endblock %}
+{% block eyebrow %}Chasses · Modifier{% endblock %}
 
-{% block heading %}Modifier la chasse{% endblock %}
+{% block heading %}{{ hunt.name }}{% endblock %}
 
 {% block page_actions %}
-    <a class="button button-paper" href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Gérer les énigmes</a>
+    {{ ui.hunt_status_tag(hunt.status) }}
+    <a class="button button-paper" href="{{ path('creator_riddle_index', {id: hunt.id}) }}">Énigmes</a>
+    <a class="button button-paper" href="{{ path('creator_result_index', {id: hunt.id}) }}">Résultats</a>
 {% endblock %}
 
 {% block content %}
-    <section class="card hunt-status" aria-labelledby="hunt-status-title">
-        <h2 id="hunt-status-title">Statut</h2>
-        <p>{{ ui.hunt_status_tag(hunt.status) }}</p>
-        <div class="row-actions">
-            {% if hunt.status.value == 'draft' %}
-                <form method="post" action="{{ path('creator_hunt_publish', {id: hunt.id}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token('publish-hunt') }}">
-                    <button type="submit" class="button-gold">Publier</button>
-                </form>
-            {% elseif hunt.status.value == 'published' %}
-                <form method="post" action="{{ path('creator_hunt_archive', {id: hunt.id}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token('archive-hunt') }}">
-                    <button type="submit" class="button-paper">Archiver</button>
-                </form>
-            {% endif %}
-            {% if hunt.canBeDeleted %}
-                <a class="button button-danger" href="{{ path('creator_hunt_delete', {id: hunt.id}) }}">Supprimer</a>
+    <div class="hunt-edit">
+        {{ include('creator/hunt/_form.html.twig', {button_label: 'Enregistrer'}) }}
+
+        <div class="hunt-life">
+            <section class="card" aria-labelledby="hunt-life-title">
+                <h2 id="hunt-life-title">Sa vie en mer</h2>
+                <div class="hunt-life-stats">
+                    {{ ui.mini_stat(life.players, life.players > 1 ? 'joueurs' : 'joueur') }}
+                    {{ ui.mini_stat(life.finishers, life.finishers > 1 ? 'ont fini' : 'a fini') }}
+                    {{ ui.mini_stat(life.record is null ? '—' : ui.clock(life.record), 'record') }}
+                </div>
+
+                {% if hunt.status.value == 'draft' %}
+                    <form method="post" action="{{ path('creator_hunt_publish', {id: hunt.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('publish-hunt') }}">
+                        <button type="submit"{% if hunt.riddles is empty %} disabled aria-describedby="hunt-without-riddle"{% endif %}>Publier</button>
+                    </form>
+                {% elseif hunt.status.value == 'published' %}
+                    <form method="post" action="{{ path('creator_hunt_archive', {id: hunt.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('archive-hunt') }}">
+                        <button type="submit" class="button-paper">Mettre à quai (archiver)</button>
+                    </form>
+                {% endif %}
+
+                {% if life.players == 0 %}
+                    <a class="button button-danger" href="{{ path('creator_hunt_delete', {id: hunt.id}) }}">{{ ui.icon('trash') }} Couler la chasse</a>
+                {% else %}
+                    <p class="hunt-life-note">{{ life.players > 1 ? life.players ~ ' joueurs y ont participé' : '1 joueur y a participé' }} : elle ne peut plus être coulée, seulement mise à quai.</p>
+                {% endif %}
+            </section>
+
+            {% if hunt.riddles is empty %}
+                <p class="notice notice-error" id="hunt-without-riddle">Une chasse sans énigme ne peut pas être publiée.</p>
             {% endif %}
         </div>
-    </section>
-
-    {{ include('creator/hunt/_form.html.twig', {button_label: 'Enregistrer'}) }}
+    </div>
 {% endblock %}

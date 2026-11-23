@@ -119,6 +119,32 @@ class ParticipationRepository extends ServiceEntityRepository
     }
 
     /**
+     * Players of the hunt, how many finished it, and the best time. Only a finished participation
+     * has a total time, so the record is the smallest one.
+     *
+     * @return array{players: int, finishers: int, record: ?int}
+     */
+    public function summarizeHunt(TreasureHunt $hunt): array
+    {
+        /** @var array{players: int|string, finishers: int|string|null, record: int|string|null} $row */
+        $row = $this->createQueryBuilder('p')
+            ->select('COUNT(p.id) AS players')
+            ->addSelect('SUM(CASE WHEN p.status = :finished THEN 1 ELSE 0 END) AS finishers')
+            ->addSelect('MIN(p.totalTimeSeconds) AS record')
+            ->where('p.treasureHunt = :hunt')
+            ->setParameter('hunt', $hunt)
+            ->setParameter('finished', ParticipationStatus::Finished)
+            ->getQuery()
+            ->getSingleResult();
+
+        return [
+            'players' => (int) $row['players'],
+            'finishers' => (int) $row['finishers'],
+            'record' => null === $row['record'] ? null : (int) $row['record'],
+        ];
+    }
+
+    /**
      * Riddles the player solved over all their participations, abandoned ones included.
      */
     public function countRiddlesSolvedBy(User $player): int

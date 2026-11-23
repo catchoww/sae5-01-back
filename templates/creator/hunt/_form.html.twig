@@ -1,4 +1,4 @@
-{{ form_start(form) }}
+{{ form_start(form, {attr: {class: 'card hunt-form'}}) }}
     {{ form_row(form.name) }}
     {{ form_row(form.description) }}
     {{ form_row(form.area) }}
@@ -15,5 +15,8 @@
         {{ form_row(form.removeEmblemImage) }}
     {% endif %}
     {{ form_row(form.team) }}
-<button type="submit">{{ button_label }}</button>
+    <div class="form-actions">
+        <button type="submit">{{ button_label }}</button>
+        <a class="button button-paper" href="{{ path('creator_hunt_index') }}">Annuler</a>
+    </div>
 {{ form_end(form) }}
