@@ -53,12 +53,12 @@ final class TreasureHuntType extends AbstractType
 
         $builder
             ->add('name', TextType::class, [
-                'label' => 'Nom de la chasse',
+                'label' => 'Titre de la chasse',
                 'empty_data' => '',
             ])
             ->add('description', TextareaType::class, [
-                'label' => 'Description',
-                'help' => 'Ce que les joueurs lisent avant de rejoindre la chasse.',
+                'label' => 'Ce que liront les joueurs',
+                'help' => 'La solution des énigmes n’a rien à faire ici.',
                 'empty_data' => '',
             ])
             ->add('area', TextType::class, [
@@ -71,12 +71,15 @@ final class TreasureHuntType extends AbstractType
                 'class' => HuntDifficulty::class,
                 'choice_label' => static fn (HuntDifficulty $difficulty): string => self::DIFFICULTY_LABELS[$difficulty->value],
                 'expanded' => true,
+                'block_prefix' => 'hunt_difficulty',
             ])
             ->add('emblem', EnumType::class, [
                 'label' => 'Emblème',
                 'help' => 'L’illustration qui représente la chasse dans l’application des joueurs.',
                 'class' => HuntEmblem::class,
                 'choice_label' => static fn (HuntEmblem $emblem): string => self::EMBLEM_LABELS[$emblem->value],
+                'expanded' => true,
+                'block_prefix' => 'hunt_emblem',
             ])
             ->add('emblemImage', FileType::class, [
                 'label' => 'Image de l’emblème',
