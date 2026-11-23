@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Entity\FreeTextRiddle;
+use App\Entity\Participation;
 use App\Entity\Team;
 use App\Entity\TreasureHunt;
 use App\Entity\User;
 use App\Enum\HuntDifficulty;
 use App\Enum\HuntEmblem;
+use App\Enum\ParticipationStatus;
 use App\Enum\TreasureHuntStatus;
+use App\Repository\TreasureHuntRepository;
 use App\Tests\Support\FunctionalTester;
 use Codeception\Util\HttpCode;
 
@@ -209,5 +212,47 @@ final class HuntManagementCest
         ]);
 
         return $hunts[0];
+    }
+
+    public function theSearchFiltersTheHuntsByName(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs($this->creator($I, 'createur1@test.com'));
+
+        $I->amOnPage('/creator/hunts?q=barbe');
+
+        $I->see('Le secret de Barbe-Noire', '.hunt-card');
+        $I->dontSee('Le coffre de la soutenance');
+        $I->seeInField('q', 'barbe');
+    }
+
+    public function theSearchNeverListsAnotherTeamsHunt(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs($this->creator($I, 'createur2@test.com'));
+
+        $I->amOnPage('/creator/hunts?q=barbe');
+
+        $I->dontSee('Le secret de Barbe-Noire');
+        $I->see('Aucune chasse ne contient « barbe »');
+    }
+
+    public function theRecordIsTheBestFinishedTimeOfTheHunt(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        /** @var TreasureHunt $hunt */
+        $hunt = $I->grabEntityFromRepository(TreasureHunt::class, ['name' => 'Le secret de Barbe-Noire']);
+
+        /** @var list<Participation> $finished */
+        $finished = $I->grabEntitiesFromRepository(Participation::class, ['treasureHunt' => $hunt, 'status' => ParticipationStatus::Finished]);
+        $times = array_filter(array_map(static fn (Participation $p): ?int => $p->getTotalTimeSeconds(), $finished), static fn (?int $t): bool => null !== $t);
+        $I->assertNotEmpty($times);
+
+        /** @var TreasureHuntRepository $repository */
+        $repository = $I->grabService(TreasureHuntRepository::class);
+        $rows = array_values(array_filter(
+            $repository->findForMemberWithCounts($creator),
+            static fn (array $row): bool => $row['hunt']->getId() === $hunt->getId(),
+        ));
+
+        $I->assertSame(min($times), $rows[0]['record']);
     }
 }
