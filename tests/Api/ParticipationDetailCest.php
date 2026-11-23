@@ -84,6 +84,45 @@ final class ParticipationDetailCest
         $I->assertNotContains('question', $this->keysOf($data));
     }
 
+    public function afterTwoRightAnswersBothRiddlesAreFoundWithTheirPlace(ApiTester $I): void
+    {
+        [$participationId, $hunt] = $this->joinAsNewPlayer($I);
+        $riddles = $hunt->getRiddles()->getValues();
+        $riddles[0]->setPlaceName('Bibliothèque universitaire')->setPlaceLatitude('49.2433000')->setPlaceLongitude('4.0623000');
+        $riddles[1]->setPlaceName('Hall du bâtiment 3')->setPlaceLatitude(null)->setPlaceLongitude(null);
+        $I->flushToDatabase();
+
+        foreach ([$riddles[0], $riddles[1]] as $riddle) {
+            $this->openNextRiddle($I, $participationId);
+            $this->answer($I, $participationId, $this->rightAnswer($riddle));
+            $I->assertTrue($this->json($I)['correct']);
+        }
+        $opened = $this->openNextRiddle($I, $participationId);
+
+        $I->sendGet('/api/participations/'.$participationId);
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $data = $this->json($I);
+
+        $I->assertSame($riddles[2]->getId(), $data['currentRiddle']['id']);
+        $I->assertSame([$riddles[0]->getOrderInHunt(), $riddles[1]->getOrderInHunt()], array_column($data['foundRiddles'], 'order'));
+        foreach ($data['foundRiddles'] as $found) {
+            $I->assertSame(['order', 'placeName', 'placeLatitude', 'placeLongitude', 'solvedAt'], array_keys($found));
+        }
+
+        [$first, $second] = $data['foundRiddles'];
+        $I->assertSame('Bibliothèque universitaire', $first['placeName']);
+        $I->assertSame(49.2433, $first['placeLatitude']);
+        $I->assertSame(4.0623, $first['placeLongitude']);
+        $I->assertSame('Hall du bâtiment 3', $second['placeName']);
+        $I->assertNull($second['placeLatitude']);
+        $I->assertNull($second['placeLongitude']);
+
+        $I->assertSame($data['foundRiddles'], $opened['foundRiddles']);
+        foreach (self::FORBIDDEN_KEYS as $key) {
+            $I->assertNotContains($key, $this->keysOf($data), "The key \"$key\" must never be sent.");
+        }
+    }
+
     public function anotherPlayerGetsA403(ApiTester $I): void
     {
         [$participationId] = $this->joinAsNewPlayer($I);
@@ -127,6 +166,41 @@ final class ParticipationDetailCest
         }
 
         return [$data['currentRiddle'], $riddle];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function openNextRiddle(ApiTester $I, int $participationId): array
+    {
+        $I->sendPost(sprintf('/api/participations/%d/next-riddle', $participationId));
+        $I->seeResponseCodeIs(HttpCode::OK);
+
+        return $this->json($I);
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     */
+    private function answer(ApiTester $I, int $participationId, array $body): void
+    {
+        $I->haveHttpHeader('Content-Type', 'application/json');
+        $I->sendPost(sprintf('/api/participations/%d/answers', $participationId), json_encode($body, \JSON_THROW_ON_ERROR));
+        $I->seeResponseCodeIs(HttpCode::OK);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function rightAnswer(Riddle $riddle): array
+    {
+        return match (true) {
+            $riddle instanceof ChoiceRiddle => ['choiceIds' => $riddle->getCorrectChoiceIds()],
+            $riddle instanceof FreeTextRiddle => ['text' => $riddle->getAcceptedAnswers()[0]],
+            $riddle instanceof QrCodeRiddle => ['token' => $riddle->getExpectedToken()],
+            $riddle instanceof GeoRiddle => ['latitude' => (float) $riddle->getLatitude(), 'longitude' => (float) $riddle->getLongitude()],
+            default => throw new \LogicException('Unknown riddle type.'),
+        };
     }
 
     /**
