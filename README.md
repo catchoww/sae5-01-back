@@ -237,8 +237,10 @@ and sent to the creation of their first team.
 
 At `/creator/hunts`, a designer sees the hunts of all their teams, with their status, riddles and
 participants. They create a hunt as a draft, with its name, description, area, difficulty, emblem
-and team, edit it, publish it once it has a riddle, archive it once published, and delete it after
-a confirmation as long as nobody joined it. Another team's hunt answers 403.
+and team, and edit it at `/creator/hunts/{id}/edit`. Beside the form, « Sa vie en mer » counts its
+players, those who finished and its record (the best finished time). From there the designer
+publishes the hunt once it has a riddle, archives it once published, and deletes it after a
+confirmation as long as nobody joined it. Another team's hunt answers 403.
 
 A hunt can also get its own emblem image: PNG, WebP or JPEG, square, 1 MB at most. The edit page
 shows it and lets the designer replace or remove it. Uploaded images are stored under
