@@ -99,7 +99,7 @@ final class HuntManagementCest
         $publishForm = sprintf('form[action="/creator/hunts/%d/publish"]', $draftId);
         $I->amLoggedInAs($creator);
 
-        $I->amOnPage('/creator/hunts');
+        $I->amOnPage(sprintf('/creator/hunts/%d/edit', $draftId));
         $I->submitForm($publishForm, []);
         $I->see('Ajoute au moins une énigme avant de publier cette chasse.');
         $I->seeInRepository(TreasureHunt::class, ['id' => $draftId, 'status' => TreasureHuntStatus::Draft]);
@@ -114,7 +114,7 @@ final class HuntManagementCest
         $draft->addRiddle($riddle);
         $I->haveInRepository($riddle);
 
-        $I->amOnPage('/creator/hunts');
+        $I->amOnPage(sprintf('/creator/hunts/%d/edit', $draftId));
         $I->submitForm($publishForm, []);
 
         $I->seeInRepository(TreasureHunt::class, ['id' => $draftId, 'status' => TreasureHuntStatus::Published]);
@@ -127,7 +127,7 @@ final class HuntManagementCest
         $published = $this->huntOf($I, $creator, TreasureHuntStatus::Published);
         $I->amLoggedInAs($creator);
 
-        $I->amOnPage('/creator/hunts');
+        $I->amOnPage(sprintf('/creator/hunts/%d/edit', $published->getId()));
         $I->submitForm(sprintf('form[action="/creator/hunts/%d/archive"]', $published->getId()), []);
 
         $I->seeInRepository(TreasureHunt::class, ['id' => $published->getId(), 'status' => TreasureHuntStatus::Archived]);
