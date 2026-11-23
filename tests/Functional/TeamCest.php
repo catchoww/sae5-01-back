@@ -177,6 +177,46 @@ final class TeamCest
         $I->seeResponseCodeIs(HttpCode::FORBIDDEN);
     }
 
+    public function theCaptainIsMarkedAndOnlyTheOthersCanBeRemoved(FunctionalTester $I): void
+    {
+        $leader = $this->user($I, 'createur1@test.com');
+        $team = $this->teamLedBy($I, $leader);
+        $team->addMember($this->user($I, 'joueur@test.com'));
+        $I->flushToDatabase();
+
+        $I->amLoggedInAs($leader);
+        $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
+        $I->see('L’équipe '.$team->getName(), 'h1');
+        $I->see('Capitaine', '.team-member-captain .tag');
+        $I->seeElement('.team-member-captain .team-member-you');
+        $I->seeElement('button[aria-label="Retirer test Test"]');
+        $I->dontSeeElement(sprintf('button[aria-label="Retirer %s %s"]', $leader->getFirstName(), $leader->getLastName()));
+        $I->see('Les membres de l’équipe ne peuvent pas jouer aux chasses qu’ils ont cachées.');
+        $I->dontSee('équipage');
+
+        $I->amLoggedInAs($this->user($I, 'joueur@test.com'));
+        $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
+        $I->seeElement('.team-member:not(.team-member-captain) .team-member-you');
+        $I->dontSeeElement('.team-member-captain .team-member-you');
+        $I->dontSeeElement('.team-helm');
+    }
+
+    public function aCreatorInTwoTeamsSeesOneCardPerTeam(FunctionalTester $I): void
+    {
+        $player = $this->user($I, 'joueur@test.com');
+        $first = $this->teamLedBy($I, $this->user($I, 'createur1@test.com'));
+        $second = $this->teamLedBy($I, $this->user($I, 'createur2@test.com'));
+        $first->addMember($player);
+        $second->addMember($player);
+        $I->flushToDatabase();
+
+        $I->amLoggedInAs($player);
+        $I->amOnPage('/creator/teams');
+        $I->seeNumberOfElements('.team-card', 2);
+        $I->see((string) $first->getName(), '.team-card-name');
+        $I->see((string) $second->getName(), '.team-card-name');
+    }
+
     private function user(FunctionalTester $I, string $email): User
     {
         /** @var User $user */
