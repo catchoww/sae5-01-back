@@ -64,30 +64,41 @@ class TreasureHuntRepository extends ServiceEntityRepository
     }
 
     /**
-     * The hunts of the member's teams, with their riddle and participant counts: one query.
+     * The hunts of the member's teams with their riddle and participant counts and their record,
+     * the best finished time: one query. With a search, only the hunts whose name contains it.
      *
-     * @return array<int, array{hunt: TreasureHunt, riddlesCount: int, participantsCount: int}>
+     * @return array<int, array{hunt: TreasureHunt, riddlesCount: int, participantsCount: int, record: ?int}>
      */
-    public function findForMemberWithCounts(User $member): array
+    public function findForMemberWithCounts(User $member, string $search = ''): array
     {
-        /** @var array<int, array{0: TreasureHunt, riddlesCount: int|string, participantsCount: int|string}> $rows */
-        $rows = $this->createQueryBuilder('h')
+        $query = $this->createQueryBuilder('h')
             ->addSelect('t')
             ->addSelect('(SELECT COUNT(r.id) FROM App\Entity\Riddle r WHERE r.treasureHunt = h) AS riddlesCount')
             ->addSelect('(SELECT COUNT(p.id) FROM App\Entity\Participation p WHERE p.treasureHunt = h) AS participantsCount')
+            ->addSelect('(SELECT MIN(f.totalTimeSeconds) FROM App\Entity\Participation f WHERE f.treasureHunt = h AND f.status = :finished) AS record')
             ->innerJoin('h.team', 't')
             ->innerJoin('t.members', 'm')
             ->where('m = :member')
             ->setParameter('member', $member)
+            ->setParameter('finished', ParticipationStatus::Finished)
             ->orderBy('t.name', 'ASC')
-            ->addOrderBy('h.name', 'ASC')
-            ->getQuery()
-            ->getResult();
+            ->addOrderBy('h.name', 'ASC');
+
+        $search = trim($search);
+        if ('' !== $search) {
+            // % and _ typed by the user are letters, not wildcards.
+            $query->andWhere('LOWER(h.name) LIKE :search')
+                ->setParameter('search', '%'.addcslashes(mb_strtolower($search), '%_\\').'%');
+        }
+
+        /** @var array<int, array{0: TreasureHunt, riddlesCount: int|string, participantsCount: int|string, record: int|string|null}> $rows */
+        $rows = $query->getQuery()->getResult();
 
         return array_map(static fn (array $row): array => [
             'hunt' => $row[0],
             'riddlesCount' => (int) $row['riddlesCount'],
             'participantsCount' => (int) $row['participantsCount'],
+            'record' => null === $row['record'] ? null : (int) $row['record'],
         ], $rows);
     }
 }
