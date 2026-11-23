@@ -80,6 +80,7 @@ final class ParticipationDetailCest
         $data = $this->json($I);
         $I->assertNull($data['currentRiddle']);
         $I->assertSame(0, $data['currentRiddleNumber']);
+        $I->assertSame([], $data['foundRiddles']);
         $I->assertNotContains('question', $this->keysOf($data));
     }
 
