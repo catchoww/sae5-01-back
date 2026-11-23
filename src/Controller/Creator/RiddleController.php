@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller\Creator;
 
+use App\Answer\FreeTextAnswerChecker;
+use App\ApiResource\RiddleAnswer;
 use App\Entity\ChoiceRiddle;
 use App\Entity\FreeTextRiddle;
 use App\Entity\GeoRiddle;
@@ -26,9 +28,12 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+use function Symfony\Component\String\u;
 
 /**
  * The course of a hunt: its riddles in order, of the four types. A QR code riddle gets its token
@@ -224,6 +229,38 @@ final class RiddleController extends AbstractController
         }
 
         return $this->render('creator/riddle/delete.html.twig', ['hunt' => $hunt, 'riddle' => $riddle]);
+    }
+
+    /**
+     * Accepts an answer the players gave, from « Ce qu'ils ont répondu ». Only the next attempts
+     * are checked against it: the past ones, and the times, stay as they are.
+     */
+    #[Route('/{riddleId}/accepted-answers', name: 'creator_riddle_accept_answer', requirements: ['riddleId' => '\d+'], methods: ['POST'])]
+    public function acceptAnswer(Request $request, TreasureHunt $hunt, #[MapEntity(id: 'riddleId')] Riddle $riddle, FreeTextAnswerChecker $checker): RedirectResponse
+    {
+        $this->denyUnlessInHunt($hunt, $riddle);
+        // Checked here rather than with #[IsCsrfTokenValid], which runs before the access check.
+        if (!$this->isCsrfTokenValid('accept-answer', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        $answer = new RiddleAnswer();
+        $answer->text = u($request->getPayload()->getString('answer'))->collapseWhitespace()->toString();
+        if (!$riddle instanceof FreeTextRiddle || '' === $answer->text) {
+            throw new BadRequestHttpException('Seule une réponse libre peut être ajoutée aux réponses acceptées.');
+        }
+
+        if (!$checker->isRight($riddle, $answer)) {
+            $riddle->setAcceptedAnswers([...$riddle->getAcceptedAnswers(), $answer->text]);
+            $this->entityManager->flush();
+        }
+        $this->addFlash('success', \sprintf("«\u{a0}%s\u{a0}» est acceptée\u{a0}: les prochaines réponses en tiendront compte.", $answer->text));
+
+        return $this->redirectToRoute('creator_result_index', [
+            'id' => $hunt->getId(),
+            'halte' => $riddle->getId(),
+            '_fragment' => 'answers',
+        ]);
     }
 
     /**

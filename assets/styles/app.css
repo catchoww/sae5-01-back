@@ -1288,6 +1288,141 @@ textarea {
     color: var(--color-ink-soft);
 }
 
+/* « Ce qu'ils ont répondu »: the answers given at one halte, the accepted ones ticked. */
+.results-columns {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.results-columns > :only-child {
+    grid-column: 1 / -1;
+}
+
+.answers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.answers h2 {
+    font-size: 1.1875rem;
+}
+
+.answers-picker {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    max-width: none;
+}
+
+.answers-picker .field {
+    flex: 1 1 12rem;
+}
+
+.answers-picker button {
+    align-self: flex-end;
+}
+
+.answers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.answers-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.answer-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+}
+
+.answer-mark .icon {
+    stroke-width: 2.8;
+}
+
+.answer-accepted .answer-mark {
+    color: var(--color-verdigris);
+}
+
+.answer-refused .answer-mark {
+    color: var(--color-vermilion);
+}
+
+.answer-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.answer-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.answer-bar {
+    display: block;
+    height: 14px;
+    overflow: hidden;
+    border: 2.5px solid var(--color-ink);
+    border-radius: 8px;
+    background-color: var(--color-paper);
+}
+
+.answer-bar > span {
+    display: block;
+    width: var(--share);
+    height: 100%;
+    background-color: var(--color-copper);
+}
+
+.answer-accepted .answer-bar > span {
+    background-color: var(--color-verdigris);
+}
+
+.answer-count {
+    flex: none;
+    min-width: 1.75rem;
+    font-family: var(--font-display);
+    text-align: right;
+}
+
+.answers-suggestion {
+    background-color: color-mix(in srgb, var(--color-gold) 45%, var(--color-paper));
+}
+
+.answers-suggestion > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.answers-suggestion form {
+    max-width: none;
+}
+
+.answers-suggestion button {
+    align-self: flex-start;
+}
+
+@media (min-width: 64rem) {
+    .results-columns {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+}
+
 @media (min-width: 64rem) {
     .results-summary {
         grid-template-columns: repeat(4, minmax(0, 1fr));

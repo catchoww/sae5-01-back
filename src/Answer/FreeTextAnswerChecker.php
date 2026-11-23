@@ -39,7 +39,10 @@ final readonly class FreeTextAnswerChecker implements AnswerChecker
         return false;
     }
 
-    private function normalize(string $text, FreeTextRiddle $riddle): string
+    /**
+     * The form two answers share when the riddle takes them as the same one.
+     */
+    public function normalize(string $text, FreeTextRiddle $riddle): string
     {
         $text = u($text)->collapseWhitespace();
         if (!$riddle->isCaseSensitive()) {
