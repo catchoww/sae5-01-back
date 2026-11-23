@@ -1,12 +1,14 @@
-{% extends 'base.html.twig' %}
+{% extends 'creator/landing.html.twig' %}
 
 {% block title %}Créer un compte · Espace concepteurs{% endblock %}
 
-{% block body %}
-    <main>
-        <h1>Créer un compte concepteur</h1>
+{% block card %}
+    <header>
+        <h1>Créer un compte</h1>
+        <p class="hand-note">il servira aussi côté joueur</p>
+    </header>
 
-        {{ form_start(registrationForm) }}
+    {{ form_start(registrationForm) }}
         {{ form_row(registrationForm.firstName) }}
         {{ form_row(registrationForm.lastName) }}
         {{ form_row(registrationForm.email) }}
@@ -15,8 +17,10 @@
         {{ form_row(registrationForm.plainPassword.second) }}
 
         <button type="submit">Créer mon compte</button>
-        {{ form_end(registrationForm) }}
+    {{ form_end(registrationForm) }}
 
-        <p>Déjà un compte ? <a href="{{ path('creator_login') }}">Se connecter</a></p>
-    </main>
+    <p class="landing-hint">
+        Déjà un compte, ici ou côté joueur&nbsp;?
+        <a href="{{ path('creator_login') }}">Se connecter</a>
+    </p>
 {% endblock %}

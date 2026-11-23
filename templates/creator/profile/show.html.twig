@@ -1,4 +1,5 @@
 {% extends 'creator/base.html.twig' %}
+{% import 'creator/_macros.html.twig' as ui %}
 
 {% block title %}Mon profil · Espace concepteurs{% endblock %}
 
@@ -7,4 +8,37 @@
 {% block heading %}Mon profil{% endblock %}
 
 {% block content %}
+    <div class="profile">
+        <section class="card" aria-labelledby="profile-info">
+            <h2 id="profile-info">Mes informations</h2>
+
+            {{ form_start(profileForm) }}
+                {{ form_row(profileForm.firstName) }}
+                {{ form_row(profileForm.lastName) }}
+                {{ form_row(profileForm.email) }}
+                <button type="submit">Enregistrer</button>
+            {{ form_end(profileForm) }}
+        </section>
+
+        <section class="card" aria-labelledby="profile-password">
+            <h2 id="profile-password">Mot de passe</h2>
+
+            {{ form_start(passwordForm) }}
+                {{ form_row(passwordForm.currentPassword) }}
+                {{ form_row(passwordForm.newPassword) }}
+                <button type="submit">Changer</button>
+            {{ form_end(passwordForm) }}
+        </section>
+
+        <section class="card surface-sea profile-wake" aria-labelledby="profile-wake">
+            <h2 id="profile-wake">Ton sillage</h2>
+
+            <div class="profile-stats">
+                {{ ui.stat(huntsCreated, huntsCreated > 1 ? 'chasses cachées' : 'chasse cachée') }}
+                {{ ui.stat(playersWelcomed, playersWelcomed > 1 ? 'joueurs accueillis' : 'joueur accueilli', 'foam') }}
+                {{ ui.stat(huntsPlayed, huntsPlayed > 1 ? 'chasses jouées' : 'chasse jouée', 'sand') }}
+                {{ ui.stat(sealsWon, sealsWon > 1 ? 'sceaux gagnés' : 'sceau gagné') }}
+            </div>
+        </section>
+    </div>
 {% endblock %}

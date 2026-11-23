@@ -1,0 +1,16 @@
+{% extends 'creator/base.html.twig' %}
+
+{% block title %}Accès refusé · Espace concepteurs{% endblock %}
+
+{% block content %}
+    <section class="refusal">
+        <img class="illustration refusal-chest" src="{{ asset('images/chest-locked.webp') }}" alt="" width="640" height="538">
+        <h1>Ce coffre n’est pas le tien</h1>
+        <p>Une chasse n’est visible et modifiable que par l’équipe qui l’a cachée. Ce n’est pas une panne : c’est le cloisonnement entre équipes qui fait son travail.</p>
+        <p class="refusal-actions">
+            <a class="button" href="{{ path('creator_hunt_index') }}">Retour à mes chasses</a>
+            <a class="button button-paper" href="{{ path('creator_home') }}">Tableau de bord</a>
+        </p>
+        <p class="hand-note">Le message ne dit pas si ce coffre existe, pour ne rien trahir des autres équipes.</p>
+    </section>
+{% endblock %}

@@ -1,28 +1,37 @@
-{% extends 'base.html.twig' %}
+{% extends 'creator/landing.html.twig' %}
 
 {% block title %}Connexion · Espace concepteurs{% endblock %}
 
-{% block body %}
-    <main>
-        <h1>Espace concepteurs</h1>
+{% block card %}
+    <header>
+        <h1>La salle des cartes</h1>
+        <p class="hand-note">le même compte que côté joueur</p>
+    </header>
 
-        <form method="post" action="{{ path('creator_login') }}">
-            {% if error %}
-                <p role="alert">{{ error }}</p>
-            {% endif %}
+    <form method="post" action="{{ path('creator_login') }}">
+        {% if error %}
+            <p class="notice notice-error" id="login-error" role="alert">{{ error }}</p>
+        {% endif %}
 
-            <label for="username">Adresse e-mail</label>
+        <div class="field">
+            <label for="username">Adresse universitaire</label>
             <input type="email" id="username" name="_username" value="{{ last_username }}"
-                   autocomplete="email" required autofocus>
+                autocomplete="email" required autofocus{% if error %} aria-describedby="login-error"{% endif %}>
+        </div>
 
+        <div class="field">
             <label for="password">Mot de passe</label>
             <input type="password" id="password" name="_password"
-                   autocomplete="current-password" required>
+                autocomplete="current-password" required{% if error %} aria-describedby="login-error"{% endif %}>
+        </div>
 
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-            <button type="submit">Se connecter</button>
-        </form>
-        <p>Pas encore de compte ? <a href="{{ path('creator_register') }}">Créer un compte</a></p>
-    </main>
+        <button type="submit">Entrer</button>
+    </form>
+
+    <p class="landing-hint">
+        Pas encore de chasse&nbsp;? Tu deviens concepteur en créant la première.
+        <a href="{{ path('creator_register') }}">Créer un compte</a>
+    </p>
 {% endblock %}

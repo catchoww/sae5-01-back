@@ -218,9 +218,14 @@ the menu opens the player app at `PLAYER_APP_URL`: `/` by default, for that sing
 | `/creator/teams/{id}`                           | a team and its members; a member who does not lead it can leave it                  |
 | `/creator/teams/{id}/edit`                      | renames the team, leader only                                                       |
 | `/creator/teams/{id}/members/new`               | adds a member by the email of an existing account, leader only                      |
+| `/creator/profile`                              | renames the user, changes their password, and sums up their hunts and seals         |
 
-Only the members of the hunt's team see its results. The hunts list (`/creator/hunts`) and the
-profile page (`/creator/profile`) are still empty pages: the results are reached by their URL.
+Only the members of the hunt's team see its results.
+
+On the profile page, the email stays read-only: it is the sign-in identifier. A new password
+follows the sign-up rules and needs the current one; the user stays signed in after the change.
+« Ton sillage » counts the hunts the user created, the distinct players who joined them, the hunts
+they played and the seals they won (their finished hunts).
 
 Only the members of a team see its page. Its leader renames it, adds and removes members, hands
 the leadership to another member and deletes it, as long as it owns no hunt. The leader cannot

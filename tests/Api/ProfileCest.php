@@ -52,6 +52,16 @@ final class ProfileCest
         $this->seeNamesInDatabase($I, $email, 'Anne', 'Bonny');
     }
 
+    public function aTooLongNameGivesAFrenchMessage(ApiTester $I): void
+    {
+        $email = $this->registerAndSignIn($I);
+
+        $this->rename($I, ['firstName' => str_repeat('a', 81)]);
+        $I->seeResponseCodeIs(HttpCode::UNPROCESSABLE_ENTITY);
+        $I->seeResponseContainsJson(['violations' => [['propertyPath' => 'firstName', 'message' => 'Le prénom fait au plus 80 caractères.']]]);
+        $this->seeNamesInDatabase($I, $email, 'Anne', 'Bonny');
+    }
+
     public function plainJsonGivesA415(ApiTester $I): void
     {
         $this->registerAndSignIn($I);
