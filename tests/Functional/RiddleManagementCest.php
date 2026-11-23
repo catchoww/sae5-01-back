@@ -229,4 +229,19 @@ final class RiddleManagementCest
 
         return $hunt;
     }
+
+    public function theMapFillsThePointToReachOrThePlace(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $hunt = $this->draftOf($I, $creator);
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage(\sprintf('/creator/hunts/%d/riddles/new/position', $hunt->getId()));
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $I->seeElement('[data-halte-map][data-latitude="#geo_riddle_latitude"][data-radius="#geo_riddle_radiusMeter"]');
+
+        $I->amOnPage(\sprintf('/creator/hunts/%d/riddles/new/free_text', $hunt->getId()));
+        $I->seeElement('[data-halte-map][data-latitude="#free_text_riddle_placeLatitude"]');
+        $I->dontSeeElement('[data-halte-map][data-radius]');
+    }
 }

@@ -2356,3 +2356,53 @@ textarea {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* The map of a halte: it fills the coordinate fields, which stay the source of truth. */
+.halte-map {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.halte-map[hidden],
+.halte-map-radius[hidden] {
+    display: none;
+}
+
+.halte-map-canvas {
+    height: 22rem;
+    overflow: hidden;
+    border: 3px solid var(--color-ink);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sticker);
+}
+
+.halte-map-radius {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0;
+}
+
+.halte-map-radius input[type='range'] {
+    flex: 1 1 12rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    accent-color: var(--color-vermilion);
+}
+
+.halte-map-radius output {
+    min-width: 4.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 64rem) {
+    .halte-map-canvas {
+        height: 28rem;
+    }
+}
