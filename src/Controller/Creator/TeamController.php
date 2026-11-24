@@ -88,7 +88,7 @@ final class TeamController extends AbstractController
     public function leave(Team $team, #[CurrentUser] User $user, EntityManagerInterface $entityManager, Security $security): RedirectResponse
     {
         if ($team->isLeader($user)) {
-            $this->addFlash('error', "Transfère d'abord la direction de l'équipe à un autre membre.");
+            $this->addFlash('error', "Passe d'abord la barre à un autre membre.");
 
             return $this->redirectToRoute('creator_team_show', ['id' => $team->getId()]);
         }

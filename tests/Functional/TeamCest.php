@@ -17,12 +17,12 @@ final class TeamCest
         $this->createTeam($I, 'Les Testeurs');
 
         $I->amOnPage('/creator/teams');
-        $I->see('Les Testeurs', 'tbody th');
-        $I->see('test Test', 'tbody td');
+        $I->see('Les Testeurs', '.team-card-name');
+        $I->see('test Test', '.team-card-captain');
 
         $I->click('Les Testeurs');
         $I->seeCurrentRouteIs('creator_team_show');
-        $I->see('Chef', 'tbody td');
+        $I->see('test Test', '.team-member-captain');
     }
 
     public function theLeaderAddsThenRemovesAMember(FunctionalTester $I): void
@@ -32,16 +32,16 @@ final class TeamCest
 
         $I->amLoggedInAs($leader);
         $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
-        $I->click('Ajouter un membre');
+        $I->click('Recruter un membre');
         $I->fillField('Adresse e-mail', 'joueur@test.com');
         $I->click("Ajouter à l'équipe");
 
         $I->seeCurrentRouteIs('creator_team_show');
-        $I->see('test Test', 'tbody th');
+        $I->see('test Test', '.team-member-name');
 
-        $I->click('Retirer');
+        $I->click('button[aria-label="Retirer test Test"]');
         $I->seeCurrentRouteIs('creator_team_show');
-        $I->dontSee('test Test', 'tbody th');
+        $I->dontSee('test Test', '.team-member-name');
     }
 
     public function anEmailWithoutAccountShowsTheMessage(FunctionalTester $I): void
@@ -68,8 +68,8 @@ final class TeamCest
         $I->amLoggedInAs($member);
         $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
         $I->seeResponseCodeIs(HttpCode::OK);
-        $I->dontSee('Ajouter un membre');
-        $I->dontSee('Retirer');
+        $I->dontSee('Recruter un membre');
+        $I->dontSeeElement('button[aria-label^="Retirer"]');
 
         $I->amOnPage(sprintf('/creator/teams/%d/members/new', $team->getId()));
         $I->seeResponseCodeIs(HttpCode::FORBIDDEN);
@@ -101,7 +101,7 @@ final class TeamCest
             '_token' => $I->grabValueFrom('input[name="_token"]'),
         ]);
 
-        $I->see("Transfère d'abord la direction de l'équipe");
+        $I->see("Passe d'abord la barre");
         $I->seeInRepository(Team::class, ['id' => $led->getId(), 'leader' => $leader]);
     }
 
@@ -115,7 +115,7 @@ final class TeamCest
 
         $I->amLoggedInAs($leader);
         $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
-        $I->click('Confier la direction');
+        $I->click('Passer la barre à test Test');
         $I->seeInRepository(Team::class, ['id' => $team->getId(), 'leader' => $member]);
 
         $I->click("Quitter l'équipe");
@@ -175,6 +175,46 @@ final class TeamCest
         $I->dontSeeInRepository(Team::class, ['name' => 'Les Testeurs']);
         $I->amOnPage('/creator/hunts');
         $I->seeResponseCodeIs(HttpCode::FORBIDDEN);
+    }
+
+    public function theCaptainIsMarkedAndOnlyTheOthersCanBeRemoved(FunctionalTester $I): void
+    {
+        $leader = $this->user($I, 'createur1@test.com');
+        $team = $this->teamLedBy($I, $leader);
+        $team->addMember($this->user($I, 'joueur@test.com'));
+        $I->flushToDatabase();
+
+        $I->amLoggedInAs($leader);
+        $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
+        $I->see('L’équipe '.$team->getName(), 'h1');
+        $I->see('Capitaine', '.team-member-captain .tag');
+        $I->seeElement('.team-member-captain .team-member-you');
+        $I->seeElement('button[aria-label="Retirer test Test"]');
+        $I->dontSeeElement(sprintf('button[aria-label="Retirer %s %s"]', $leader->getFirstName(), $leader->getLastName()));
+        $I->see('Les membres de l’équipe ne peuvent pas jouer aux chasses qu’ils ont cachées.');
+        $I->dontSee('équipage');
+
+        $I->amLoggedInAs($this->user($I, 'joueur@test.com'));
+        $I->amOnPage(sprintf('/creator/teams/%d', $team->getId()));
+        $I->seeElement('.team-member:not(.team-member-captain) .team-member-you');
+        $I->dontSeeElement('.team-member-captain .team-member-you');
+        $I->dontSeeElement('.team-helm');
+    }
+
+    public function aCreatorInTwoTeamsSeesOneCardPerTeam(FunctionalTester $I): void
+    {
+        $player = $this->user($I, 'joueur@test.com');
+        $first = $this->teamLedBy($I, $this->user($I, 'createur1@test.com'));
+        $second = $this->teamLedBy($I, $this->user($I, 'createur2@test.com'));
+        $first->addMember($player);
+        $second->addMember($player);
+        $I->flushToDatabase();
+
+        $I->amLoggedInAs($player);
+        $I->amOnPage('/creator/teams');
+        $I->seeNumberOfElements('.team-card', 2);
+        $I->see((string) $first->getName(), '.team-card-name');
+        $I->see((string) $second->getName(), '.team-card-name');
     }
 
     private function user(FunctionalTester $I, string $email): User
