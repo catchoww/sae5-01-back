@@ -24,7 +24,7 @@ final class ProfileStatsCest
         $this->signInAsNewPlayer($I);
 
         $I->assertSame(
-            ['riddlesSolved' => 0, 'bestRank' => null, 'totalTimeSeconds' => 0],
+            ['sealCount' => 0, 'riddlesSolved' => 0, 'bestRank' => null, 'totalTimeSeconds' => 0],
             $this->stats($I),
         );
     }
@@ -41,7 +41,7 @@ final class ProfileStatsCest
         $totalTime = $I->grabFromRepository(Participation::class, 'totalTimeSeconds', ['id' => $participationId]);
 
         $I->assertSame(
-            ['riddlesSolved' => 4, 'bestRank' => 1, 'totalTimeSeconds' => $totalTime],
+            ['sealCount' => 1, 'riddlesSolved' => 4, 'bestRank' => 1, 'totalTimeSeconds' => $totalTime],
             $this->stats($I),
         );
     }
@@ -69,7 +69,7 @@ final class ProfileStatsCest
     }
 
     /**
-     * @return array{riddlesSolved: mixed, bestRank: mixed, totalTimeSeconds: mixed}
+     * @return array{sealCount: mixed, riddlesSolved: mixed, bestRank: mixed, totalTimeSeconds: mixed}
      *
      * @throws \JsonException
      */
@@ -82,6 +82,7 @@ final class ProfileStatsCest
         $I->assertArrayHasKey('bestRank', $profile);
 
         return [
+            'sealCount' => $profile['sealCount'],
             'riddlesSolved' => $profile['riddlesSolved'],
             'bestRank' => $profile['bestRank'],
             'totalTimeSeconds' => $profile['totalTimeSeconds'],
