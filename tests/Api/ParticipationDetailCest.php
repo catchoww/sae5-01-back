@@ -104,7 +104,7 @@ final class ParticipationDetailCest
         $data = $this->json($I);
 
         $I->assertSame($riddles[2]->getId(), $data['currentRiddle']['id']);
-        $I->assertSame([$riddles[0]->getOrderInHunt(), $riddles[1]->getOrderInHunt()], array_column($data['foundRiddles'], 'order'));
+        $I->assertSame([1, 2], array_column($data['foundRiddles'], 'order'));
         foreach ($data['foundRiddles'] as $found) {
             $I->assertSame(['order', 'placeName', 'placeLatitude', 'placeLongitude', 'solvedAt'], array_keys($found));
         }
@@ -121,6 +121,29 @@ final class ParticipationDetailCest
         foreach (self::FORBIDDEN_KEYS as $key) {
             $I->assertNotContains($key, $this->keysOf($data), "The key \"$key\" must never be sent.");
         }
+    }
+
+    public function theRiddlesAreNumberedFromOneDespiteGapsInTheirOrder(ApiTester $I): void
+    {
+        [$participationId, $hunt] = $this->joinAsNewPlayer($I);
+        $riddles = $hunt->getRiddles()->getValues();
+        foreach ($riddles as $index => $riddle) {
+            $riddle->setOrderInHunt(10 * ($index + 1));
+        }
+        $I->flushToDatabase();
+
+        $this->openNextRiddle($I, $participationId);
+        $this->answer($I, $participationId, $this->rightAnswer($riddles[0]));
+        $data = $this->openNextRiddle($I, $participationId);
+
+        $I->assertSame(2, $data['currentRiddleNumber']);
+        $I->assertSame(2, $data['currentRiddle']['order']);
+        $I->assertSame([1], array_column($data['foundRiddles'], 'order'));
+
+        $I->sendGet('/api/me/participations');
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $mine = array_filter($this->json($I), static fn (array $participation): bool => $participationId === $participation['id']);
+        $I->assertSame(2, reset($mine)['currentRiddleNumber']);
     }
 
     public function anotherPlayerGetsA403(ApiTester $I): void
