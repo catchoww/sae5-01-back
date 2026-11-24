@@ -7,7 +7,12 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * A riddle is opened once per participation: the unique key keeps a double « halte suivante »
+ * from opening it twice, which would leave a progress unsolved for good.
+ */
 #[ORM\Entity(repositoryClass: RiddleProgressRepository::class)]
+#[ORM\UniqueConstraint(columns: ['participation_id', 'riddle_id'])]
 class RiddleProgress
 {
     #[ORM\Id]
