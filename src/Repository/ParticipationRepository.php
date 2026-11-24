@@ -154,6 +154,22 @@ class ParticipationRepository extends ServiceEntityRepository
     }
 
     /**
+     * The participation with its hunt and the hunt's riddles: its progress, read next, then costs
+     * a single query, whatever the number of riddles opened.
+     */
+    public function findWithRiddles(int $id): ?Participation
+    {
+        /** @var Participation|null $participation */
+        $participation = $this->withHuntAndRiddles()
+            ->where('p.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $participation;
+    }
+
+    /**
      * Players of the hunt, how many finished it, and the best time. Only a finished participation
      * has a total time, so the record is the smallest one.
      *
