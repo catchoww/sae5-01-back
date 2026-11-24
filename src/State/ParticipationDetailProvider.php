@@ -85,7 +85,7 @@ final readonly class ParticipationDetailProvider implements ProviderInterface
 
             $riddle = $progress->getRiddle();
             $found[] = new FoundRiddleView(
-                (int) $riddle->getOrderInHunt(),
+                $participation->getTreasureHunt()->numberOf($riddle),
                 $riddle->getPlaceName(),
                 null === $riddle->getPlaceLatitude() ? null : (float) $riddle->getPlaceLatitude(),
                 null === $riddle->getPlaceLongitude() ? null : (float) $riddle->getPlaceLongitude(),
@@ -121,7 +121,7 @@ final readonly class ParticipationDetailProvider implements ProviderInterface
         };
 
         $view->id = (int) $riddle->getId();
-        $view->order = (int) $riddle->getOrderInHunt();
+        $view->order = $riddle->getTreasureHunt()->numberOf($riddle);
         $view->question = (string) $riddle->getQuestion();
         $view->penaltySeconds = (int) $riddle->getPenaltySeconds();
         $view->timeLimitSeconds = $riddle->getTimeLimitSeconds();
