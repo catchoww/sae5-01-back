@@ -47,7 +47,7 @@ final readonly class ParticipationDetailProvider implements ProviderInterface
             throw new \LogicException('The participation routes need a signed-in user.');
         }
 
-        $participation = $this->participationRepository->find($uriVariables['id']);
+        $participation = $this->participationRepository->findWithRiddles((int) $uriVariables['id']);
         if (null === $participation) {
             return null;
         }
