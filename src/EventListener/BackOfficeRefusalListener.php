@@ -13,9 +13,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Twig\Environment;
 
 /**
- * A designer who opens another team's hunt, or one that does not exist, gets the same refusal page
- * inside the back office frame: it must not tell the two apart. Twig's error templates would only
- * show with debug off, so this listener answers in every environment.
+ * A designer who opens another team's hunt or account, or one that does not exist, gets the same
+ * refusal page inside the back office frame: it must not tell the two apart. The accounts get their
+ * own wording, the one about hunts makes no sense there. Twig's error templates would only show
+ * with debug off, so this listener answers in every environment.
  *
  * Runs after the security listener (priority 1), which turns a denied access into a 403, and
  * before the kernel's error renderer (priority -128). The API and the visitors without a team keep
@@ -37,12 +38,15 @@ final readonly class BackOfficeRefusalListener
             return;
         }
 
-        if (!str_starts_with($event->getRequest()->getPathInfo(), '/creator/') || !$this->security->isGranted('ROLE_CREATOR')) {
+        $path = $event->getRequest()->getPathInfo();
+        if (!str_starts_with($path, '/creator/') || !$this->security->isGranted('ROLE_CREATOR')) {
             return;
         }
 
         $event->setResponse(new Response(
-            $this->twig->render('creator/refused.html.twig'),
+            $this->twig->render('creator/refused.html.twig', [
+                'about_accounts' => str_starts_with($path, '/creator/users'),
+            ]),
             $exception->getStatusCode(),
         ));
     }

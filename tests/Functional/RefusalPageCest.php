@@ -45,6 +45,29 @@ final class RefusalPageCest
         $I->see('Ce coffre n’est pas le tien', 'h1');
     }
 
+    public function anAccountOutsideTheTeamsShowsTheRefusalOfTheAccounts(FunctionalTester $I): void
+    {
+        $other = $this->user($I, 'createur2@test.com');
+        $I->amLoggedInAs($this->user($I, 'createur1@test.com'));
+
+        $I->amOnPage(\sprintf('/creator/users/%d/edit', $other->getId()));
+
+        $I->seeResponseCodeIs(HttpCode::FORBIDDEN);
+        $I->see('Cet équipage n’est pas sous tes ordres', 'h1');
+        $I->dontSee('Une chasse');
+        $I->seeLink('Retour aux comptes', '/creator/users');
+    }
+
+    public function anUnknownAccountShowsTheSameRefusal(FunctionalTester $I): void
+    {
+        $I->amLoggedInAs($this->user($I, 'createur1@test.com'));
+
+        $I->amOnPage('/creator/users/999999/edit');
+
+        $I->seeResponseCodeIs(HttpCode::NOT_FOUND);
+        $I->see('Cet équipage n’est pas sous tes ordres', 'h1');
+    }
+
     private function user(FunctionalTester $I, string $email): User
     {
         /** @var User $user */

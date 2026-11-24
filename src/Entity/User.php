@@ -70,12 +70,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: TreasureHunt::class, mappedBy: 'creator')]
     private Collection $createdHunts;
 
+    /** Shown as « À bord depuis » on the accounts page. */
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
+
     public function __construct()
     {
         $this->ledTeams = new ArrayCollection();
         $this->teams = new ArrayCollection();
         $this->participations = new ArrayCollection();
         $this->createdHunts = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -176,6 +181,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->lastName = $lastName;
 
         return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
     }
 
     /**

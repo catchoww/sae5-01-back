@@ -1,0 +1,65 @@
+{% extends 'creator/base.html.twig' %}
+{% import 'creator/_macros.html.twig' as ui %}
+
+{% block title %}Utilisateurs · Espace concepteurs{% endblock %}
+
+{% block eyebrow %}Utilisateurs{% endblock %}
+
+{% block heading %}Les comptes de l’équipage{% endblock %}
+
+{% block page_actions %}
+    {% if is_granted('USER_CREATE') %}
+        <a class="button" href="{{ path('creator_user_new') }}">{{ ui.icon('plus') }} Nouveau compte</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <form class="search-bar" method="get" action="{{ path('creator_user_index') }}" role="search">
+        <label class="sr-only" for="account-search">Rechercher un compte par son nom</label>
+        <input type="search" id="account-search" name="q" value="{{ search }}" placeholder="Rechercher un compte">
+        <button type="submit" class="button-paper">{{ ui.icon('search') }} Rechercher</button>
+    </form>
+
+    <p class="notice notice-sea">Il n’y a pas d’administrateur : tu ne vois et ne gères que les comptes de ton équipe. Les autres joueurs de la plateforme n’apparaissent pas ici.</p>
+
+    {% if rows is empty %}
+        <p>Aucun compte ne contient « {{ search }} ». <a href="{{ path('creator_user_index') }}">Voir tous les comptes</a></p>
+    {% else %}
+        <div class="table-scroll">
+            <table class="accounts">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Adresse</th>
+                        <th scope="col">À bord depuis</th>
+                        <th scope="col">Chasses cachées</th>
+                        <th scope="col">Chasses jouées</th>
+                        <th scope="col"><span class="sr-only">Modifier</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        {% set account = row.user %}
+                        <tr>
+                            <th scope="row">
+                                <span class="account-name">
+                                    {{- ui.initials(account.firstName, account.lastName, ['sm']) -}}
+                                    <span>{{ account.firstName }} {{ account.lastName }}</span>
+                                </span>
+                            </th>
+                            <td data-label="Adresse" class="account-email">{{ account.email }}</td>
+                            <td data-label="À bord depuis">{{ account.createdAt|date('d/m/Y') }}</td>
+                            <td data-label="Chasses cachées">{{ row.huntsCreated }}</td>
+                            <td data-label="Chasses jouées">{{ row.huntsPlayed }}</td>
+                            <td>
+                                {% if is_granted('USER_EDIT', account) %}
+                                    <a class="button button-paper button-icon" href="{{ path('creator_user_edit', {id: account.id}) }}" aria-label="Modifier {{ account.firstName }} {{ account.lastName }}">{{ ui.icon('pencil') }}</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

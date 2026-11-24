@@ -5,12 +5,21 @@
 {% block content %}
     <section class="refusal">
         <img class="illustration refusal-chest" src="{{ asset('images/chest-locked.webp') }}" alt="" width="640" height="538">
-        <h1>Ce coffre n’est pas le tien</h1>
-        <p>Une chasse n’est visible et modifiable que par l’équipe qui l’a cachée. Ce n’est pas une panne : c’est le cloisonnement entre équipes qui fait son travail.</p>
+        {% if about_accounts %}
+            <h1>Cet équipage n’est pas sous tes ordres</h1>
+            <p>Tu ne vois que les comptes de tes équipes, et seul leur chef les crée et les modifie. Ce n’est pas une panne : c’est le cloisonnement entre équipes qui fait son travail.</p>
+        {% else %}
+            <h1>Ce coffre n’est pas le tien</h1>
+            <p>Une chasse n’est visible et modifiable que par l’équipe qui l’a cachée. Ce n’est pas une panne : c’est le cloisonnement entre équipes qui fait son travail.</p>
+        {% endif %}
         <p class="refusal-actions">
-            <a class="button" href="{{ path('creator_hunt_index') }}">Retour à mes chasses</a>
+            {% if about_accounts %}
+                <a class="button" href="{{ path('creator_user_index') }}">Retour aux comptes</a>
+            {% else %}
+                <a class="button" href="{{ path('creator_hunt_index') }}">Retour à mes chasses</a>
+            {% endif %}
             <a class="button button-paper" href="{{ path('creator_home') }}">Tableau de bord</a>
         </p>
-        <p class="hand-note">Le message ne dit pas si ce coffre existe, pour ne rien trahir des autres équipes.</p>
+        <p class="hand-note">Le message ne dit pas si {{ about_accounts ? 'ce compte' : 'ce coffre' }} existe, pour ne rien trahir des autres équipes.</p>
     </section>
 {% endblock %}
