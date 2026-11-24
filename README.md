@@ -358,7 +358,10 @@ Every riddle played comes with its attempts: the wrong answers, then the right o
 `joueur@test.com` also belongs to « Les Vigies », a crew that has not played yet.
 
 « Le coffre de la soutenance » is the hunt to play during the defence, in the room. It has no
-Faker value and nobody has joined it, so `joueur@test.com` can play it from « Embarquer » to the result.
+Faker value and `joueur@test.com` has not joined it, so they can play it from « Embarquer » to the
+result. Two players finished it the day before, and both wrote `Rheims` first at halte 1: if the
+run of the defence does the same, three players gave that refused answer, and the results page of
+`createur1@test.com` offers to accept it.
 
 | Halte | Type            | Answer                                                    |
 | ----- | --------------- | --------------------------------------------------------- |
