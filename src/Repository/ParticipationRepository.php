@@ -73,6 +73,41 @@ class ParticipationRepository extends ServiceEntityRepository
     }
 
     /**
+     * The player's participations, newest first, with all that GET /api/me/participations reads of
+     * them, in two queries however many there are.
+     *
+     * @return list<Participation>
+     */
+    public function findPlayedBy(User $player): array
+    {
+        /** @var list<Participation> $participations */
+        $participations = $this->withHuntAndRiddles()
+            ->addSelect('c')
+            ->leftJoin('p.crew', 'c')
+            ->where('p.participant = :player')
+            ->orderBy('p.startedAt', 'DESC')
+            ->setParameter('player', $player)
+            ->getQuery()
+            ->getResult();
+        if ([] === $participations) {
+            return [];
+        }
+
+        // The progress comes in a second query: joined to the first one, every riddle of the hunt
+        // would come back once per riddle opened. The participations are already loaded, this only
+        // fills their progress.
+        $this->createQueryBuilder('p')
+            ->addSelect('rp')
+            ->leftJoin('p.progress', 'rp')
+            ->where('p.participant = :player')
+            ->setParameter('player', $player)
+            ->getQuery()
+            ->getResult();
+
+        return $participations;
+    }
+
+    /**
      * Every participation of the hunt, in the order shared by the players' leaderboard and the
      * creators' results: the finished ones by time, ties to the first arrived, then the others by
      * riddles solved, then start date, the never-started ones last.
@@ -278,5 +313,17 @@ class ParticipationRepository extends ServiceEntityRepository
             ->innerJoin('t.members', 'm')
             ->where('m = :member')
             ->setParameter('member', $member);
+    }
+
+    /**
+     * Riddle has subclasses, so Doctrine cannot give a progress a lazy riddle: it loads each one
+     * with its own query, unless the riddles of the hunt are already loaded.
+     */
+    private function withHuntAndRiddles(): QueryBuilder
+    {
+        return $this->createQueryBuilder('p')
+            ->addSelect('h', 'r')
+            ->join('p.treasureHunt', 'h')
+            ->leftJoin('h.riddles', 'r');
     }
 }
