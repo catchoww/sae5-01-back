@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Enum\ParticipationStatus;
 use App\Ranking\ParticipationResult;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -55,6 +56,58 @@ class ParticipationRepository extends ServiceEntityRepository
             'participant' => $participant,
             'status' => ParticipationStatus::Finished,
         ]);
+    }
+
+    /**
+     * What the profile shows of the player, in one query: the hunts finished (the seals), the
+     * riddles solved over every participation, abandoned ones included, the time of the finished
+     * hunts, and the best place in them, null before the first one.
+     *
+     * The place follows the leaderboard (time, then arrival) without the crews: a faster crew does
+     * not push the player down.
+     *
+     * @return array{seals: int, riddlesSolved: int, bestRank: ?int, totalTimeSeconds: int}
+     */
+    public function statsOf(User $player): array
+    {
+        $ahead = $this->getEntityManager()->createQueryBuilder()
+            ->select('COUNT(q.id)')
+            ->from(Participation::class, 'q')
+            ->where('q.treasureHunt = p.treasureHunt')
+            ->andWhere('q.status = :finished')
+            ->andWhere('(q.totalTimeSeconds < p.totalTimeSeconds OR (q.totalTimeSeconds = p.totalTimeSeconds AND q.finishedAt < p.finishedAt))')
+            ->getDQL();
+        $solved = $this->getEntityManager()->createQueryBuilder()
+            ->select('COUNT(rp.id)')
+            ->from(Participation::class, 'played')
+            ->join('played.progress', 'rp')
+            ->where('played.participant = u')
+            ->andWhere('rp.solvedAt IS NOT NULL')
+            ->getDQL();
+
+        // One line per finished hunt, or a single empty one before the first: DQL takes no subquery
+        // inside an aggregate, so the lines are added up here.
+        /** @var non-empty-list<array{id: ?int, totalTimeSeconds: ?int, ahead: int|string, riddlesSolved: int|string}> $rows */
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('p.id', 'p.totalTimeSeconds')
+            ->addSelect(\sprintf('(%s) AS ahead', $ahead), \sprintf('(%s) AS riddlesSolved', $solved))
+            ->from(User::class, 'u')
+            ->leftJoin('u.participations', 'p', Join::WITH, 'p.status = :finished')
+            ->where('u = :player')
+            ->setParameter('player', $player)
+            ->setParameter('finished', ParticipationStatus::Finished)
+            ->getQuery()
+            ->getArrayResult();
+
+        $finished = array_filter($rows, static fn (array $row): bool => null !== $row['id']);
+        $ranks = array_map(static fn (array $row): int => (int) $row['ahead'] + 1, $finished);
+
+        return [
+            'seals' => \count($finished),
+            'riddlesSolved' => (int) $rows[0]['riddlesSolved'],
+            'bestRank' => [] === $ranks ? null : min($ranks),
+            'totalTimeSeconds' => (int) array_sum(array_column($finished, 'totalTimeSeconds')),
+        ];
     }
 
     /**
