@@ -2,3 +2,6 @@ lexik_jwt_authentication:
     secret_key: '%env(resolve:JWT_SECRET_KEY)%'
     public_key: '%env(resolve:JWT_PUBLIC_KEY)%'
     pass_phrase: '%env(JWT_PASSPHRASE)%'
+    # Seconds of drift accepted between the clock that issues a token and the one that checks it:
+    # without it, a token whose issue time looks a few milliseconds ahead is refused as invalid.
+    clock_skew: 5
