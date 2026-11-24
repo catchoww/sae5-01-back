@@ -84,6 +84,27 @@ final class HalteAnswersCest
         $I->seeInRepository(Attempt::class, ['submittedAnswer' => AttemptFactory::text('mille sept cent'), 'correct' => false]);
     }
 
+    public function theRunOfTheDefenceMakesTheThirdOldSpelling(FunctionalTester $I): void
+    {
+        /** @var TreasureHunt $hunt */
+        $hunt = $I->grabEntityFromRepository(TreasureHunt::class, ['name' => DemoHuntFixtures::NAME]);
+        /** @var FreeTextRiddle $riddle */
+        $riddle = $I->grabEntityFromRepository(FreeTextRiddle::class, ['treasureHunt' => $hunt]);
+        $results = \sprintf('/creator/hunts/%d/results?halte=%d', $hunt->getId(), $riddle->getId());
+        $I->amLoggedInAs($this->creator($I, 'createur1@test.com'));
+
+        $I->amOnPage($results);
+        $I->see(DemoHuntFixtures::OLD_SPELLING, '.answer-refused .answer-label');
+        $I->assertSame(2, (int) $I->grabTextFrom('.answer-refused .answer-count'));
+        $I->dontSeeElement('.answers-suggestion');
+
+        $this->wrongAnswer($I, $riddle, DemoHuntFixtures::OLD_SPELLING, new \DateTimeImmutable('-1 minute'));
+        $I->flushToDatabase();
+
+        $I->amOnPage($results);
+        $I->see("3 joueurs ont écrit «\u{a0}Rheims\u{a0}»", '.answers-suggestion');
+    }
+
     public function anotherTeamGetsA403(FunctionalTester $I): void
     {
         $hunt = $this->playedHunt($I);
