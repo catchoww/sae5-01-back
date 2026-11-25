@@ -324,44 +324,84 @@ fills the point from the browser, on HTTPS or `localhost` only.
 
 Loaded by `composer db`, and on the first start of the containers.
 
-| Email                | Password   | Account                                                      |
-| -------------------- | ---------- | ------------------------------------------------------------ |
-| `createur1@test.com` | `password` | leader of a team, one published hunt and one draft           |
-| `createur2@test.com` | `password` | leader of a team, one published hunt                         |
-| `joueur@test.com`    | `azerty`   | player without a team, one hunt in progress and one finished |
+| Email                | Password   | Account                                                                      |
+| -------------------- | ---------- | ---------------------------------------------------------------------------- |
+| `createur1@test.com` | `password` | leader of « Les Timoniers »: two published hunts, one archived and one draft |
+| `createur2@test.com` | `password` | leader of « Les Cartographes »: three published hunts                        |
+| `joueur@test.com`    | `azerty`   | player without a team, one hunt in progress and two finished                 |
 
-Each published hunt has one riddle of each type: free text, multiple choice, QR code and position.
+The other players have an email drawn by Faker and the password `password`.
 
-The dataset is the same at every load: `FOUNDRY_FAKER_SEED` in `.env` fixes what Faker draws.
+The hunts are written by hand. Their haltes sit on real places of the campus, read on
+OpenStreetMap, so the riddle screen draws a zone around the running one; only the defence hunt
+waits for the coordinates of its room. The dataset is the same at every load: `FOUNDRY_FAKER_SEED`
+in `.env` fixes what Faker still draws, the emails and some wrong answers.
 
-| Hunt                        | Team             | Status    | Area, difficulty, emblem                     | Riddles, in order                             |
-| --------------------------- | ---------------- | --------- | -------------------------------------------- | --------------------------------------------- |
-| Le secret de Barbe-Noire    | Les Timoniers    | published | Bâtiment M, easy, crown                      | free text, multiple choice, position, QR code |
-| La carte du vieux phare     | Les Cartographes | published | Bibliothèque universitaire, hard, lighthouse | QR code, free text, multiple choice, position |
-| La carte du galion englouti | Les Timoniers    | draft     | Parvis de l’IUT, medium, anchor              | none                                          |
-| Le coffre de la soutenance  | Les Timoniers    | published | Salle de soutenance, easy, book              | free text, multiple choice, QR code, position |
+| Hunt                        | Team             | Status    | Area, difficulty, emblem                       | Haltes, in order                                               |
+| --------------------------- | ---------------- | --------- | ---------------------------------------------- | -------------------------------------------------------------- |
+| Le secret de Barbe-Noire    | Les Timoniers    | published | Bâtiment M, easy, crown                        | free text, multiple choice, position, QR code                  |
+| La carte du vieux phare     | Les Cartographes | published | Bibliothèque universitaire, hard, lighthouse   | QR code, free text, multiple choice, position                  |
+| La carte du galion englouti | Les Timoniers    | draft     | Parvis de l’IUT, medium, anchor                | none                                                           |
+| Le coffre de la soutenance  | Les Timoniers    | published | Salle de soutenance, easy, book                | free text, multiple choice, QR code, position                  |
+| La boussole des corsaires   | Les Cartographes | published | Campus du Moulin de la Housse, medium, compass | free text, position, multiple choice, free text, position      |
+| Le butin de la tour de guet | Les Cartographes | published | Est du campus, côté EiSINe, hard, tower        | multiple choice, QR code, free text, multiple choice, position |
+| Le trésor de l’île sans nom | Les Timoniers    | archived  | Restaurant universitaire, medium, anchor       | free text, multiple choice, position                           |
 
-`createur1@test.com` leads « Les Timoniers », `createur2@test.com` « Les Cartographes ».
-`joueur@test.com` has « Le secret de Barbe-Noire » in progress and « La carte du vieux phare » finished.
+Each published hunt ranks between 5 and 10 lines on its leaderboard, players and crews together:
 
-Adding a factory call to the fixtures, or changing the seed, shifts what Faker draws after it:
-update this table if the names change.
+- « Le secret de Barbe-Noire »:
+  - « Les Écumeurs », join code `ECUMEURS`: 2 members, both finished. `joueur@test.com` joined it after their run.
+  - « Quart de Nuit »: 3 members finished (one has left the crew since), 1 still playing, so its score is provisional, and 1 who abandoned.
+  - Alone: 1 player finished, 1 paused between two riddles, 1 registered who has not started yet, and `joueur@test.com` still playing.
+- « La carte du vieux phare »: « Les Boucaniers » (2 members finished), 5 players alone among whom `joueur@test.com`, 1 still playing and 1 who abandoned.
+- « La boussole des corsaires »: « La Bordée » (3 members finished, 1 still playing, so its score is provisional), 5 players alone among whom `joueur@test.com`, 1 paused and 1 registered.
+- « Le butin de la tour de guet »: « Les Flibustiers » (2 members finished), 5 players alone, 1 still playing and 1 who abandoned.
+- « Le coffre de la soutenance »: 6 players alone, the day before the defence.
 
-The first published hunt, « Le secret de Barbe-Noire », is also played by two crews and solo players:
+« Le trésor de l’île sans nom » was played last month by 6 players, 5 of whom finished, then
+archived: the players no longer see it, but its results stay in the back office of
+`createur1@test.com`.
 
-- « Les Écumeurs », join code `ECUMEURS`: 2 members, both finished. `joueur@test.com` joined it after their run.
-- « Quart de Nuit »: 3 members finished (one has left the crew since), 1 still playing, so its score is provisional, and 1 who abandoned.
-- Alone: 1 player finished, 1 paused between two riddles and 1 registered who has not started yet.
+Players come back from one hunt to the next: twelve of them finished two hunts or more, so their
+profile shows several seals and a best rank. Lou Picard finished three.
 
 Every riddle played comes with its attempts: the wrong answers, then the right one once it is solved.
+Three players wrote `West` at halte IV of « La boussole des corsaires », and three wrote `Puits` at
+halte III of « Le butin de la tour de guet »: the results pages of `createur2@test.com` offer to
+accept them.
 
 `joueur@test.com` also belongs to « Les Vigies », a crew that has not played yet.
 
+The haltes on the campus, to play them on site or to check their place on a map. For a position
+halte, the point to reach is the place itself. The QR code posters print from the halte's page in
+the back office, and the free text answers ignore case and accents.
+
+| Hunt                        | Halte | Place                                                           | Answer                                       |
+| --------------------------- | ----- | --------------------------------------------------------------- | -------------------------------------------- |
+| Le secret de Barbe-Noire    | I     | Cafétéria de l’IUT (49.2406896, 4.0620086)                      | `Café`                                       |
+|                             | II    | Amphithéâtre C10 (49.2407137, 4.0612554)                        | « Le quartier-maître »                       |
+|                             | III   | Bâtiment U de l’IUT (49.2398941, 4.0620435)                     | within 30 m                                  |
+|                             | IV    | Parking du chemin des Rouliers (49.2409784, 4.0627463)          | token `KR4TBX7QHM2ZPW9CNDV3`                 |
+| La carte du vieux phare     | I     | Bibliothèque universitaire, bâtiment 14 (49.2437563, 4.0613599) | token `PH8RQ3MZT6WKX2CJNV5D`                 |
+|                             | II    | Accueil du bâtiment 1 (49.2433446, 4.0621894)                   | `Phare`                                      |
+|                             | III   | Amphis du bâtiment 4 (49.2439381, 4.0636881)                    | « 1 852 m »                                  |
+|                             | IV    | Moulin de la Housse (49.2424594, 4.0612166)                     | within 20 m                                  |
+| La boussole des corsaires   | I     | Bâtiment 11 (49.2418127, 4.0629653)                             | `Nord`                                       |
+|                             | II    | Bâtiment 10 (49.2423976, 4.0629067)                             | within 30 m                                  |
+|                             | III   | Bâtiment 8 (49.2426867, 4.0646564)                              | « Le sextant »                               |
+|                             | IV    | UFR Sciences exactes et naturelles (49.2427471, 4.0653949)      | `Ouest`                                      |
+|                             | V     | Bâtiment 24 (49.2448586, 4.0644100)                             | within 30 m                                  |
+| Le butin de la tour de guet | I     | Bâtiment 18, aile gauche (49.2420516, 4.0656317)                | « Dans le nid-de-pie »                       |
+|                             | II    | Bâtiment 5 ter (49.2443651, 4.0668759)                          | token `TG5MW9XKQ2RZH7PCBN4V`                 |
+|                             | III   | Bâtiment 15 (49.2439607, 4.0694114)                             | `Trou`                                       |
+|                             | IV    | Parking de l’EiSINe (49.2431709, 4.0683460)                     | « Le Jolly Roger » and « Le pavillon rouge » |
+|                             | V     | EiSINe, bâtiment 25 (49.2442849, 4.0683295)                     | within 25 m                                  |
+
 « Le coffre de la soutenance » is the hunt to play during the defence, in the room. It has no
 Faker value and `joueur@test.com` has not joined it, so they can play it from « Embarquer » to the
-result. Two players finished it the day before, and both wrote `Rheims` first at halte 1: if the
-run of the defence does the same, three players gave that refused answer, and the results page of
-`createur1@test.com` offers to accept it.
+result. Six players finished it the day before, and two of them wrote `Rheims` first at halte 1: if
+the run of the defence does the same, three players gave that refused answer, and the results page
+of `createur1@test.com` offers to accept it.
 
 | Halte | Type            | Answer                                                    |
 | ----- | --------------- | --------------------------------------------------------- |
