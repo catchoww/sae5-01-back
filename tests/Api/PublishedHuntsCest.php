@@ -61,10 +61,11 @@ final class PublishedHuntsCest
     {
         $this->signIn($I, 'joueur@test.com', 'azerty');
         $player = $I->grabEntityFromRepository(User::class, ['email' => 'joueur@test.com']);
-        $hunt = $I->grabEntityFromRepository(Participation::class, [
+        // The player finished two hunts: the first one is enough.
+        $hunt = $I->grabEntitiesFromRepository(Participation::class, [
             'participant' => $player,
             'status' => ParticipationStatus::Finished,
-        ])->getTreasureHunt();
+        ])[0]->getTreasureHunt();
 
         $finished = $hunt->getParticipations()->filter(
             static fn (Participation $p): bool => ParticipationStatus::Finished === $p->getStatus(),
