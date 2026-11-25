@@ -252,18 +252,14 @@ class Participation
         return $this;
     }
 
+    /**
+     * The number of the last riddle unlocked, from 1, or 0 before the first one. The riddles
+     * are unlocked in course order, so it is the number of riddles unlocked.
+     */
     #[Groups(['participation:read'])]
     public function getCurrentRiddleNumber(): int
     {
-        $maxOrder = 0;
-        foreach ($this->progress as $riddleProgress) {
-            $order = $riddleProgress->getRiddle()?->getOrderInHunt() ?? 0;
-            if ($order > $maxOrder) {
-                $maxOrder = $order;
-            }
-        }
-
-        return $maxOrder;
+        return $this->progress->count();
     }
 
     #[Groups(['participation:read'])]

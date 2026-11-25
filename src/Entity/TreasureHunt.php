@@ -331,6 +331,22 @@ class TreasureHunt
     }
 
     /**
+     * The number of a riddle in the course, from 1. Deleting a riddle leaves a gap in the
+     * orders, so the players are never shown the stored order.
+     */
+    public function numberOf(Riddle $riddle): int
+    {
+        $number = 1;
+        foreach ($this->riddles as $other) {
+            if ($other->getOrderInHunt() < $riddle->getOrderInHunt()) {
+                ++$number;
+            }
+        }
+
+        return $number;
+    }
+
+    /**
      * The riddle right before ($step = -1) or right after ($step = 1) the given one, by
      * orderInHunt, or null at either end. The orders may have gaps.
      */
