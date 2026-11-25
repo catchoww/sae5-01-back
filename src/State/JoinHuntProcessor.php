@@ -12,6 +12,7 @@ use App\Entity\User;
 use App\Enum\ParticipationStatus;
 use App\Enum\TreasureHuntStatus;
 use App\Repository\CrewMembershipRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -70,7 +71,12 @@ final readonly class JoinHuntProcessor implements ProcessorInterface
         $participation->setStatus(ParticipationStatus::Registered);
 
         $this->entityManager->persist($participation);
-        $this->entityManager->flush();
+        try {
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException $exception) {
+            // Two « Embarquer » at once: both passed the check above, the unique key stops the second.
+            throw new ConflictHttpException('Tu participes déjà à cette chasse.', $exception);
+        }
 
         return $participation;
     }
