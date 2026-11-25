@@ -165,6 +165,21 @@ symfony serve                    # or: php -S localhost:8000 -t public
 
 The API accepts requests from `localhost` and `127.0.0.1` on any port (`CORS_ALLOW_ORIGIN` in
 `.env`), which covers the Vite server of the front.
+## Deployment on the VM
+
+The VM runs the production image: the sources, the dependencies without the dev ones and the compiled back office files are in it, `APP_ENV=prod`, and no demo account is loaded.
+
+1. Clone both repositories side by side: `sae5-01-back` and `sae5-01-front`.
+2. In `sae5-01-back`, copy `deploy.env.dist` to `deploy.env` and give each secret a value from `openssl rand -hex 32`. `deploy.env` is never committed.
+3. Build and start:
+
+   ```bash
+   docker compose --env-file deploy.env -f compose.yaml -f compose.prod.yaml up -d --build
+   ```
+
+The app answers on `FRONT_PORT` (80 by default): the player app at the root, the API under `/api`, the back office under `/creator`. Only the front's nginx is published; it reaches the back by its service name.
+
+The database, the uploaded images and the JWT keys are in volumes: recreating the containers keeps the data, the images and the signed-in players. To update, pull both repositories and run the same command again.
 
 ## API
 
