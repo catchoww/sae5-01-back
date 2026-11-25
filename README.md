@@ -212,6 +212,11 @@ Rules worth knowing before calling the API:
   illustration; it is `null` without one, and `emblem` stays the fallback.
 - A participation never sends the answers: no accepted answer, no right choice, no QR code token and
   no arrival point. The riddles not unlocked yet never leave the server.
+- The running riddle never sends its place either, only a `zone` for the map: `centerLatitude`,
+  `centerLongitude` and `radiusMeter` (80 m), or `null` for a riddle without place. The place lies
+  inside, between 30 % and 70 % of the radius from the center, in a direction drawn from the riddle
+  and `APP_SECRET`. The zone is the same at every request, and the code alone does not lead back to
+  the place, as long as the server sets its own `APP_SECRET` in `.env.local`.
 - `foundRiddles` lists the riddles already solved, in hunt order, for the map of the player app:
   `order`, `placeName`, `placeLatitude`, `placeLongitude` (all three may be `null`) and `solvedAt`,
   nothing else. The running riddle stays in `currentRiddle`.
