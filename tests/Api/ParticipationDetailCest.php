@@ -153,6 +153,27 @@ final class ParticipationDetailCest
         }
     }
 
+    public function theRunningHalteNeverSendsItsPlace(ApiTester $I): void
+    {
+        [$participationId, $hunt] = $this->joinAsNewPlayer($I);
+        $hunt->getRiddles()->getValues()[0]->setPlaceLatitude('49.2433117')->setPlaceLongitude('4.0623589');
+        $I->flushToDatabase();
+
+        $this->openNextRiddle($I, $participationId);
+        $responses = [$I->grabResponse()];
+        $I->sendGet('/api/participations/'.$participationId);
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $responses[] = $I->grabResponse();
+
+        foreach ($responses as $response) {
+            $running = json_decode($response, true, flags: \JSON_THROW_ON_ERROR)['currentRiddle'];
+            $I->assertArrayNotHasKey('placeLatitude', $running);
+            $I->assertArrayNotHasKey('placeLongitude', $running);
+            $I->assertStringNotContainsString('49.2433117', $response);
+            $I->assertStringNotContainsString('4.0623589', $response);
+        }
+    }
+
     public function theRiddlesAreNumberedFromOneDespiteGapsInTheirOrder(ApiTester $I): void
     {
         [$participationId, $hunt] = $this->joinAsNewPlayer($I);
