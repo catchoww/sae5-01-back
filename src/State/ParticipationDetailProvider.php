@@ -22,6 +22,7 @@ use App\Entity\QrCodeRiddle;
 use App\Entity\RiddleProgress;
 use App\Entity\User;
 use App\Repository\ParticipationRepository;
+use App\Service\HalteZoneDrawer;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -37,6 +38,7 @@ final readonly class ParticipationDetailProvider implements ProviderInterface
         private Security $security,
         private ParticipationRepository $participationRepository,
         private ClockInterface $clock,
+        private HalteZoneDrawer $zoneDrawer,
     ) {
     }
 
@@ -85,7 +87,7 @@ final readonly class ParticipationDetailProvider implements ProviderInterface
 
             $riddle = $progress->getRiddle();
             $found[] = new FoundRiddleView(
-                (int) $riddle->getOrderInHunt(),
+                $participation->getTreasureHunt()->numberOf($riddle),
                 $riddle->getPlaceName(),
                 null === $riddle->getPlaceLatitude() ? null : (float) $riddle->getPlaceLatitude(),
                 null === $riddle->getPlaceLongitude() ? null : (float) $riddle->getPlaceLongitude(),
@@ -121,14 +123,13 @@ final readonly class ParticipationDetailProvider implements ProviderInterface
         };
 
         $view->id = (int) $riddle->getId();
-        $view->order = (int) $riddle->getOrderInHunt();
+        $view->order = $riddle->getTreasureHunt()->numberOf($riddle);
         $view->question = (string) $riddle->getQuestion();
         $view->penaltySeconds = (int) $riddle->getPenaltySeconds();
         $view->timeLimitSeconds = $riddle->getTimeLimitSeconds();
         $view->placeName = $riddle->getPlaceName();
         $view->placeImagePath = $riddle->getPlaceImagePath();
-        $view->placeLatitude = null === $riddle->getPlaceLatitude() ? null : (float) $riddle->getPlaceLatitude();
-        $view->placeLongitude = null === $riddle->getPlaceLongitude() ? null : (float) $riddle->getPlaceLongitude();
+        $view->zone = $this->zoneDrawer->around($riddle);
         $view->progress = new RiddleProgressView(
             $progress->getUnlockedAt(),
             (int) $progress->getAttemptCount(),

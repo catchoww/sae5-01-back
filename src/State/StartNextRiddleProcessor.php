@@ -11,6 +11,7 @@ use App\Entity\RiddleProgress;
 use App\Entity\User;
 use App\Enum\ParticipationStatus;
 use App\Repository\ParticipationRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
@@ -42,7 +43,38 @@ final readonly class StartNextRiddleProcessor implements ProcessorInterface
             throw new \LogicException('The participation routes need a signed-in user.');
         }
 
-        $participation = $this->participationRepository->findWithRiddles((int) $uriVariables['id']);
+        // The participation stays locked until the commit: a double tap waits for the first
+        // request, then finds its riddle open and gets a 409.
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
+        try {
+            $this->openNextRiddle($player, (int) $uriVariables['id']);
+            $this->entityManager->flush();
+            $connection->commit();
+        } catch (\Throwable $exception) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+            // The unique key of riddle_progress stops what the lock would have let through.
+            if ($exception instanceof UniqueConstraintViolationException) {
+                throw new ConflictHttpException("Termine d'abord l'énigme en cours.", $exception);
+            }
+
+            throw $exception;
+        }
+
+        // The same answer as GET /api/participations/{id}, with the riddle just opened.
+        $detail = $this->participationDetailProvider->provide($operation, $uriVariables, $context);
+        if (null === $detail) {
+            throw new \LogicException('The participation was just updated, it must still exist.');
+        }
+
+        return $detail;
+    }
+
+    private function openNextRiddle(User $player, int $participationId): void
+    {
+        $participation = $this->participationRepository->findForUpdate($participationId);
         if (null === $participation) {
             throw new NotFoundHttpException('Participation introuvable.');
         }
@@ -58,6 +90,10 @@ final readonly class StartNextRiddleProcessor implements ProcessorInterface
         if (ParticipationStatus::Abandoned === $participation->getStatus()) {
             throw new ConflictHttpException('Tu as abandonné cette chasse.');
         }
+
+        // The riddles of the hunt are read without the lock, which would make every player of the
+        // hunt wait. Loaded now, they spare the progress read next one query per riddle.
+        $this->participationRepository->findWithRiddles($participationId);
 
         if (null !== $participation->getRunningProgress()) {
             throw new ConflictHttpException("Termine d'abord l'énigme en cours.");
@@ -79,14 +115,5 @@ final readonly class StartNextRiddleProcessor implements ProcessorInterface
         }
 
         $this->entityManager->persist($progress);
-        $this->entityManager->flush();
-
-        // The same answer as GET /api/participations/{id}, with the riddle just opened.
-        $detail = $this->participationDetailProvider->provide($operation, $uriVariables, $context);
-        if (null === $detail) {
-            throw new \LogicException('The participation was just updated, it must still exist.');
-        }
-
-        return $detail;
     }
 }

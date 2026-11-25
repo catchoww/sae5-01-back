@@ -7,3 +7,6 @@ assets/vendor/
 config/jwt/*.pem
 .env.local
 .env.*.local
+public/creator/assets/
+public/creator/uploads/
+deploy.env

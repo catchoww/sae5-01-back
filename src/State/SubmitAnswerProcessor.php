@@ -50,7 +50,28 @@ final readonly class SubmitAnswerProcessor implements ProcessorInterface
             throw new \LogicException('The participation routes need a signed-in user.');
         }
 
-        $participation = $this->participationRepository->find($uriVariables['id']);
+        // The participation stays locked until the commit: two answers sent at once are checked
+        // one after the other, the second one against what the first one wrote.
+        $connection = $this->entityManager->getConnection();
+        $connection->beginTransaction();
+        try {
+            $result = $this->check($player, (int) $uriVariables['id'], $data);
+            $this->entityManager->flush();
+            $connection->commit();
+        } catch (\Throwable $exception) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw $exception;
+        }
+
+        return $result;
+    }
+
+    private function check(User $player, int $participationId, RiddleAnswer $data): AnswerResult
+    {
+        $participation = $this->participationRepository->findForUpdate($participationId);
         if (null === $participation) {
             throw new NotFoundHttpException('Participation introuvable.');
         }
@@ -94,8 +115,6 @@ final readonly class SubmitAnswerProcessor implements ProcessorInterface
                 $finished = true;
             }
         }
-
-        $this->entityManager->flush();
 
         return new AnswerResult($correct, $penaltyAdded, $progress->getAttemptCount() ?? 0, $finished);
     }

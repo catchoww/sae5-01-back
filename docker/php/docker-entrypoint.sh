@@ -2,9 +2,12 @@
 set -e
 
 if [ "$1" = 'apache2-foreground' ]; then
-    # Also reinstalls when composer.lock is newer than the last install (pull, branch switch).
-    if [ ! -f vendor/autoload_runtime.php ] || [ composer.lock -nt vendor/composer/installed.json ]; then
-        composer install --no-interaction --prefer-dist --no-progress
+    # The prod image carries its dependencies; in development, they are installed in the mounted sources,
+    # again when composer.lock is newer than the last install (pull, branch switch).
+    if [ "${APP_ENV:-dev}" != prod ]; then
+        if [ ! -f vendor/autoload_runtime.php ] || [ composer.lock -nt vendor/composer/installed.json ]; then
+            composer install --no-interaction --prefer-dist --no-progress
+        fi
     fi
 
     # On an empty database, the migrations table does not exist yet:
@@ -16,7 +19,8 @@ if [ "$1" = 'apache2-foreground' ]; then
 
     php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 
-    if [ "$fresh_database" = true ]; then
+    # The demo accounts, whose passwords are in the README, only in development.
+    if [ "$fresh_database" = true ] && [ "${APP_ENV:-dev}" != prod ]; then
         php bin/console doctrine:fixtures:load --no-interaction
     fi
 

@@ -11,6 +11,8 @@ use App\Enum\ParticipationStatus;
 use App\Enum\TreasureHuntStatus;
 use App\Tests\Support\ApiTester;
 use Codeception\Util\HttpCode;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 final class NextRiddleCest
 {
@@ -50,6 +52,30 @@ final class NextRiddleCest
         $I->seeResponseCodeIs(HttpCode::OK);
         $I->sendPost($this->nextRiddleUrl($participationId));
         $I->seeResponseCodeIs(HttpCode::CONFLICT);
+    }
+
+    public function theDatabaseNeverOpensTheSameRiddleTwice(ApiTester $I): void
+    {
+        [$participationId, $hunt] = $this->joinAsNewPlayer($I);
+        $firstRiddleId = $this->riddlesInOrder($hunt)[0]->getId();
+        $I->sendPost($this->nextRiddleUrl($participationId));
+        $I->seeResponseCodeIs(HttpCode::OK);
+
+        // What a double tap wrote before the lock: a second progress for the riddle already open.
+        /** @var Connection $connection */
+        $connection = $I->grabService('doctrine.dbal.default_connection');
+        $connection->beginTransaction();
+        try {
+            $I->expectThrowable(UniqueConstraintViolationException::class, static fn () => $connection->insert('riddle_progress', [
+                'participation_id' => $participationId,
+                'riddle_id' => $firstRiddleId,
+                'unlocked_at' => '2026-11-24 10:00:00',
+                'attempt_count' => 0,
+                'penalty_seconds' => 0,
+            ]));
+        } finally {
+            $connection->rollBack();
+        }
     }
 
     public function startingAfterARightAnswerOpensTheNextRiddle(ApiTester $I): void

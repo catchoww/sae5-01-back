@@ -165,6 +165,21 @@ symfony serve                    # or: php -S localhost:8000 -t public
 
 The API accepts requests from `localhost` and `127.0.0.1` on any port (`CORS_ALLOW_ORIGIN` in
 `.env`), which covers the Vite server of the front.
+## Deployment on the VM
+
+The VM runs the production image: the sources, the dependencies without the dev ones and the compiled back office files are in it, `APP_ENV=prod`, and no demo account is loaded.
+
+1. Clone both repositories side by side: `sae5-01-back` and `sae5-01-front`.
+2. In `sae5-01-back`, copy `deploy.env.dist` to `deploy.env` and give each secret a value from `openssl rand -hex 32`. `deploy.env` is never committed.
+3. Build and start:
+
+   ```bash
+   docker compose --env-file deploy.env -f compose.yaml -f compose.prod.yaml up -d --build
+   ```
+
+The app answers on `FRONT_PORT` (80 by default): the player app at the root, the API under `/api`, the back office under `/creator`. Only the front's nginx is published; it reaches the back by its service name.
+
+The database, the uploaded images and the JWT keys are in volumes: recreating the containers keeps the data, the images and the signed-in players. To update, pull both repositories and run the same command again.
 
 ## API
 
@@ -212,6 +227,11 @@ Rules worth knowing before calling the API:
   illustration; it is `null` without one, and `emblem` stays the fallback.
 - A participation never sends the answers: no accepted answer, no right choice, no QR code token and
   no arrival point. The riddles not unlocked yet never leave the server.
+- The running riddle never sends its place either, only a `zone` for the map: `centerLatitude`,
+  `centerLongitude` and `radiusMeter` (80 m), or `null` for a riddle without place. The place lies
+  inside, between 30 % and 70 % of the radius from the center, in a direction drawn from the riddle
+  and `APP_SECRET`. The zone is the same at every request, and the code alone does not lead back to
+  the place, as long as the server sets its own `APP_SECRET` in `.env.local`.
 - `foundRiddles` lists the riddles already solved, in hunt order, for the map of the player app:
   `order`, `placeName`, `placeLatitude`, `placeLongitude` (all three may be `null`) and `solvedAt`,
   nothing else. The running riddle stays in `currentRiddle`.
@@ -358,7 +378,10 @@ Every riddle played comes with its attempts: the wrong answers, then the right o
 `joueur@test.com` also belongs to « Les Vigies », a crew that has not played yet.
 
 « Le coffre de la soutenance » is the hunt to play during the defence, in the room. It has no
-Faker value and nobody has joined it, so `joueur@test.com` can play it from « Embarquer » to the result.
+Faker value and `joueur@test.com` has not joined it, so they can play it from « Embarquer » to the
+result. Two players finished it the day before, and both wrote `Rheims` first at halte 1: if the
+run of the defence does the same, three players gave that refused answer, and the results page of
+`createur1@test.com` offers to accept it.
 
 | Halte | Type            | Answer                                                    |
 | ----- | --------------- | --------------------------------------------------------- |

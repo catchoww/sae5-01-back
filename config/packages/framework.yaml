@@ -4,6 +4,10 @@ framework:
 
     # Note that the session will be started ONLY if you read or write from it.
     session: true
+    # The front's nginx passes the requests on: trust its X-Forwarded-* headers to know
+    # the client's address and whether the page was asked over HTTPS.
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
+    trusted_headers: [ 'x-forwarded-for', 'x-forwarded-proto' ]
 
     #esi: true
     #fragments: true

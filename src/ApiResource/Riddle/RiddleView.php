@@ -21,8 +21,9 @@ abstract class RiddleView
     public ?int $timeLimitSeconds;
     public ?string $placeName;
     public ?string $placeImagePath;
-    public ?float $placeLatitude;
-    public ?float $placeLongitude;
+    /** Where to look on the map, never the place itself; null when the riddle has no place. */
+    #[ApiProperty(genId: false)]
+    public ?ZoneView $zone;
 
     #[ApiProperty(genId: false)]
     public RiddleProgressView $progress;

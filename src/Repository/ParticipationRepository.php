@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Enum\ParticipationStatus;
 use App\Ranking\ParticipationResult;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -20,6 +21,24 @@ class ParticipationRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Participation::class);
+    }
+
+    /**
+     * The participation, locked until the running transaction ends: two requests on the same
+     * participation (a double tap, two tabs) then run one after the other, the second one
+     * reading what the first one wrote.
+     */
+    public function findForUpdate(int $id): ?Participation
+    {
+        /** @var Participation|null $participation */
+        $participation = $this->createQueryBuilder('p')
+            ->where('p.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult();
+
+        return $participation;
     }
 
     //    /**
