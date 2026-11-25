@@ -36,6 +36,7 @@ final class LeaderboardFixtures extends Fixture implements DependentFixtureInter
         $this->playTheLighthouse($manager);
         $this->playTheCompass($manager);
         $this->playTheWatchtower($manager);
+        $this->playTheDefenceHunt($manager);
 
         $manager->flush();
     }
@@ -97,5 +98,22 @@ final class LeaderboardFixtures extends Fixture implements DependentFixtureInter
         $this->play($manager, $hunt, $this->player($manager, 'Théo', 'Caron'), null, '-2 days 12:00', [300, 350, 480, 260, 520], ParticipationStatus::Finished, [2 => ['Une tombe', 'Puits']]);
         $this->play($manager, $hunt, $this->player($manager, 'Camille', 'Rousseau'), null, '-1 day 18:00', [200, 250, 310, 200, 360], ParticipationStatus::Finished, [0 => 1]);
         $this->play($manager, $hunt, $this->player($manager, 'Nolan', 'Fleury'), null, '-30 minutes', [290, null], ParticipationStatus::InProgress);
+    }
+
+    /**
+     * Four more players finished the defence hunt the day before, none of them with « Rheims »:
+     * the run of the defence still writes it for the third time.
+     */
+    private function playTheDefenceHunt(ObjectManager $manager): void
+    {
+        $hunt = $manager->getRepository(TreasureHunt::class)->findOneBy(['name' => DemoHuntFixtures::NAME]);
+        if (null === $hunt) {
+            throw new \LogicException('The defence hunt is loaded by DemoHuntFixtures.');
+        }
+
+        $this->play($manager, $hunt, $this->player($manager, 'Manon', 'Perrin'), null, '-22 hours', [80, 35, 160, 140], ParticipationStatus::Finished);
+        $this->play($manager, $hunt, $this->player($manager, 'Léo', 'Marchal'), null, '-15 hours', [120, 50, 210, 190], ParticipationStatus::Finished, [1 => 1]);
+        $this->play($manager, $hunt, $this->player($manager, 'Lou', 'Picard'), null, '-10 hours', [110, 60, 260, 170], ParticipationStatus::Finished);
+        $this->play($manager, $hunt, $this->player($manager, 'Rose', 'Masson'), null, '-6 hours', [150, 45, 300, 220], ParticipationStatus::Finished, [2 => 1]);
     }
 }
