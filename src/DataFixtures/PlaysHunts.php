@@ -84,8 +84,8 @@ trait PlaysHunts
      * or null for the riddle being played. Without a null, an unfinished game is paused between two
      * riddles. A finished participation therefore needs one time per riddle.
      *
-     * @param list<int|null>  $solvingSeconds
-     * @param array<int, int> $wrongAnswers   by riddle index, each one costs the riddle's penalty
+     * @param list<int|null>               $solvingSeconds
+     * @param array<int, int|list<string>> $wrongAnswers   by riddle index, how many wrong answers or the ones written; each one costs the riddle's penalty
      */
     private function play(ObjectManager $manager, TreasureHunt $hunt, User $player, ?Crew $crew, string $startedAt, array $solvingSeconds, ParticipationStatus $status, array $wrongAnswers = []): void
     {
@@ -122,19 +122,23 @@ trait PlaysHunts
 
     /**
      * The wrong answers are spread over the riddle's time; a solved riddle ends on the right answer.
+     * A count draws the wrong answers, a list of texts writes them on a free text riddle.
+     *
+     * @param int|list<string> $wrongAnswers
      */
-    private function answer(RiddleProgress $progress, int $wrongAnswers): void
+    private function answer(RiddleProgress $progress, int|array $wrongAnswers): void
     {
         $riddle = $progress->getRiddle();
         $unlockedAt = $progress->getUnlockedAt();
         $solvedAt = $progress->getSolvedAt();
         $seconds = ($solvedAt ?? new \DateTimeImmutable())->getTimestamp() - $unlockedAt->getTimestamp();
+        $written = \is_int($wrongAnswers) ? array_fill(0, $wrongAnswers, null) : $wrongAnswers;
 
-        for ($i = 1; $i <= $wrongAnswers; ++$i) {
+        foreach ($written as $index => $text) {
             AttemptFactory::createOne([
                 'riddleProgress' => $progress,
-                'submittedAt' => $unlockedAt->modify(\sprintf('+%d seconds', intdiv($seconds * $i, $wrongAnswers + 1))),
-            ] + $this->wrongAnswer($riddle));
+                'submittedAt' => $unlockedAt->modify(\sprintf('+%d seconds', intdiv($seconds * ($index + 1), \count($written) + 1))),
+            ] + (null === $text ? $this->wrongAnswer($riddle) : ['submittedAnswer' => AttemptFactory::text($text)]));
         }
 
         if (null !== $solvedAt) {
@@ -146,8 +150,8 @@ trait PlaysHunts
             ]);
         }
 
-        $progress->setAttemptCount($wrongAnswers + (null === $solvedAt ? 0 : 1));
-        $progress->setPenaltySeconds($wrongAnswers * (int) $riddle->getPenaltySeconds());
+        $progress->setAttemptCount(\count($written) + (null === $solvedAt ? 0 : 1));
+        $progress->setPenaltySeconds(\count($written) * (int) $riddle->getPenaltySeconds());
     }
 
     private function rightAnswer(Riddle $riddle): string
