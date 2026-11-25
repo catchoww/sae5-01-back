@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Api;
 
+use App\Answer\GeoAnswerChecker;
 use App\Entity\ChoiceRiddle;
 use App\Entity\FreeTextRiddle;
 use App\Entity\GeoRiddle;
@@ -68,6 +69,35 @@ final class ParticipationDetailCest
         [$view] = $this->playRiddleOfType($I, GeoRiddle::class);
         $I->assertSame('geo', $view['type']);
         $I->assertArrayHasKey('radiusMeter', $view);
+    }
+
+    public function theRunningHalteSendsAZoneAroundItsPlace(ApiTester $I): void
+    {
+        [$participationId, $hunt] = $this->joinAsNewPlayer($I);
+        $hunt->getRiddles()->getValues()[0]->setPlaceLatitude('49.2433117')->setPlaceLongitude('4.0623589');
+        $I->flushToDatabase();
+
+        $opened = $this->openNextRiddle($I, $participationId);
+        $I->sendGet('/api/participations/'.$participationId);
+        $I->seeResponseCodeIs(HttpCode::OK);
+        $zone = $this->json($I)['currentRiddle']['zone'];
+
+        $I->assertSame(['centerLatitude', 'centerLongitude', 'radiusMeter'], array_keys($zone));
+        $distance = GeoAnswerChecker::distanceInMeters(49.2433117, 4.0623589, $zone['centerLatitude'], $zone['centerLongitude']);
+        $I->assertLessThan($zone['radiusMeter'], $distance, 'The place must lie inside the zone.');
+        $I->assertGreaterThan(0.25 * $zone['radiusMeter'], $distance, 'The place must lie away from the center.');
+        $I->assertSame($opened['currentRiddle']['zone'], $zone, 'The zone must not move from one request to the next.');
+    }
+
+    public function aRunningHalteWithoutPlaceHasNoZone(ApiTester $I): void
+    {
+        [$participationId, $hunt] = $this->joinAsNewPlayer($I);
+        $hunt->getRiddles()->getValues()[0]->setPlaceLatitude(null)->setPlaceLongitude(null);
+        $I->flushToDatabase();
+
+        $opened = $this->openNextRiddle($I, $participationId);
+
+        $I->assertNull($opened['currentRiddle']['zone']);
     }
 
     public function aRiddleNotUnlockedYetIsNeverReturned(ApiTester $I): void
