@@ -2535,6 +2535,17 @@ textarea {
     display: none;
 }
 
+.halte-map .maplibregl-ctrl button {
+    min-height: 0;
+    font-size: inherit;
+    box-shadow: none;
+}
+
+.halte-map .maplibregl-ctrl button:active {
+    transform: none;
+    box-shadow: none;
+}
+
 .halte-map-canvas {
     height: 22rem;
     overflow: hidden;
