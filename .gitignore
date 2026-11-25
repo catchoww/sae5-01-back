@@ -9,6 +9,7 @@
 /var/
 /vendor/
 /.idea/
+/deploy.env
 ###< symfony/framework-bundle ###
 
 ###> friendsofphp/php-cs-fixer ###
