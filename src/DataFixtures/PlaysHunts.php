@@ -57,6 +57,16 @@ trait PlaysHunts
         $manager->persist($membership);
     }
 
+    /**
+     * The player of that name, created at their first game: one who comes back to another hunt
+     * keeps the same account.
+     */
+    private function player(ObjectManager $manager, string $firstName, string $lastName): User
+    {
+        return $manager->getRepository(User::class)->findOneBy(['firstName' => $firstName, 'lastName' => $lastName])
+            ?? UserFactory::createOne(['firstName' => $firstName, 'lastName' => $lastName]);
+    }
+
     private function register(ObjectManager $manager, TreasureHunt $hunt, User $player, ?Crew $crew): Participation
     {
         $participation = new Participation();
