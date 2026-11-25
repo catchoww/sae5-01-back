@@ -129,8 +129,6 @@ final readonly class ParticipationDetailProvider implements ProviderInterface
         $view->timeLimitSeconds = $riddle->getTimeLimitSeconds();
         $view->placeName = $riddle->getPlaceName();
         $view->placeImagePath = $riddle->getPlaceImagePath();
-        $view->placeLatitude = null === $riddle->getPlaceLatitude() ? null : (float) $riddle->getPlaceLatitude();
-        $view->placeLongitude = null === $riddle->getPlaceLongitude() ? null : (float) $riddle->getPlaceLongitude();
         $view->zone = $this->zoneDrawer->around($riddle);
         $view->progress = new RiddleProgressView(
             $progress->getUnlockedAt(),
