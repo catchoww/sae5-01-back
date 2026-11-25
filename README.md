@@ -411,24 +411,32 @@ composer test      # checks the code, rebuilds the test database, then runs Code
 composer fix       # fixes the PHP and Twig code style
 ```
 
-`composer test` changes no file. It runs, in order:
+`composer test` changes no file. It runs, in order, and stops at the first failure:
 
-| Script             | Tool                                       |
-| ------------------ | ------------------------------------------ |
-| `test:phpcs`       | PHP CS Fixer in dry-run mode (`@Symfony`)  |
-| `test:phpstan`     | PHPStan, level 6                           |
-| `test:yaml`        | YAML lint of `config/`                     |
-| `test:twigcs`      | Twig CS Fixer on the templates             |
-| `db-test`          | rebuilds the test database and its dataset |
-| `test:codeception` | the three Codeception suites               |
+| Script             | Tool                                                           |
+| ------------------ | -------------------------------------------------------------- |
+| `test:phpcs`       | PHP CS Fixer in dry-run mode (`@Symfony`)                      |
+| `test:phpstan`     | PHPStan, level 6                                               |
+| `test:yaml`        | YAML lint of `config/`                                         |
+| `test:twigcs`      | Twig CS Fixer on the templates                                 |
+| `db-test`          | rebuilds the test database and its dataset                     |
+| `test:schema`      | `doctrine:schema:validate`: the entities match the migrations  |
+| `test:codeception` | the three Codeception suites                                   |
 
 To run one suite: `vendor/bin/codecept run Api` (or `Functional`, `Unit`).
 
-GrumPHP runs the same checks on the staged files at every commit and refuses commit messages that
-do not follow Conventional Commits. If a commit is refused, run `composer fix`, then `composer test`,
-and commit again.
+GrumPHP runs the four code checks on the staged files at every commit and refuses commit messages
+that do not follow Conventional Commits. If a commit is refused, run `composer fix`, then
+`composer test`, and commit again.
 
-GitLab CI runs `composer test` on every push, against a PostgreSQL 16 service.
+GitLab CI runs two jobs on every push:
+
+- `quality` runs `composer test` against a PostgreSQL 16 service. A badly formatted PHP or Twig
+  file, a PHPStan error, an invalid YAML file, an entity out of step with the migrations or a
+  failing test turns the pipeline red, even for a commit that skipped the hooks (`git commit --no-verify`, the
+  GitLab web editor).
+- `audit` runs `composer audit` on `composer.lock`. An advisory published after a dependency was
+  locked only shows as a warning: update the package, or merge `main` once it is updated there.
 
 ## Contributing
 

@@ -89,6 +89,7 @@
         "test:phpstan": "vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
         "test:yaml": "php bin/console lint:yaml config",
         "test:twigcs": "vendor/bin/twig-cs-fixer lint",
+        "test:schema": "php bin/console --env=test doctrine:schema:validate",
         "test:codeception": "vendor/bin/codecept run",
         "test": [
             "@test:phpcs",
@@ -96,6 +97,7 @@
             "@test:yaml",
             "@test:twigcs",
             "@db-test",
+            "@test:schema",
             "@test:codeception"
         ],
         "fix:phpcs": "vendor/bin/php-cs-fixer fix",
