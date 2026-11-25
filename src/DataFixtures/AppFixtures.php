@@ -11,10 +11,6 @@ use App\Entity\User;
 use App\Enum\HuntDifficulty;
 use App\Enum\HuntEmblem;
 use App\Enum\TreasureHuntStatus;
-use App\Factory\ChoiceRiddleFactory;
-use App\Factory\FreeTextRiddleFactory;
-use App\Factory\GeoRiddleFactory;
-use App\Factory\QrCodeRiddleFactory;
 use App\Factory\TeamFactory;
 use App\Factory\TreasureHuntFactory;
 use App\Factory\UserFactory;
@@ -34,6 +30,11 @@ class AppFixtures extends Fixture
     private const array AMPHI_C10 = ['Amphithéâtre C10', '49.2407137', '4.0612554'];
     private const array BUILDING_U = ['Bâtiment U de l’IUT', '49.2398941', '4.0620435'];
     private const array ROULIERS_CAR_PARK = ['Parking du chemin des Rouliers', '49.2409784', '4.0627463'];
+
+    private const array LIBRARY = ['Bibliothèque universitaire, bâtiment 14', '49.2437563', '4.0613599'];
+    private const array BUILDING_1 = ['Accueil du bâtiment 1', '49.2433446', '4.0621894'];
+    private const array BUILDING_4 = ['Amphis du bâtiment 4', '49.2439381', '4.0636881'];
+    private const array MILL = ['Moulin de la Housse', '49.2424594', '4.0612166'];
 
     public function __construct(
         private UserPasswordHasherInterface $passwordHasher,
@@ -73,18 +74,17 @@ class AppFixtures extends Fixture
 
         $publishedHunt2 = TreasureHuntFactory::createOne([
             'name' => 'La carte du vieux phare',
+            'description' => 'Le gardien du vieux phare a caché sa carte à la bibliothèque universitaire. Elle mène jusqu’au moulin de la Housse, et le chrono ne pardonne pas les détours.',
             'creator' => $designer2,
             'team' => $team2,
             'status' => TreasureHuntStatus::Published,
+            'publishedAt' => new \DateTimeImmutable('-13 days'),
             'area' => 'Bibliothèque universitaire',
             'difficulty' => HuntDifficulty::Hard,
             'emblem' => HuntEmblem::Lighthouse,
         ]);
         $this->addReference(self::SECOND_HUNT, $publishedHunt2);
-        FreeTextRiddleFactory::createOne(['treasureHunt' => $publishedHunt2]);
-        ChoiceRiddleFactory::createOne(['treasureHunt' => $publishedHunt2]);
-        QrCodeRiddleFactory::createOne(['treasureHunt' => $publishedHunt2]);
-        GeoRiddleFactory::createOne(['treasureHunt' => $publishedHunt2]);
+        $this->writeLighthouse($manager, $publishedHunt2);
 
         TreasureHuntFactory::createOne([
             'name' => 'La carte du galion englouti',
@@ -153,6 +153,63 @@ class AppFixtures extends Fixture
             self::ROULIERS_CAR_PARK,
             penaltySeconds: 60,
             timeLimitSeconds: 600,
+        );
+    }
+
+    /**
+     * The penalties and time limits are the ones the finished game of joueur@test.com was timed with.
+     */
+    private function writeLighthouse(ObjectManager $manager, TreasureHunt $hunt): void
+    {
+        $this->halte(
+            $manager,
+            $hunt,
+            new QrCodeRiddle()->setExpectedToken('PH8RQ3MZT6WKX2CJNV5D'),
+            'Entre deux rayonnages de la BU, une carte marine porte le sceau du gardien. Trouve-la et scanne son QR code.',
+            self::LIBRARY,
+            penaltySeconds: 30,
+        );
+
+        $this->halte(
+            $manager,
+            $hunt,
+            new FreeTextRiddle()
+                ->setAcceptedAnswers(['Phare', 'Le phare', 'Un phare'])
+                ->setCaseSensitive(false)
+                ->setAccentSensitive(false),
+            'Je guide les marins la nuit sans jamais quitter mon rocher. Qui suis-je ?',
+            self::BUILDING_1,
+            penaltySeconds: 120,
+            timeLimitSeconds: 300,
+        );
+
+        $this->halte(
+            $manager,
+            $hunt,
+            new ChoiceRiddle()
+                ->setChoices([
+                    ['id' => 'a', 'label' => '1 000 m'],
+                    ['id' => 'b', 'label' => '1 609 m'],
+                    ['id' => 'c', 'label' => '1 852 m'],
+                    ['id' => 'd', 'label' => '2 000 m'],
+                ])
+                ->setCorrectChoiceIds(['c']),
+            'Le gardien compte la portée de sa lumière en milles marins. Combien mesure un mille marin ?',
+            self::BUILDING_4,
+            penaltySeconds: 30,
+            timeLimitSeconds: 300,
+        );
+
+        $this->halte(
+            $manager,
+            $hunt,
+            new GeoRiddle()
+                ->setLatitude(self::MILL[1])
+                ->setLongitude(self::MILL[2])
+                ->setRadiusMeter(20),
+            'Dernière ligne de la carte : « là où le moulin ne tourne plus ». Rejoins-le.',
+            self::MILL,
+            penaltySeconds: 60,
         );
     }
 }
