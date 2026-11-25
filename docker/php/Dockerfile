@@ -1,7 +1,7 @@
-FROM composer:2 AS composer
+FROM composer:2.11.3 AS composer
 
 # What development and production share: PHP, its extensions, Apache serving public/.
-FROM php:8.4-apache AS base
+FROM php:8.4.28-apache-trixie AS base
 
 # acl: gives Apache (www-data) write access to var/ whoever owns the bind-mounted files.
 # libpq-dev, libicu-dev, libzip-dev: build dependencies of pdo_pgsql, intl and zip.
