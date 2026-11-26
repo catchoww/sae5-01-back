@@ -16,7 +16,7 @@ services:
 
 ###> doctrine/doctrine-bundle ###
   database:
-    image: postgres:16.15-alpine3.24.2
+    image: postgres:16.15-alpine3.24
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-app}
       # You should definitely change the password in production
