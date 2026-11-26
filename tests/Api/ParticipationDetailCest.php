@@ -197,6 +197,24 @@ final class ParticipationDetailCest
         $I->assertSame(2, reset($mine)['currentRiddleNumber']);
     }
 
+    public function threeRiddlesOpenedCostNoMoreQueriesThanOne(ApiTester $I): void
+    {
+        [$participationId, $hunt] = $this->joinAsNewPlayer($I);
+        $riddles = $hunt->getRiddles()->getValues();
+
+        $this->openNextRiddle($I, $participationId);
+        $afterOne = $I->countQueriesOfGet('/api/participations/'.$participationId);
+
+        foreach ([$riddles[0], $riddles[1]] as $riddle) {
+            $this->answer($I, $participationId, $this->rightAnswer($riddle));
+            $this->openNextRiddle($I, $participationId);
+        }
+        $afterThree = $I->countQueriesOfGet('/api/participations/'.$participationId);
+        $I->seeResponseCodeIs(HttpCode::OK);
+
+        $I->assertSame($afterOne, $afterThree);
+    }
+
     public function anotherPlayerGetsA403(ApiTester $I): void
     {
         [$participationId] = $this->joinAsNewPlayer($I);

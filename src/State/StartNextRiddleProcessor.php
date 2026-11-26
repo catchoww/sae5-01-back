@@ -91,6 +91,10 @@ final readonly class StartNextRiddleProcessor implements ProcessorInterface
             throw new ConflictHttpException('Tu as abandonné cette chasse.');
         }
 
+        // The riddles of the hunt are read without the lock, which would make every player of the
+        // hunt wait. Loaded now, they spare the progress read next one query per riddle.
+        $this->participationRepository->findWithRiddles($participationId);
+
         if (null !== $participation->getRunningProgress()) {
             throw new ConflictHttpException("Termine d'abord l'énigme en cours.");
         }

@@ -190,6 +190,29 @@ final class ParticipationCest
         ]);
     }
 
+    public function threeParticipationsCostNoMoreQueriesThanOne(ApiTester $I): void
+    {
+        $token = $this->registerAndLogin($I);
+        /** @var list<TreasureHunt> $publishedHunts */
+        $publishedHunts = $I->grabEntitiesFromRepository(TreasureHunt::class, [
+            'status' => TreasureHuntStatus::Published,
+        ]);
+
+        $queries = [];
+        foreach (\array_slice($publishedHunts, 0, 3) as $hunt) {
+            $this->joinHunt($I, $token, $hunt->getId());
+            $I->seeResponseCodeIs(HttpCode::CREATED);
+            // A riddle opened, so that the progress and its riddle are read too.
+            $I->sendPost(sprintf('/api/participations/%d/next-riddle', $I->grabDataFromResponseByJsonPath('$.id')[0]));
+            $I->seeResponseCodeIs(HttpCode::OK);
+
+            $queries[] = $I->countQueriesOfGet('/api/me/participations');
+        }
+
+        $I->seeResponseContainsJson(['totalItems' => 3]);
+        $I->assertSame(array_fill(0, 3, $queries[0]), $queries);
+    }
+
     public function joinWithOwnCrewKeepsTheCrewAfterLeavingIt(ApiTester $I): void
     {
         $token = $this->registerAndLogin($I);

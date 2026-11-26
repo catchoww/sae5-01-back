@@ -7,7 +7,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\Entity\Participation;
 use App\Entity\User;
 use App\Repository\CrewRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Repository\ParticipationRepository;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
@@ -17,7 +17,7 @@ final readonly class MeParticipationsProvider implements ProviderInterface
 {
     public function __construct(
         private Security $security,
-        private EntityManagerInterface $entityManager,
+        private ParticipationRepository $participationRepository,
         private CrewRepository $crewRepository,
     ) {
     }
@@ -32,10 +32,7 @@ final readonly class MeParticipationsProvider implements ProviderInterface
             throw new \LogicException('Connectes toi pour voir vos chasses.');
         }
 
-        $participations = $this->entityManager->getRepository(Participation::class)->findBy(
-            ['participant' => $user],
-            ['startedAt' => 'DESC']
-        );
+        $participations = $this->participationRepository->findPlayedBy($user);
 
         $crewScores = $this->crewRepository->scoresOfTheCrewsPlayedBy($user);
         foreach ($participations as $participation) {

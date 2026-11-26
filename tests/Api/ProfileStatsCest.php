@@ -17,6 +17,22 @@ final class ProfileStatsCest
     private const string PASSWORD = 'P@ssw0rd-1234';
 
     /**
+     * Two riddles solved in a hunt not finished yet: no seal, no place and no time with them.
+     *
+     * @throws \JsonException
+     */
+    public function theRiddlesOfAHuntNotFinishedCountAlone(ApiTester $I): void
+    {
+        $this->signInAsNewPlayer($I);
+        $this->playTheDemoHunt($I, 2);
+
+        $I->assertSame(
+            ['sealCount' => 0, 'riddlesSolved' => 2, 'bestRank' => null, 'totalTimeSeconds' => 0],
+            $this->stats($I),
+        );
+    }
+
+    /**
      * @throws \JsonException
      */
     public function aNewPlayerHasNoStats(ApiTester $I): void
@@ -24,7 +40,7 @@ final class ProfileStatsCest
         $this->signInAsNewPlayer($I);
 
         $I->assertSame(
-            ['riddlesSolved' => 0, 'bestRank' => null, 'totalTimeSeconds' => 0],
+            ['sealCount' => 0, 'riddlesSolved' => 0, 'bestRank' => null, 'totalTimeSeconds' => 0],
             $this->stats($I),
         );
     }
@@ -41,7 +57,7 @@ final class ProfileStatsCest
         $totalTime = $I->grabFromRepository(Participation::class, 'totalTimeSeconds', ['id' => $participationId]);
 
         $I->assertSame(
-            ['riddlesSolved' => 4, 'bestRank' => 1, 'totalTimeSeconds' => $totalTime],
+            ['sealCount' => 1, 'riddlesSolved' => 4, 'bestRank' => 1, 'totalTimeSeconds' => $totalTime],
             $this->stats($I),
         );
     }
@@ -69,7 +85,7 @@ final class ProfileStatsCest
     }
 
     /**
-     * @return array{riddlesSolved: mixed, bestRank: mixed, totalTimeSeconds: mixed}
+     * @return array{sealCount: mixed, riddlesSolved: mixed, bestRank: mixed, totalTimeSeconds: mixed}
      *
      * @throws \JsonException
      */
@@ -82,6 +98,7 @@ final class ProfileStatsCest
         $I->assertArrayHasKey('bestRank', $profile);
 
         return [
+            'sealCount' => $profile['sealCount'],
             'riddlesSolved' => $profile['riddlesSolved'],
             'bestRank' => $profile['bestRank'],
             'totalTimeSeconds' => $profile['totalTimeSeconds'],
@@ -91,9 +108,11 @@ final class ProfileStatsCest
     /**
      * Joins the demo hunt and answers each riddle right, with the answers of the README.
      *
+     * @param int $riddles the riddles played, from the first one: all four by default
+     *
      * @throws \JsonException
      */
-    private function playTheDemoHunt(ApiTester $I): int
+    private function playTheDemoHunt(ApiTester $I, int $riddles = 4): int
     {
         $huntId = $I->grabFromRepository(TreasureHunt::class, 'id', ['name' => DemoHuntFixtures::NAME]);
         $I->sendPost(\sprintf('/api/treasure_hunts/%d/participations', $huntId), '{}');
@@ -106,7 +125,7 @@ final class ProfileStatsCest
             ['token' => DemoHuntFixtures::QR_CODE_TOKEN],
             ['latitude' => (float) DemoHuntFixtures::ROOM_LATITUDE, 'longitude' => (float) DemoHuntFixtures::ROOM_LONGITUDE],
         ];
-        foreach ($answers as $answer) {
+        foreach (\array_slice($answers, 0, $riddles) as $answer) {
             $I->sendPost(\sprintf('/api/participations/%d/next-riddle', $participationId));
             $I->sendPost(\sprintf('/api/participations/%d/answers', $participationId), json_encode($answer, \JSON_THROW_ON_ERROR));
             $I->seeResponseContainsJson(['correct' => true]);

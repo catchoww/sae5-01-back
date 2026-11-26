@@ -34,10 +34,11 @@ final readonly class ProfileProvider implements ProviderInterface
         $profile->firstName = $user->getFirstName();
         $profile->lastName = $user->getLastName();
         $profile->email = $user->getEmail();
-        $profile->sealCount = $this->participationRepository->countFinishedBy($user);
-        $profile->riddlesSolved = $this->participationRepository->countRiddlesSolvedBy($user);
-        $profile->bestRank = $this->participationRepository->bestRankOf($user);
-        $profile->totalTimeSeconds = $this->participationRepository->sumFinishedTimeOf($user);
+        $stats = $this->participationRepository->statsOf($user);
+        $profile->sealCount = $stats['seals'];
+        $profile->riddlesSolved = $stats['riddlesSolved'];
+        $profile->bestRank = $stats['bestRank'];
+        $profile->totalTimeSeconds = $stats['totalTimeSeconds'];
 
         return $profile;
     }
