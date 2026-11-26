@@ -148,6 +148,58 @@ final class RiddleManagementCest
         $I->dontSeeInRepository(FreeTextRiddle::class, ['id' => $riddleId]);
     }
 
+    public function theLastRiddleOfAPublishedHuntCannotBeDeleted(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $hunt = $this->draftOf($I, $creator);
+        $riddleId = $this->freeTextRiddle($I, $hunt, 1, 'La seule halte')->getId();
+        $this->publish($I, $hunt);
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage(\sprintf('/creator/hunts/%d/riddles', $hunt->getId()));
+        $I->see('elle garde au moins une énigme', '#last-riddle');
+        $I->dontSeeLink('Supprimer');
+        $I->seeElement('button[disabled]', ['aria-describedby' => 'last-riddle']);
+
+        $I->amOnPage(\sprintf('/creator/hunts/%d/riddles/%d/delete', $hunt->getId(), $riddleId));
+        $I->seeCurrentRouteIs('creator_riddle_index');
+        $I->see('Une chasse publiée garde au moins une énigme');
+        $I->seeInRepository(FreeTextRiddle::class, ['id' => $riddleId]);
+    }
+
+    public function aDraftCanLoseAllItsRiddles(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $hunt = $this->draftOf($I, $creator);
+        $riddleId = $this->freeTextRiddle($I, $hunt, 1, 'La seule halte')->getId();
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage(\sprintf('/creator/hunts/%d/riddles/%d/delete', $hunt->getId(), $riddleId));
+        $I->click('Supprimer définitivement');
+
+        $I->dontSeeInRepository(FreeTextRiddle::class, ['treasureHunt' => $hunt->getId()]);
+        $I->see('Cette chasse n’a pas encore d’énigme.');
+    }
+
+    public function aPublishedHuntWithTwoRiddlesCanLoseOne(FunctionalTester $I): void
+    {
+        $creator = $this->creator($I, 'createur1@test.com');
+        $hunt = $this->draftOf($I, $creator);
+        $keptId = $this->freeTextRiddle($I, $hunt, 1, 'Halte gardée')->getId();
+        $deletedId = $this->freeTextRiddle($I, $hunt, 2, 'Halte retirée')->getId();
+        $this->publish($I, $hunt);
+        $I->amLoggedInAs($creator);
+
+        $I->amOnPage(\sprintf('/creator/hunts/%d/riddles', $hunt->getId()));
+        $I->dontSeeElement('#last-riddle');
+        $I->click('a[aria-label="Supprimer la halte 2"]');
+        $I->click('Supprimer définitivement');
+
+        $I->dontSeeInRepository(FreeTextRiddle::class, ['id' => $deletedId]);
+        $I->seeInRepository(FreeTextRiddle::class, ['id' => $keptId]);
+        $I->see('elle garde au moins une énigme', '#last-riddle');
+    }
+
     public function aJoinedHuntKeepsItsCourseButItsRiddlesCanBeFixed(FunctionalTester $I): void
     {
         $creator = $this->creator($I, 'createur1@test.com');
@@ -210,6 +262,12 @@ final class RiddleManagementCest
         $I->haveInRepository($riddle);
 
         return $riddle;
+    }
+
+    private function publish(FunctionalTester $I, TreasureHunt $hunt): void
+    {
+        $hunt->publish(new \DateTimeImmutable());
+        $I->flushToDatabase();
     }
 
     private function creator(FunctionalTester $I, string $email): User

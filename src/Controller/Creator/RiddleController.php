@@ -212,6 +212,11 @@ final class RiddleController extends AbstractController
         if (!$hunt->canChangeItsCourse()) {
             return $this->locked($hunt);
         }
+        if (!$hunt->canDeleteARiddle()) {
+            $this->addFlash('error', 'Une chasse publiée garde au moins une énigme : archive-la, ou ajoute d’abord une autre énigme.');
+
+            return $this->redirectToRoute('creator_riddle_index', ['id' => $hunt->getId()]);
+        }
 
         if ($request->isMethod('POST')) {
             if (!$this->isCsrfTokenValid('delete-riddle', $request->getPayload()->getString('_token'))) {

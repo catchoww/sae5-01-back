@@ -21,6 +21,8 @@
 
     {% if not hunt.canChangeItsCourse %}
         <p>Des joueurs ont déjà rejoint cette chasse : tu peux corriger ses énigmes, mais plus en ajouter, en supprimer ni changer leur ordre.</p>
+    {% elseif not hunt.canDeleteARiddle %}
+        <p id="last-riddle">Cette chasse est publiée : elle garde au moins une énigme. Pour retirer la dernière, archive la chasse ou ajoute d’abord une autre énigme.</p>
     {% endif %}
 
     {% if rows is empty %}
@@ -65,7 +67,11 @@
                                         <button type="submit" aria-label="Descendre la halte {{ loop.index }}">Descendre</button>
                                     </form>
                                 {% endif %}
-                                <a href="{{ path('creator_riddle_delete', {id: hunt.id, riddleId: riddle.id}) }}" aria-label="Supprimer la halte {{ loop.index }}">Supprimer</a>
+                                {% if hunt.canDeleteARiddle %}
+                                    <a href="{{ path('creator_riddle_delete', {id: hunt.id, riddleId: riddle.id}) }}" aria-label="Supprimer la halte {{ loop.index }}">Supprimer</a>
+                                {% else %}
+                                    <button type="button" disabled aria-describedby="last-riddle">Supprimer</button>
+                                {% endif %}
                             {% endif %}
                         </td>
                     </tr>
