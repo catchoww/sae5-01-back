@@ -318,6 +318,15 @@ class TreasureHunt
     }
 
     /**
+     * A published hunt keeps at least one riddle: a player who joins it must have one to open.
+     */
+    public function canDeleteARiddle(): bool
+    {
+        return $this->canChangeItsCourse()
+            && (TreasureHuntStatus::Published !== $this->status || $this->riddles->count() > 1);
+    }
+
+    /**
      * The order of a riddle added at the end of the course.
      */
     public function nextRiddleOrder(): int
