@@ -23,7 +23,13 @@ security:
                 username_path: email
                 password_path: password
                 success_handler: lexik_jwt_authentication.handler.authentication_success
-                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+                # Lexik's handler, but a 429 with a French message once the attempts are used up.
+                failure_handler: App\Security\ApiLoginFailureHandler
+            # 5 attempts per minute for an email from an address, 25 for the whole address.
+            # A successful sign-in starts the count again.
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
 
         api:
             pattern: ^/api
@@ -39,6 +45,9 @@ security:
                 check_path: creator_login
                 enable_csrf: true
                 default_target_path: creator_home
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
             logout:
                 path: creator_logout
                 target: creator_login
