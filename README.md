@@ -196,6 +196,14 @@ Every route needs a JWT, except sign-up, sign-in and the documentation. Get a to
 The answer holds a `token`. Send it in the `Authorization: Bearer <token>` header of the next
 requests. The full description of each route is on `/api/docs`.
 
+Sign-in attempts are limited, on the API as on the back office: 5 per minute for one email from
+one address, and 25 per minute for the whole address. The next one is refused, even with the right
+password: `POST /api/login` answers 429 with
+`{"code": 429, "message": "Trop de tentatives de connexion : réessaie dans 1 minute."}`, and the
+back office shows the same sentence above its form. The count goes back to zero once the minute
+has passed, or at the next successful sign-in. The attempts are kept in the application cache:
+`php bin/console cache:pool:clear cache.rate_limiter` lifts a block at once.
+
 | Method   | Route                                     | What it does                                                              |
 | -------- | ----------------------------------------- | ------------------------------------------------------------------------- |
 | `POST`   | `/api/register`                           | creates a player account (`firstName`, `lastName`, `email`, `password`)   |
