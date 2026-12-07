@@ -2,19 +2,22 @@
 
 SAÉ 5.01 project, BUT Informatique, IUT de Reims.
 
+This is a copy of the repository the team worked in on the IUT's GitLab. The whole history is
+kept; only the authors' e-mail addresses and university logins were removed.
+
 This repository holds the designers' back office and the Web API used by the players' interface.
 The players' interface lives in the
 [`sae5-01-front`](https://github.com/catchoww/sae5-01-front) repository.
 
 ## Team
 
-| First Name LAST NAME     | Login    |
-| ------------------------ | -------- |
-| Ethan SERVILLE           | - |
-| Yannyck DJO-DJOLO AYESSA | - |
-| Bastien DEHETRE-CORDIER  | - |
-| Nathan GROSS             | - |
-| Timoti GOMES DOS SANTOS  | - |
+| First Name LAST NAME     |
+| ------------------------ |
+| Ethan SERVILLE           |
+| Yannyck DJO-DJOLO AYESSA |
+| Bastien DEHETRE-CORDIER  |
+| Nathan GROSS             |
+| Timoti GOMES DOS SANTOS  |
 
 ## What the Application Does
 
