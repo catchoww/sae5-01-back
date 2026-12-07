@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: chasse-au-tresor-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./docker/demo/Dockerfile
+    dockerContext: .
+    healthCheckPath: /creator/login
+    autoDeployTrigger: commit
+    envVars:
+      - key: APP_SECRET
+        generateValue: true
+      - key: JWT_PASSPHRASE
+        generateValue: true
+      - key: TRUSTED_PROXIES
+        value: REMOTE_ADDR

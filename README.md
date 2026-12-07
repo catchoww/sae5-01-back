@@ -9,6 +9,15 @@ This repository holds the designers' back office and the Web API used by the pla
 The players' interface lives in the
 [`sae5-01-front`](https://github.com/catchoww/sae5-01-front) repository.
 
+## Live Demo
+
+<https://chasse-au-tresor-demo.onrender.com> serves the player app, the back office under
+[`/creator`](https://chasse-au-tresor-demo.onrender.com/creator/login) and the API documentation
+under [`/api/docs`](https://chasse-au-tresor-demo.onrender.com/api/docs), with the [demo
+dataset](#demo-dataset) reset every hour. The service sleeps when nobody uses it: the first page
+then takes about a minute. `docker/demo/` builds this single container, PostgreSQL included, and
+`render.yaml` describes the service.
+
 ## Team
 
 | First Name LAST NAME     |
