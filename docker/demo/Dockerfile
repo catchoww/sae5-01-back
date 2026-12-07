@@ -4,9 +4,17 @@
 
 FROM node:24-alpine AS front
 ARG FRONT_REPO=https://github.com/catchoww/sae5-01-front.git
-RUN apk add --no-cache git && git clone --depth 1 "$FRONT_REPO" /app
+# Pinned: a cached clone would keep serving an old app. Bump it to ship a new front commit.
+ARG FRONT_COMMIT=acedada2381d0b0d383731593532fa9c1e178f80
+RUN apk add --no-cache git \
+    && git init -q /app \
+    && git -C /app fetch -q --depth 1 "$FRONT_REPO" "$FRONT_COMMIT" \
+    && git -C /app checkout -q FETCH_HEAD
 WORKDIR /app
-ENV HUSKY=0 VITE_API_URL=/api
+ENV HUSKY=0 \
+    VITE_API_URL=/api \
+    VITE_DEMO_EMAIL=joueur@test.com \
+    VITE_DEMO_PASSWORD=azerty
 RUN npm ci && npm run build
 
 FROM composer:2.11.3 AS composer
@@ -40,7 +48,9 @@ FROM base AS demo
 ENV APP_ENV=prod \
     APP_DEBUG=0 \
     PORT=10000 \
-    DATABASE_URL="postgresql://postgres@127.0.0.1:5432/app?serverVersion=17&charset=utf8"
+    DATABASE_URL="postgresql://postgres@127.0.0.1:5432/app?serverVersion=17&charset=utf8" \
+    DEMO_EMAIL=createur1@test.com \
+    DEMO_PASSWORD=password
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && echo 'variables_order = "EGPCS"' > "$PHP_INI_DIR/conf.d/zz-symfony.ini" \
     && a2enmod rewrite headers \

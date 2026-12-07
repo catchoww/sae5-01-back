@@ -6,6 +6,8 @@ twig:
         timezone: Europe/Paris
     globals:
         player_app_url: '%env(PLAYER_APP_URL)%'
+        demo_email: '%env(DEMO_EMAIL)%'
+        demo_password: '%env(DEMO_PASSWORD)%'
 
 when@test:
     twig:

@@ -13,15 +13,22 @@
             <p class="notice notice-error" id="login-error" role="alert">{{ error }}</p>
         {% endif %}
 
+        {% if demo_email %}
+            <p class="notice notice-sea">
+                <span>Compte concepteur de démo, déjà rempli&nbsp;: <strong>{{ demo_email }}</strong>,
+                    mot de passe <strong>{{ demo_password }}</strong></span>
+            </p>
+        {% endif %}
+
         <div class="field">
             <label for="username">Adresse universitaire</label>
-            <input type="email" id="username" name="_username" value="{{ last_username }}"
+            <input type="email" id="username" name="_username" value="{{ last_username ?: demo_email }}"
                 autocomplete="email" required autofocus{% if error %} aria-describedby="login-error"{% endif %}>
         </div>
 
         <div class="field">
             <label for="password">Mot de passe</label>
-            <input type="password" id="password" name="_password"
+            <input type="password" id="password" name="_password"{% if demo_password %} value="{{ demo_password }}"{% endif %}
                 autocomplete="current-password" required{% if error %} aria-describedby="login-error"{% endif %}>
         </div>
 
