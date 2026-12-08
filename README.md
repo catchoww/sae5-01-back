@@ -49,6 +49,10 @@ A team never sees another team's hunts, and its members cannot play the hunts th
 
 Players use the API through the player app. Designers use the back office in a browser.
 
+## Project architecture
+
+[![Architecture diagram of catchoww/sae5-01-back](https://gitdiagram.com/catchoww/sae5-01-back/diagram.png)](https://gitdiagram.com/catchoww/sae5-01-back?utm_source=readme&utm_medium=picture)
+
 ### Players, through the API
 
 - Create an account, sign in and get a JWT.
